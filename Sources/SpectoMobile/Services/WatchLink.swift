@@ -68,6 +68,10 @@ final class WatchLink: NSObject {
 
     /// Hands the Watch the current session, or tells it the iPhone is signed out.
     func sendSession() async {
+        // Before the saved sign-in has been read there is nothing to tell yet. "Signed out"
+        // then would take the Watch's session away, and stop what it plays, every time the
+        // iPhone app opens. The state changing sends the session (`observeChanges`).
+        guard !self.auth.state.isInitializing else { return }
         guard let session = self.session, session.activationState == .activated else { return }
         self.isWatchAppInstalled = session.isPaired && session.isWatchAppInstalled
         guard self.isWatchAppInstalled else { return }
@@ -95,6 +99,11 @@ final class WatchLink: NSObject {
     private func handle(request: SpectoLink.Request, videoID: String?, reply: SendableReply) async {
         switch request {
         case .session:
+            // An answer without a session in it changes nothing on the Watch.
+            guard !self.auth.state.isInitializing else {
+                reply.send([:])
+                return
+            }
             await reply.send(SpectoLink.encode(self.currentSession()))
         case .play:
             if let videoID {

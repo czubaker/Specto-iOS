@@ -110,13 +110,17 @@ enum AddonArchive {
         // and a file about to be written does not: on an iPhone, whose temporary folder is
         // under /private/var, no entry ever matched its own folder and nothing unpacked.
         // `isSafe` has already refused the names that could step out (`..`, absolute paths).
+        // A path taken as written keeps its `..`, so the target is checked for one as well:
+        // the prefix alone would let `<folder>/../x` through.
         let base = destination.standardizedFileURL
         let root = base.path
         var unpackedSize = 0
 
         for entry in entries {
             let target = base.appendingPathComponent(entry.name)
-            guard target.path.hasPrefix(root + "/") else { throw ReadError.unsafe }
+            guard target.path.hasPrefix(root + "/"), !target.pathComponents.contains("..") else {
+                throw ReadError.unsafe
+            }
             let content = try self.content(of: entry, in: data)
             unpackedSize += content.count
             guard unpackedSize <= self.maximumUnpackedSize else { throw ReadError.unsupported }

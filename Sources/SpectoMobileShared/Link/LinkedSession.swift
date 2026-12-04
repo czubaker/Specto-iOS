@@ -67,6 +67,24 @@ struct LinkedCookie: Codable, Equatable, Sendable {
 }
 
 extension LinkedSession {
+    /// The cookies a sign-in keeps for as long as it lasts. Google replaces the others every few
+    /// minutes.
+    private static let signInCookieNames: Set = ["SAPISID", "__Secure-1PAPISID", "__Secure-3PAPISID", "SID"]
+
+    /// Whether two sessions are one account's one sign-in, whatever else differs between them.
+    static func isSameSignIn(_ first: LinkedSession?, _ second: LinkedSession?) -> Bool {
+        guard let first, let second else { return first == nil && second == nil }
+        return first.brandAccountID == second.brandAccountID && first.signInCookies == second.signInCookies
+    }
+
+    private var signInCookies: [String: String] {
+        var values: [String: String] = [:]
+        for cookie in self.cookies where Self.signInCookieNames.contains(cookie.name) {
+            values[cookie.name + " " + cookie.domain] = cookie.value
+        }
+        return values
+    }
+
     /// Whether a cookie belongs in a linked session: YouTube's API reads the `youtube.com` ones,
     /// and Google's sign-in cookies ride along so the session stays one piece.
     static func carries(_ cookie: HTTPCookie) -> Bool {

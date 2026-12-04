@@ -121,4 +121,36 @@ struct SpectoLinkTests {
 
         #expect(SpectoLink.decodeSession(from: message) == .some(nil))
     }
+
+    @Test("New cookies for the same sign-in are not another account")
+    func rotatedCookiesKeepTheSignIn() throws {
+        let signIn = try LinkedCookie(Self.cookie(name: "SAPISID"))
+        var rotating = try LinkedCookie(Self.cookie(name: "SIDCC"))
+        let before = LinkedSession(cookies: [signIn, rotating], brandAccountID: nil, accountName: "Test Account", contentLanguage: "en")
+        rotating.value = "mock-token"
+        let after = LinkedSession(cookies: [signIn, rotating], brandAccountID: nil, accountName: "Test Account", contentLanguage: "en")
+
+        #expect(before != after)
+        #expect(LinkedSession.isSameSignIn(before, after))
+    }
+
+    @Test("Another account, a brand account, a sign-in and a sign-out are each a new sign-in")
+    func anotherSignInIsTold() throws {
+        let session = try LinkedSession(
+            cookies: [LinkedCookie(Self.cookie(name: "SAPISID"))],
+            brandAccountID: nil,
+            accountName: "Test Account",
+            contentLanguage: "en"
+        )
+        var otherAccount = session
+        otherAccount.cookies[0].value = "mock-token"
+        var brandAccount = session
+        brandAccount.brandAccountID = "brand-1"
+
+        #expect(!LinkedSession.isSameSignIn(session, otherAccount))
+        #expect(!LinkedSession.isSameSignIn(session, brandAccount))
+        #expect(!LinkedSession.isSameSignIn(session, nil))
+        #expect(!LinkedSession.isSameSignIn(nil, session))
+        #expect(LinkedSession.isSameSignIn(nil, nil))
+    }
 }

@@ -42,7 +42,12 @@ final class AuthService {
 
     /// Takes the session the iPhone sent; nil is its sign-out.
     func adopt(_ session: LinkedSession?) {
+        let previous = self.store.session
         guard self.store.replace(with: session) || self.needsFreshSession else { return }
+        // The iPhone sends the session again whenever a cookie changes, and Google replaces
+        // some every few minutes. The store has the new ones now; only another account, a
+        // sign-in or a sign-out is a new identity, which empties every list on the Watch.
+        guard self.needsFreshSession || !LinkedSession.isSameSignIn(previous, session) else { return }
         self.accountIdentityGeneration &+= 1
         self.needsFreshSession = false
         self.state = session == nil ? .loggedOut : .loggedIn

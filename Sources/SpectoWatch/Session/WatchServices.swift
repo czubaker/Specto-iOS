@@ -47,9 +47,14 @@ final class WatchServices {
             self.player.stop()
         }
         let generation = self.auth.accountIdentityGeneration
+        let language = SettingsManager.shared.contentLanguage
         self.auth.adopt(session)
         Self.applyLanguage(of: session)
-        guard generation != self.auth.accountIdentityGeneration else { return }
+        // Another account, or another language picked on the iPhone: what is on screen is
+        // loaded again. New cookies for the same sign-in change nothing here.
+        guard generation != self.auth.accountIdentityGeneration || language != SettingsManager.shared.contentLanguage else {
+            return
+        }
         self.youtubeClient.resetSessionStateForAccountSwitch()
         self.contentGeneration += 1
     }

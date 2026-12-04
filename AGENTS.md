@@ -74,7 +74,7 @@ python3 Scripts/generate-mobile-project.py   # rewrite SpectoMobile.xcodeproj af
 - **A web view on iPhone or iPad never sets `customUserAgent`.** It gets YouTube's desktop page through WebKit's desktop mode (`WebKitManager.applyDesktopClassBrowsing`). A user agent string alone leaves `navigator.platform` saying "iPhone", and YouTube stops the stream about a minute in.
 - **Mobile strings go in the Mac's catalog**, under the rules below.
 - **The iPhone and iPad app has two players behind `YouTubePlayerService`**: the Mac's web player for most videos, and its own (`AVPlayer` on an HLS stream) where YouTube lists a manifest. `MobilePlaybackController` picks. A feature has to work in both, or say which one it is for; `PlayerOverlay` is the controls of both. YouTube serves a video's separate files only for their first megabytes without its attestation token, so don't build playback on them ([ADR-0066](docs/adr/0066-iphone-ipad-and-apple-watch.md)).
-- The mobile apps have run in the simulators signed out, and not yet signed in or on a real device. Say so when a change to them can't be checked beyond that. `-SpectoMuted YES` on launch keeps a simulator run silent ([docs/mobile.md](docs/mobile.md) lists the other debug launch arguments).
+- The iPhone app runs on its maintainer's iPhone, signed in; the iPad and Watch apps have run only in the simulators, signed out (ADR-0066 lists what has been checked). Say so when a change to them can't be checked beyond that. `-SpectoMuted YES` on launch keeps a simulator run silent ([docs/mobile.md](docs/mobile.md) lists the other debug launch arguments).
 
 ## Localization
 

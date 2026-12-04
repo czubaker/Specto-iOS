@@ -60,9 +60,11 @@ struct SongRow: View {
             let video = YouTubeVideo(song: self.song)
             if self.player.currentVideo != nil {
                 Button(String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
+                    MusicPlayback.noteQueued(video)
                     self.player.playNext(video)
                 }
                 Button(String(localized: "Add to Queue"), systemImage: "text.line.last.and.arrowtriangle.forward") {
+                    MusicPlayback.noteQueued(video)
                     self.player.addToQueue(video)
                 }
             }

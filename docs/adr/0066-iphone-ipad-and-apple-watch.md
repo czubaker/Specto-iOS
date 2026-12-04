@@ -546,6 +546,9 @@ Not checked, and to be treated as unproven:
 - **iPad** with its sidebar open, turned on its side, or in a narrow window. The tab bar's move
   under the mini player is iPhone only.
 - **A change inside the page during an ad.**
+- **Block Ads pressed in full screen.** The offer's sheet hangs on the views that also present
+  the full-screen player, and a view that is presenting does not present a second thing. A
+  review of the code (2026-12-04) expects the press to do nothing there; nobody has tried it.
 - **YouTube Music's Home loading further shelves** at its end: signed out, YouTube Music
   answers with none, so the paging has only run to that answer.
 - **The Mac app with the rule file cleanup and the add-on's new address**: their unit tests

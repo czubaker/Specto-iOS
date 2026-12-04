@@ -40,6 +40,12 @@ enum MusicPlayback {
         }
     }
 
+    /// Counts a song queued by hand among the songs, so that it plays as one when its turn
+    /// comes: on the music player's page, in the web player, without the wait for a stream.
+    static func noteQueued(_ video: YouTubeVideo) {
+        self.songIDs.insert(video.videoId)
+    }
+
     /// Plays the songs in a random order.
     static func shuffle(_ songs: [Song], player: YouTubePlayerService, auth: AuthService) {
         guard !songs.isEmpty else { return }

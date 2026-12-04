@@ -96,6 +96,8 @@ The Mac app did the same: the compiled file in its container was rewritten at ev
 
 With it, in the same simulator: the first launch compiled twice (steps 1 and 2, once only, since the saved hash was of the old rules), and the launches after it did not compile at all. The extension's background page was up four seconds after launch instead of a minute and more, and eight seconds after a video's page had loaded a request to a blocked tracker failed, a request to YouTube went through, and an image under one of uBlock's redirect rules came back as the extension's own `1x1.gif`, so the extension's files load from the new address.
 
+An open question (review, 2026-12-04): the address is the same at every launch **and different for every install**, since Specto's ID for an extension is a UUID made when it is installed. A page can learn the address of an extension that serves it a file of its own, as uBlock's redirect rules do, so YouTube could tell one install from another across launches by it, also in the store that keeps no cookies. WebKit's own address, new at every launch, did not allow that, and it is what cost the rebuilds. An address made from what the extension is (the add-on's kind, the same for everyone) would keep the rule file and tell nothing apart; it needs a run on a device to see that WebKit still takes the file it built. Until then this is a known cost of an installed add-on.
+
 What this changes for an extension:
 
 - Its origin is the same at every launch. WebKit moves the extension's local storage to the new address once (it did so at every launch before).
