@@ -212,6 +212,7 @@ final class YouTubePlayerService {
 
     @ObservationIgnored private var playbackLoadingTimeoutTask: Task<Void, Never>?
     @ObservationIgnored private var playbackLoadingGeneration: UInt64 = 0
+    @ObservationIgnored private var playbackLoadingWait = PlaybackLoadingWait()
 
     /// Playback volume (0...1).
     var volume: Double = 1.0 {
@@ -1159,6 +1160,17 @@ final class YouTubePlayerService {
     private var pauseInPlaceOnDisappear = false
 }
 
+// MARK: - PlaybackLoadingWait
+
+/// The wait for a video to start.
+private struct PlaybackLoadingWait {
+    /// When the load is given up, unless this is moved on first.
+    var deadline: ContinuousClock.Instant?
+    /// Where the advertisement was when it last moved the wait on: one that stands still
+    /// doesn't move it again.
+    var advertisementProgress: Double?
+}
+
 extension YouTubePlayerService {
     private func beginPlaybackLoading() {
         self.playbackLoadingTimeoutTask?.cancel()
@@ -1166,22 +1178,33 @@ extension YouTubePlayerService {
         let loadingGeneration = self.playbackLoadingGeneration
         self.isPlaybackLoading = true
 
-        let timeout = self.playbackLoadingTimeout
+        let clock = ContinuousClock()
+        self.playbackLoadingWait = PlaybackLoadingWait(
+            deadline: clock.now.advanced(by: self.playbackLoadingTimeout)
+        )
         let videoId = self.currentVideo?.videoId
         self.playbackLoadingTimeoutTask = Task { [weak self] in
-            do {
-                try await Task.sleep(for: timeout)
-            } catch {
+            while true {
+                guard let deadline = self?.playbackLoadingWait.deadline else { return }
+                do {
+                    try await Task.sleep(until: deadline, clock: clock)
+                } catch {
+                    return
+                }
+                guard !Task.isCancelled,
+                      let self,
+                      self.playbackLoadingGeneration == loadingGeneration,
+                      self.isPlaybackLoading,
+                      self.currentVideo?.videoId == videoId
+                else { return }
+                // Moved on while this slept (`extendPlaybackLoading`): wait out the rest.
+                if let moved = self.playbackLoadingWait.deadline, clock.now < moved {
+                    continue
+                }
+                if !self.playbackController.cancelPendingLoad() {
+                    self.deferCurrentVideoReload()
+                }
                 return
-            }
-            guard !Task.isCancelled,
-                  let self,
-                  self.playbackLoadingGeneration == loadingGeneration,
-                  self.isPlaybackLoading,
-                  self.currentVideo?.videoId == videoId
-            else { return }
-            if !self.playbackController.cancelPendingLoad() {
-                self.deferCurrentVideoReload()
             }
         }
     }
@@ -1189,8 +1212,20 @@ extension YouTubePlayerService {
     private func finishPlaybackLoading() {
         self.playbackLoadingGeneration &+= 1
         self.isPlaybackLoading = false
+        self.playbackLoadingWait = PlaybackLoadingWait()
         self.playbackLoadingTimeoutTask?.cancel()
         self.playbackLoadingTimeoutTask = nil
+    }
+
+    /// Gives a load that is still waited for its whole time again.
+    ///
+    /// The wait is for a player that has the video and doesn't start it. A player that only now
+    /// got the video (the iPhone looks for a stream of its own first), or one that is playing an
+    /// advertisement before it, is not that, and giving the load up there leaves the viewer with
+    /// a video that never starts, however often they press Play.
+    func extendPlaybackLoading() {
+        guard self.isPlaybackLoading else { return }
+        self.playbackLoadingWait.deadline = ContinuousClock.now.advanced(by: self.playbackLoadingTimeout)
     }
 
     /// Prepares the inline surface for a switch to the music source:
@@ -1427,8 +1462,30 @@ extension YouTubePlayerService {
     }
 
     private func finishPlaybackLoadingIfReady(_ update: PlaybackUpdate) {
-        guard self.readyMediaBelongsToCurrentPlayback(update) else { return }
+        guard self.readyMediaBelongsToCurrentPlayback(update) else {
+            self.extendPlaybackLoadingForAdvertisement(update)
+            return
+        }
         self.finishPlaybackLoading()
+    }
+
+    /// YouTube's player can report an advertisement under the advertisement's own ID, and one
+    /// before the video then never counts as the video's media. It is the page at work all the
+    /// same: while the player says it plays something else, that this is an advertisement, and
+    /// the advertisement moves, the wait goes on.
+    ///
+    /// Everything else gets no more time, because giving the load up is what lets Play load the
+    /// video afresh: an advertisement that is paused or has stopped moving, and media reported
+    /// under the video's ID that isn't bound to it.
+    private func extendPlaybackLoadingForAdvertisement(_ update: PlaybackUpdate) {
+        guard self.isPlaybackLoading,
+              update.isAd, update.isPlaying, update.hasReadyMedia, !update.hasMediaError,
+              let reportedVideoId = update.videoId,
+              reportedVideoId != self.currentVideo?.videoId,
+              update.progress != self.playbackLoadingWait.advertisementProgress
+        else { return }
+        self.playbackLoadingWait.advertisementProgress = update.progress
+        self.extendPlaybackLoading()
     }
 
     private func readyMediaBelongsToCurrentPlayback(_ update: PlaybackUpdate) -> Bool {

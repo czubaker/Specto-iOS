@@ -71,6 +71,17 @@ by cable, is afterwards reached over the local network too, so later installs ne
 phone only has to be awake and on the same network. The first time, the iPhone refuses to open
 the app until you trust the developer under Settings → General → VPN & Device Management.
 
+To see what the app did on a device, have a Debug build write a trace to
+`NSTemporaryDirectory()` ([the template](common-bug-patterns.md)) and copy the file off, with
+your own bundle ID if `Config/Local.xcconfig` sets one. The device need not be unlocked, and the
+app need not be running:
+
+```bash
+xcrun devicectl device copy from --device <udid> \
+  --domain-type appDataContainer --domain-identifier com.czubaker.Specto \
+  --source tmp/specto_trace.log --destination trace.log
+```
+
 With a free ("Personal Team") Apple account the app runs for seven days and then refuses to
 open until it is installed again; the script does that and keeps the app's data. A paid
 developer account makes it a year, and is what TestFlight needs for installs that arrive
@@ -136,6 +147,13 @@ make the Mac's file compile there.
 - the **web player** (`YouTubeWatchWebView`, shared with the Mac) for most videos;
 - **Specto's own player** (`NativeVideoPlayer`, `AVPlayer` on the video's HLS stream) for the
   videos `YouTubeStreamResolver` finds a manifest for.
+
+The service gives a video 15 seconds to start and then cancels the load, which leaves the video
+paused until Play loads it again. On a phone that wait must count from the moment a player has
+the video, so `MobilePlaybackController` calls `extendPlaybackLoading()` when it hands the video
+to the web player or to Specto's own: looking for a stream, and waiting for a page to change its
+video in place, come before that and took their seconds out of the same wait. An advertisement
+before the video moves the wait on for as long as the page reports one that plays and moves.
 
 `PlayerOverlay` is the controls for both. `YouTubeWatchSurfaceView` hosts whichever view draws the
 video; it is handed `engine` and `surfaceRevision` as values, so change `surfaceRevision` whenever

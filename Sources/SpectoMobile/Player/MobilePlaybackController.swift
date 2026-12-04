@@ -207,6 +207,8 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
             case let .success(stream):
                 self.logger.info("Own player: stream found, \(stream.videoHeights.count) picture sizes")
                 self.switchToOwnPlayer()
+                // The player has the video only now: the time to start it counts from here.
+                self.service?.extendPlaybackLoading()
                 self.own.setVolume(self.volume)
                 self.own.load(stream, startAt: resumeAt, plays: self.wantsPlayback)
             case let .failure(error):
@@ -230,6 +232,9 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
 
     private func startWeb(videoId: String, resumeAt: Double?, isReload: Bool = false) {
         guard let service = self.service, let webKitManager = self.webKitManager else { return }
+        // The page gets the video only now. Looking for a stream took some of the time the
+        // service gives a video to start, and the page must not pay for that.
+        service.extendPlaybackLoading()
         self.isWebPictureInPictureActive = false
         self.own.unload()
         NowPlayingPublisher.shared.deactivate()
@@ -276,6 +281,8 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
             guard let self, self.loadGeneration == generation, self.videoId == videoId, self.engine == .web else { return }
             self.logger.info("Web player: the page did not take the next video; loading its own page")
             service.videoIdsBeingLeftInPage = []
+            // A whole page is still to load, after the wait for the old one to change its video.
+            service.extendPlaybackLoading()
             self.web.reloadVideo(videoId: videoId, resumeAt: nil)
         }
         self.web.changeVideoInPage(to: videoId) { changed in
