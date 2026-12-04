@@ -158,10 +158,18 @@ final class AppRouter {
     ///
     /// `fromMiniPlayer`: the video is the one in the mini player, and the page grows out of it.
     /// `followsPlayer`: the player went on to this video by itself, so the page stays the kind
-    /// the viewer switched to (`PlayerPageChoice`); anything they pick starts with its own kind.
+    /// it is (`PlayerPageChoice`). Anything the viewer picks starts on the page of the part of
+    /// the app they picked it in: the music player's in YouTube Music, the video's in YouTube.
     func open(video: YouTubeVideo, fromMiniPlayer: Bool = false, followsPlayer: Bool = false) {
         if !fromMiniPlayer, !followsPlayer {
-            PlayerPageChoice.shared.forget()
+            let choice = PlayerPageChoice.shared
+            if self.isWatchPagePresented, let shown = self.watchedVideo {
+                // Picked on the page of another video (its Up Next): the page stays the kind
+                // the viewer is looking at.
+                choice.start(on: choice.page(for: shown.videoId))
+            } else {
+                choice.start(on: SettingsManager.shared.showsMusic ? .music : .video)
+            }
         }
         self.watchedVideo = video
         self.openings += 1

@@ -180,8 +180,11 @@ up at once, without the system's slide, with its video on the mini player's pict
 from there once its own player has the video. A page opened from a list still slides up.
 
 Whatever plays has two pages, the video's and the music player's, and a button on each leads to
-the other (`PlayerPageChoice`): a song starts on the music player's, a video on the video's, and
-what the viewer switched to holds for whatever the player goes on to by itself. One page takes
+the other (`PlayerPageChoice`). What the viewer starts gets the page of the part of the app they
+started it in: the music player's in YouTube Music, whether it is a song or a video from the
+history there, and the video's in YouTube. A video picked on another video's page keeps that
+page's kind. Both, and what the viewer switched to, hold for whatever the player goes on to by
+itself. One page takes
 another's place by fading in over it (`AnyTransition.pageOverPage`). Two pages fading across each
 other are both half see-through half way, and the tabs under the clear cover showed through.
 

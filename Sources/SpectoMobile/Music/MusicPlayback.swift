@@ -25,7 +25,7 @@ enum MusicPlayback {
         guard let start = playable.firstIndex(where: { $0.offset == index }) else { return }
         let videos = playable.map { YouTubeVideo(song: $0.element) }
         self.songIDs = Set(videos.map(\.videoId))
-        PlayerPageChoice.shared.forget()
+        PlayerPageChoice.shared.start(on: .music)
 
         player.clearQueue()
         player.play(video: videos[start], usesCookieFreeDataStore: auth.shouldUseCookieFreePlaybackDataStore)
@@ -79,8 +79,9 @@ enum PlayerPage {
 
 // MARK: - PlayerPageChoice
 
-/// Which page what plays gets: a song the music player's, a video the video's, until the viewer
-/// asks for the other one with the button either page has for it.
+/// Which page what plays gets: the page of the part of the app it was started from, the music
+/// player's from YouTube Music and the video's from YouTube, until the viewer asks for the other
+/// one with the button either page has for it.
 @MainActor
 @Observable
 final class PlayerPageChoice {
@@ -91,16 +92,29 @@ final class PlayerPageChoice {
     /// else or close the player.
     private(set) var picked: PlayerPage?
 
+    /// The page of where the viewer started what plays. Like `picked`, it holds for whatever
+    /// the player goes on to by itself.
+    private(set) var startedOn: PlayerPage?
+
+    /// What was started with no page to go by (the player took it up by itself) gets the page
+    /// of its own kind: a song the music player's, a video the video's.
     func page(for videoId: String?) -> PlayerPage {
-        self.picked ?? (MusicPlayback.isSong(videoId) ? .music : .video)
+        self.picked ?? self.startedOn ?? (MusicPlayback.isSong(videoId) ? .music : .video)
     }
 
     func pick(_ page: PlayerPage) {
         self.picked = page
     }
 
+    /// The viewer started something new, where what plays gets `page`.
+    func start(on page: PlayerPage) {
+        self.picked = nil
+        self.startedOn = page
+    }
+
     func forget() {
         self.picked = nil
+        self.startedOn = nil
     }
 }
 
