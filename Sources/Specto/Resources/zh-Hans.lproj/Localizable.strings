@@ -1098,3 +1098,4 @@
 "Otherwise a song starts in the mini player, and you can go on browsing." = "否则歌曲会在迷你播放器中开始播放，你可以继续浏览。";
 "Skip Non-Music Parts" = "跳过非音乐部分";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "在音乐视频中，没有音乐的部分会被跳过：歌曲前的对话、中间的场景、片尾字幕。这些片段由 SponsorBlock 社区标记。";
+"YouTube won't play this video." = "YouTube 不播放此视频。";

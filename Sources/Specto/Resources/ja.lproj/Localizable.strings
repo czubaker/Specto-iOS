@@ -1095,3 +1095,4 @@
 "Otherwise a song starts in the mini player, and you can go on browsing." = "オフの場合、曲はミニプレーヤーで始まり、そのままブラウズを続けられます。";
 "Skip Non-Music Parts" = "音楽以外の部分をスキップ";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "ミュージックビデオの音楽がない部分（曲の前の会話、途中のシーン、エンドクレジット）をスキップします。これらの部分はSponsorBlockのコミュニティが指定したものです。";
+"YouTube won't play this video." = "YouTube はこの動画を再生しません。";

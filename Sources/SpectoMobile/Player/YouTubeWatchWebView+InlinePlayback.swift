@@ -39,6 +39,21 @@ extension YouTubeWatchWebView {
     """
 }
 
+// MARK: - Whether YouTube lets the page play its video
+
+extension YouTubeWatchWebView {
+    /// What YouTube told the page about `videoId`; nil while the page has no answer about it.
+    func playability(of videoId: String) async -> YouTubePagePlayability? {
+        guard let webView = self.webView else { return nil }
+        let answer: String? = await withCheckedContinuation { continuation in
+            webView.evaluateJavaScript(YouTubePagePlayability.script(videoId: videoId)) { result, _ in
+                continuation.resume(returning: result as? String)
+            }
+        }
+        return YouTubePagePlayability(pageAnswer: answer)
+    }
+}
+
 // MARK: - Changing the video inside the page
 
 extension YouTubeWatchWebView {

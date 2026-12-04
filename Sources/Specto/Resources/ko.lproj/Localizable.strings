@@ -1100,3 +1100,4 @@
 "Otherwise a song starts in the mini player, and you can go on browsing." = "끄면 노래가 미니 플레이어에서 시작되며, 계속 둘러볼 수 있습니다.";
 "Skip Non-Music Parts" = "음악 외 부분 건너뛰기";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "뮤직비디오에서 음악이 없는 부분(노래 전 대화, 중간 장면, 엔딩 크레딧)을 건너뜁니다. 이 구간은 SponsorBlock 커뮤니티가 표시한 것입니다.";
+"YouTube won't play this video." = "YouTube에서 이 동영상을 재생하지 않습니다.";

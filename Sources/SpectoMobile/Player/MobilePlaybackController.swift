@@ -39,6 +39,15 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     /// The web player's video is floating in Picture in Picture.
     private(set) var isWebPictureInPictureActive = false
 
+    /// A video YouTube told the web player's page it won't play, with YouTube's reason.
+    struct Refusal: Equatable {
+        let videoId: String
+        let reason: String?
+    }
+
+    /// Set once YouTube has refused the current video, for the video's page to say so.
+    private(set) var refusal: Refusal?
+
     @ObservationIgnored let own = NativeVideoPlayer.shared
     @ObservationIgnored private let web = YouTubeWatchWebView.shared
     @ObservationIgnored private let resolver = YouTubeStreamResolver()
@@ -47,6 +56,7 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     @ObservationIgnored private var usesCookieFreeDataStore = false
     @ObservationIgnored private var videoId: String?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var refusalWatch: Task<Void, Never>?
     @ObservationIgnored private var loadGeneration = 0
     /// Whether the video should be playing once it is ready.
     @ObservationIgnored private var wantsPlayback = true
@@ -60,6 +70,9 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
 
     /// How long a video waits to hear whether YouTube has a stream for the own player.
     private static let streamLookupPatience: Duration = .seconds(3)
+
+    /// How often the page is asked whether YouTube lets it play the video it waits for.
+    private static let refusalCheckInterval: Duration = .seconds(1)
 
     /// The web player is made ahead of the video that needs it (`warmUpWebPlayer`).
     @ObservationIgnored private var keepsWebPlayerWarm = false
@@ -154,6 +167,7 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     private func start(videoId: String, resumeAt: Double?, isReload: Bool = false) {
         self.loadTask?.cancel()
         self.loadTask = nil
+        self.forgetRefusal()
         self.loadGeneration += 1
         self.videoId = videoId
         self.wantsPlayback = true
@@ -249,6 +263,7 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         if !wasWeb {
             self.surfaceRevision += 1
         }
+        self.watchForRefusal(of: videoId)
         // Another video for a page that is already playing one: its player takes it as it is.
         if wasWeb, !isReload, resumeAt == nil, self.wantsPlayback,
            let leaving = self.web.currentVideoId, leaving != videoId, self.web.canChangeVideoInPage
@@ -299,6 +314,45 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         }
     }
 
+    /// Asks the page, while its video is waited for, whether YouTube lets it play the video.
+    ///
+    /// YouTube tells the page that with the video. When the answer is no (a video for a
+    /// channel's members, a private one, one that waits for an age check), the page shows
+    /// YouTube's message and never starts: the wait would run out, and Play would only start
+    /// it again. A refusal ends the wait at once instead, and `refusal` has YouTube's reason
+    /// for the video's page to show.
+    private func watchForRefusal(of videoId: String) {
+        self.refusalWatch?.cancel()
+        let generation = self.loadGeneration
+        self.refusalWatch = Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: Self.refusalCheckInterval)
+                guard let self, self.isWaitingForWebVideo(videoId, generation: generation) else { return }
+                guard let playability = await self.web.playability(of: videoId) else { continue }
+                guard !playability.isPlayable, self.isWaitingForWebVideo(videoId, generation: generation) else { return }
+                self.logger.info("Web player: YouTube won't play the video (\(playability.status, privacy: .public))")
+                self.refusal = Refusal(videoId: videoId, reason: playability.reason)
+                // Paused, with Play (and the notice's Try Again) loading the page afresh.
+                self.service?.handleWebNavigationFailure()
+                return
+            }
+        }
+    }
+
+    /// Whether the load numbered `generation` is still the web player's, and still waited for.
+    private func isWaitingForWebVideo(_ videoId: String, generation: Int) -> Bool {
+        guard !Task.isCancelled, self.loadGeneration == generation, self.engine == .web,
+              let service = self.service
+        else { return false }
+        return service.isPlaybackLoading && service.currentVideo?.videoId == videoId
+    }
+
+    private func forgetRefusal() {
+        self.refusalWatch?.cancel()
+        self.refusalWatch = nil
+        self.refusal = nil
+    }
+
     @discardableResult
     func cancelPendingLoad() -> Bool {
         // A stream that is still being looked for stays wanted; `pause` only makes it open paused.
@@ -308,6 +362,7 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     func tearDown() {
         self.loadTask?.cancel()
         self.loadTask = nil
+        self.forgetRefusal()
         self.loadGeneration += 1
         self.videoId = nil
         self.service?.videoIdsBeingLeftInPage = []

@@ -52,7 +52,9 @@ struct VideoPlayerView: View {
     /// notices and Specto's controls, which a video on its way to the mini player goes without.
     private var overlays: some View {
         ZStack {
-            if !self.isCurrent || self.player.isPlaybackLoading, !self.isWaitingForCookieAnswer, !self.isShowingPageAd {
+            if !self.isCurrent || self.player.isPlaybackLoading || self.refusal != nil,
+               !self.isWaitingForCookieAnswer, !self.isShowingPageAd
+            {
                 self.poster
                     .transition(.opacity)
             }
@@ -78,6 +80,9 @@ struct VideoPlayerView: View {
             }
         } else if self.isWaitingForCookieAnswer {
             CookieQuestionNotice()
+        } else if let refusal = self.refusal {
+            RefusedVideoNotice(reason: refusal.reason, onBack: self.isFullScreen ? nil : self.onBack)
+                .transition(.opacity)
         } else if self.isShowingPageAd {
             AdBadge(onBack: self.isFullScreen ? nil : self.onBack)
         } else {
@@ -98,6 +103,14 @@ struct VideoPlayerView: View {
 
     private var isShowingPageAd: Bool {
         self.isWeb && self.player.isShowingAd
+    }
+
+    /// YouTube's refusal of this video, when it gave one.
+    private var refusal: MobilePlaybackController.Refusal? {
+        guard self.isWeb, self.isCurrent, let refusal = self.controller.refusal,
+              refusal.videoId == self.player.currentVideo?.videoId
+        else { return nil }
+        return refusal
     }
 
     private var pageTakesTouches: Bool {
@@ -191,6 +204,54 @@ private struct PictureInPictureNote: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.black)
         .allowsHitTesting(false)
+    }
+}
+
+// MARK: - RefusedVideoNotice
+
+/// Over the video's still when YouTube told the page it won't play the video: that it won't,
+/// YouTube's own reason, and a way to ask again (the reason may be gone by then: the viewer
+/// joined the channel, the premiere began).
+private struct RefusedVideoNotice: View {
+    let reason: String?
+    var onBack: (() -> Void)?
+
+    @Environment(YouTubePlayerService.self) private var player
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "play.slash.fill")
+                .font(.title2)
+                .accessibilityHidden(true)
+            Text(String(localized: "YouTube won't play this video."))
+                .font(.subheadline.weight(.semibold))
+            if let reason = self.reason {
+                Text(verbatim: reason)
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .lineLimit(4)
+                    .minimumScaleFactor(0.85)
+            }
+            Button(String(localized: "Try Again")) {
+                self.player.resume()
+            }
+            .font(.footnote.weight(.semibold))
+            .buttonStyle(.glass)
+            .controlSize(.small)
+            .padding(.top, 4)
+        }
+        .multilineTextAlignment(.center)
+        .foregroundStyle(.white)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.black.opacity(0.72))
+        .overlay(alignment: .topLeading) {
+            if let onBack = self.onBack {
+                MinimizeButton(action: onBack)
+                    .padding(.horizontal, 4)
+            }
+        }
     }
 }
 

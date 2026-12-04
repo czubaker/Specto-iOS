@@ -1100,3 +1100,4 @@
 "Otherwise a song starts in the mini player, and you can go on browsing." = "Sinon, le morceau démarre dans le mini-lecteur et vous pouvez continuer à parcourir.";
 "Skip Non-Music Parts" = "Ignorer les parties non musicales";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "Dans un clip, les parties sans musique sont ignorées : un dialogue avant le morceau, une scène au milieu, le générique. Ces parties sont marquées par la communauté de SponsorBlock.";
+"YouTube won't play this video." = "YouTube ne lit pas cette vidéo.";
