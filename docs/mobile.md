@@ -1,0 +1,295 @@
+# iPhone, iPad and Apple Watch
+
+Specto's mobile apps live in this repository and share the Mac app's data layer and YouTube
+player. [ADR-0066](adr/0066-iphone-ipad-and-apple-watch.md) explains why they are built the way
+they are; this page is how to work on them.
+
+> The mobile apps are at their first milestone. The iPhone app runs on its maintainer's iPhone,
+> signed in. The iPad and Watch apps have run only in the simulators, signed out. The ADR lists
+> what has been checked.
+
+## Layout
+
+| Folder | What is in it |
+|--------|---------------|
+| `Sources/Specto` | The Mac app. The mobile apps compile its `Models`, `Services/API`, `Services/Auth`, `Services/WebKit`, `Services/Lyrics`, `ViewModels/YouTube`, `Utilities` and the YouTube player, apart from the files left out in the script below |
+| `Sources/SpectoMobile` | The iPhone and iPad app: `App` (entry point, services, router), `Views`, `Player` (what the shared player needs around it), `Services` (the link to the Watch) |
+| `Sources/SpectoWatch` | The Watch app: `Views`, `Session` (the link to the iPhone, services), `Platform` (its `AuthService` and cookie store) |
+| `Sources/SpectoMobileShared` | Both: `Platform` (their `SettingsManager`, `HapticService`, `PackageResourceLookup`), `Link` (what the two apps send each other), `Views` |
+| `SpectoMobile.xcodeproj` | The Xcode project, **generated**; don't edit it by hand |
+| `Config/Mobile.xcconfig` | Bundle ID, deployment targets, version |
+
+## Build
+
+```bash
+Scripts/build-mobile.sh                # the iPhone and iPad app, with the Watch app inside it
+Scripts/build-mobile.sh SpectoWatch    # the Watch app alone
+```
+
+Both build for the simulator, without signing, and need no simulator runtime installed. This is
+the check CI runs on every pull request. A change is done when it passes for the platforms the
+change touches, on top of the Mac's `swift build`, tests, SwiftLint and SwiftFormat.
+
+To run in a simulator, install the iOS and watchOS runtimes (Xcode → Settings → Components), open
+`SpectoMobile.xcodeproj` and run the `SpectoMobile` scheme. The app honors the same UI-test launch
+arguments as the Mac app (`UITestConfig`), which swap in mock API clients.
+
+From the command line, after `Scripts/build-mobile.sh`:
+
+```bash
+xcrun simctl install booted .build/xcode-mobile/Build/Products/Debug-iphonesimulator/Specto.app
+xcrun simctl launch booted com.czubaker.Specto -SpectoMuted YES
+```
+
+Debug builds take a few launch arguments for test runs:
+
+| Argument | App | What it does |
+|----------|-----|--------------|
+| `-SpectoMuted YES` | both | Plays without sound: a simulator plays through the Mac's speakers |
+| `-SpectoOpenSearch "<query>"` | Watch | Starts on Search with the query's results |
+| `-SpectoOpenVideo <videoId>` | Watch | Starts on that video's page |
+| `-SpectoAutoplay YES` | Watch | With `-SpectoOpenVideo`, presses Play |
+
+The Watch has the last three because a script can't tap the simulator's Watch.
+
+A simulator signs in like a device does: with your own Google account, in the app's sign-in sheet.
+Signed out, Home shows YouTube's public shelves, Search works, and videos play (in Europe, after
+YouTube's cookie question).
+
+To run on your iPhone and Watch, put your Apple developer team in `Config/Local.xcconfig` (git
+ignores it):
+
+```
+DEVELOPMENT_TEAM = ABCDE12345
+// A team other than the maintainer's also needs its own bundle ID:
+// SPECTO_BUNDLE_ID = com.example.Specto
+```
+
+Then `Scripts/install-device.sh` builds for the device, signs automatically and installs on the
+first paired iPhone or iPad (or the one you name). A device that was paired with this Mac once,
+by cable, is afterwards reached over the local network too, so later installs need no cable: the
+phone only has to be awake and on the same network. The first time, the iPhone refuses to open
+the app until you trust the developer under Settings → General → VPN & Device Management.
+
+With a free ("Personal Team") Apple account the app runs for seven days and then refuses to
+open until it is installed again; the script does that and keeps the app's data. A paid
+developer account makes it a year, and is what TestFlight needs for installs that arrive
+anywhere without this Mac.
+
+## Changing what the mobile apps compile
+
+`Scripts/generate-mobile-project.py` is the list. After changing it:
+
+```bash
+python3 Scripts/generate-mobile-project.py           # rewrite the project
+python3 Scripts/generate-mobile-project.py --check   # what CI runs
+```
+
+- **A new file in a shared folder** joins the mobile apps without any change. If it uses a
+  Mac-only API, either keep that part behind `#if os(macOS)` or add the file to the folder's
+  `leave_out` list, with the reason as a comment.
+- **A file from a folder the mobile apps don't take whole** (most of `Services` and `Views`) goes
+  in `LOOSE`.
+- **New mobile-only code** goes under `Sources/SpectoMobile`, `Sources/SpectoWatch` or
+  `Sources/SpectoMobileShared`; those folders are synchronized, so there is nothing to register.
+
+## Stand-ins
+
+Shared code calls `SettingsManager.shared`, `HapticService.toggle()`, `WebKitManager` and a few
+other names on every platform. On a platform where the Mac's type makes no sense, a file of the
+same name supplies the members shared code uses (the table is in the ADR). When shared code starts
+using a member a stand-in lacks, that platform's build fails with "has no member": add it to the
+stand-in.
+
+Don't reach for a stand-in to share *behaviour*. If the Mac's logic should run on the phone too,
+make the Mac's file compile there.
+
+## Players on iPhone and iPad
+
+`YouTubePlayerService` is the Mac's. Behind its `YouTubeWatchPlaybackControlling` stands
+`MobilePlaybackController` (`Sources/SpectoMobile/Player`), which picks per video:
+
+- the **web player** (`YouTubeWatchWebView`, shared with the Mac) for most videos;
+- **Specto's own player** (`NativeVideoPlayer`, `AVPlayer` on the video's HLS stream) for the
+  videos `YouTubeStreamResolver` finds a manifest for.
+
+`PlayerOverlay` is the controls for both. `YouTubeWatchSurfaceView` hosts whichever view draws the
+video; it is handed `engine` and `surfaceRevision` as values, so change `surfaceRevision` whenever
+the drawing view may be a new one. ADR-0066 has the reasons, and what YouTube refuses.
+
+The video's page (`WatchPage`) covers the tabs and is put away into the mini player by
+`WatchPageDrag` and `MiniPlayerMorph`. To see such a move, record it: start
+`xcrun simctl io <device> recordVideo --codec h264 move.mov`, drag with the simulator tool's
+`touch_path` (a plain swipe is too coarse to be taken for a drag), stop the recording with
+`pkill -INT -f recordVideo`, and cut it into frames with `ffmpeg`. A screenshot after the fact
+shows only where things ended.
+
+## Motion on iPhone and iPad
+
+`Views/Components/Motion.swift` has what screens use: `.buttonStyle(.pressable)` (`.pressableRow`
+for a row as wide as the screen, `.pressableSymbol` for Play, Next, Close) in place of `.plain`
+wherever a tap opens or plays something, `.arrives(isLoaded)` on the view that holds both a
+page's content and its spinner, `.transition(.pageOverPage)` for one whole page taking another's
+place over something that must not show through, and `WindowDissolve.over { … }` for a change
+that replaces everything in the window. `TabSlide.swift` slides an iPhone's tabs past each other
+and moves the tab bar (`TabBarMotion.settle(after:)` around the change that brings the mini
+player in or takes it away). An iPad's tabs fade one into the other instead, told to by
+`TabSlideFromOutside`, a view beside the tabs: the iPad's tab bar shares its row with a screen's
+own toolbar buttons only while the tab's screen is a navigation stack and nothing else, and a
+probe inside the screen moved the buttons to a row of their own. ADR-0066 has the reasons.
+
+A page that is pulled down to refresh is a `RefreshableScrollView { await refresh() } content: { … }`,
+not a `ScrollView` with `.refreshable`: under lazy stacks the system's slide back up is dropped
+as it starts, and the page stays a spinner's height low (ADR-0066, Motion). Inside the refresh,
+state of the page's own may change freely; in a bare `.refreshable` that cancels the refresh.
+To see the fault or its absence in a simulator the refresh has to outlast the finger: signed
+out it is over in half a second, so slow it down for the check.
+
+Home and Music's Home wait for `AuthService.state` to leave `.initializing` before they load
+(`.task(id: authService.state.isInitializing)`). The saved sign-in is read about 0.4 s after
+the first screen's task starts (measured in the simulator); a feed asked for in that time is asked for signed out, and
+nothing asks again. Home showed Continue Watching alone after a cold launch: the feed had come
+back empty, and the history, asked for a moment later, signed in. A screen that only shows
+anything signed in keys its task on `hasPersonalAccount` instead, as Subscriptions does.
+
+To check a move, record it and read every frame (`ffmpeg`'s scene filter skips slow, even motion):
+
+```bash
+xcrun simctl io <device> recordVideo --codec h264 --force move.mov   # wait for "Recording started"
+ffmpeg -i move.mov -vf "select='between(t,4,5)',scale=150:-1,tile=8x4" -frames:v 1 -fps_mode passthrough sheet.png
+```
+
+SwiftUI's own complaints about a layout are in the simulator's log:
+
+```bash
+xcrun simctl spawn <device> log show --last 10m --style compact \
+  --predicate 'process == "Specto" AND subsystem == "com.apple.runtime-issues"'
+```
+
+## Settings on iPhone and iPad
+
+`SettingsScreen` is the account and what holds for the whole app. A setting that belongs to one
+part of the app goes on that part's page: `YouTubeSettingsScreen` or `MusicSettingsScreen`
+(`Views/Screens/SettingsPages.swift`). The add-on's review sheet is presented by the screen that
+shows `AddonsSection` (`View.adBlockerSetup`), so the two stay on the same screen.
+
+## Web views on iPhone and iPad
+
+- A web view never sets `customUserAgent`; `WebKitManager.applyDesktopClassBrowsing`
+  (`Sources/SpectoMobile/Services`) asks WebKit for its desktop mode instead. With a Mac user agent
+  string `navigator.platform` stays "iPhone" and YouTube stops the stream about a minute in.
+- `YouTubeWatchWebView.inlinePlaybackScript` gives every `<video>` the `playsinline` attribute an
+  iPhone needs to play inside the page.
+- Signed out in Europe, YouTube's cookie question pauses the page's player until it is answered
+  (`CookieChoice`), after every launch.
+- The watch page's address carries `app=desktop` (`YouTubeWatchWebView.watchURL`). In desktop mode
+  an iPhone looks like a Mac with a touch screen, which is how YouTube recognizes an iPad, and some
+  sessions get a script at the top of the page that sends such a device to m.youtube.com. The
+  document stops loading at that script, the move is refused as a foreign page, and the player
+  stays black with nothing logged. The script leaves a page with an `app` parameter alone.
+
+## Ad blocking on iPhone and iPad
+
+Specto's own player plays a stream without ads. In the web player ads are uBlock Origin Lite's
+job (Settings → Ad Blocking), loaded the way the Mac loads it (`docs/extensions.md`, ADR-0014).
+An ad blocker that loads and does nothing reports no error anywhere, so check what it does to
+the page: `-SpectoTraceAdBlocking YES` logs, every five seconds,
+
+- `guarded`: uBlock's script stands in front of `ytInitialPlayerResponse`, the answer YouTube's
+  player reads its ads from;
+- `adPlacements`, `adSlots`, `playerAds`: whether that answer still lists ads;
+- `adShowing`: whether the player is showing one;
+- `adServerReached` against `plainServerReached`: whether a request to an ad server gets out
+  while one to an ordinary server does. The network rules take up to a minute after the first
+  launch with a new version of the add-on; after that they are there from the start.
+
+With the add-on turned off the same video shows `guarded: false`, ad fields, and often an ad.
+
+WebKit builds uBlock's network rules into one file of about 91 MB in the app's
+`Library/WebKit/<bundle id>/WebExtensions/Default/<add-on id>/`, and takes that file again at the
+next launch when the rules are the ones it built last. They are, since the add-on has an address
+that stays, under Safari's scheme (`WebExtensionAddress`, ADR-0014): before that uBlock took the
+app for Chrome, added rules for the session at every launch, and WebKit built the file three
+times per launch (2026-12-04: 91 MB, 91 MB, 117 MB, six minutes in a simulator). Now a launch
+builds nothing; the first launch after the add-on or its lists change builds twice. To watch, list
+that folder while the app starts: a build is a file named `ContentRuleList` and six characters
+that grows, and `State.plist` holds the hash (`LastLoadedDeclarativeNetRequestHash`) and the
+address (`LastSeenBaseURL`). `simctl install` moves the app's data to a new container, so ask
+`simctl get_app_container <device> com.czubaker.Specto data` for the path after every install.
+
+An app closed during a build leaves the unfinished file behind for good. A simulator that tests
+had restarted often held fifty of them, 3.3 GB. `UnfinishedRuleListFiles` removes the ones left
+untouched for an hour, at launch, on the Mac as well; it logs how many under `Extensions`.
+
+The add-on updates itself from its project's releases (ADR-0045): asked once a day when the app
+comes to the front, downloaded beside the installed version, swapped in before extensions load at
+the next launch. To watch it happen in a simulator, set the entry's `version` in the container's
+`Library/Application Support/Specto/extensions.json` to an older tag and launch twice: the first
+launch logs "Update … is waiting", the second loads the new version.
+
+## Running in a simulator
+
+```bash
+xcrun simctl install <device> .build/xcode-mobile/Build/Products/Debug-iphonesimulator/Specto.app
+xcrun simctl launch <device> com.czubaker.Specto -SpectoMuted YES -SpectoOpenVideo <videoId>
+```
+
+Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where nothing can tap:
+
+| Argument | What it does |
+|----------|--------------|
+| `-SpectoMuted YES` | Volume 0. A muted video is not sound to iOS: it stops about fifteen seconds after the app leaves the screen. |
+| `-SpectoVolume 0.01` | Almost silent instead, for checking the background and the lock screen. Turn the simulator's own volume down too. |
+| `-SpectoOpenVideo <videoId>` | Opens the video's page. |
+| `-SpectoOpenSong <videoId>` | Plays it as a song, the way a tap in YouTube Music does. |
+| `-SpectoOpenDelay <seconds>` | Opens it that much later, for what only settles a while after launch. |
+| `-SpectoPictureInPicture <seconds>` | Asks for Picture in Picture that long after the video starts. |
+| `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |
+| `-SpectoTraceAdBlocking YES` | Logs every five seconds what the loaded add-ons do to the web player's page (see Ad blocking). |
+| `-SpectoQuality <level>` | Asks for a picture quality (`medium` is 360p). |
+| `-SpectoRejectCookies YES` | Presses "Reject all" in YouTube's cookie question. For a signed-out test profile only. |
+| `-SpectoPersistentStore YES` | Signed-out playback uses the store signed-in playback uses, the one that keeps cookies. |
+| `-settings.mobile.showsMusic YES` | Starts in YouTube Music. Any setting can be given this way, for one launch: `-settings.mobile.music.opensPlayer YES`. |
+| `-adBlocking.wasOffered NO` | Shows the first launch's ad blocker offer again, where the add-on is not installed and no video is opened. |
+
+What the simulators can't show:
+
+- The iPhone simulator has no Picture in Picture; the iPad simulator has.
+- In the iPad simulator the web player's video never got past its first frame (2026-12-03), at
+  any quality; the own player plays there.
+- Builds crawl, or hang with no compiler running, while two simulators are booted: both live on
+  the external volume with Xcode. Boot one at a time and shut it down before a build.
+- A new simulator needs the user's permission before the simulator tool can tap in it.
+  `xcrun simctl io <device> screenshot` and the launch arguments above need none.
+- A simulator's first boot writes about 1.5 GB of device data, beside Xcode on the external
+  volume. `xcrun simctl erase <device>` gives it back, some minutes later.
+- A tap lands seconds late while the Mac is busy, and a launch can take over a minute: take the
+  screenshot again before deciding a tap was ignored.
+
+Test clips with parts SponsorBlock marks as not music (`music_offtopic`): `KlyXNRrsk4A` (the
+first 49 s), `QcIy9NiNbmo` (the first 37 s).
+
+## Sound on the Watch
+
+The Watch can't use the web player. `YouTubeStreamResolver` (shared, in `Services/API`) finds an
+HLS stream `AVPlayer` can open, and `WatchPlayer` plays its sound-only playlist. Check the stream
+before changing either: `swift run api-explorer streams <videoId>`.
+
+YouTube lists the manifest this needs for only some videos (2026-12-03), so most videos answer
+"This video can't be played on Apple Watch." for now.
+
+## The iPhone–Watch link
+
+`Sources/SpectoMobileShared/Link` defines the messages. The iPhone's `WatchLink` pushes a
+`LinkedSession` (cookies, brand account, language) as the application context; the Watch's
+`PhoneLink` receives it and can ask for it again or ask the iPhone to play a video. Bump
+`SpectoLink.protocolVersion` when a message changes shape: each side ignores versions it doesn't
+know. The link's tests are `Tests/SpectoLinkTests` and run with `swift test`.
+
+Never log or print a `LinkedSession`: it is the user's Google session.
+
+## Strings
+
+Mobile strings are in `Sources/Specto/Resources/Localizable.xcstrings` with the Mac's, and follow
+the same rules (`AGENTS.md`, Localization): every language, the `.lproj` mirrors in the same
+change, Belarusian in `be` only. Reuse an existing key when one says the same thing.

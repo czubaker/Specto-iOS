@@ -12,6 +12,8 @@
 //  Commands:
 //    browse <browseId> [params]    - Explore a browse endpoint
 //    captions <videoId>            - List caption tracks and read one as json3
+//    streams <videoId> [client]    - Check for a stream AVPlayer can open (ios or android_vr, signed out)
+//    sponsorblock <videoId>        - Ask SponsorBlock for a video's marked parts (by hash prefix)
 //    channel-header <channelId>    - Summarize a channel page's header, About panel and subscription (--youtube)
 //    action <endpoint> <body>      - Explore a JSON action endpoint (body as JSON)
 //    wire-action <endpoint> <body> - Safely inspect JSON, streaming, or opaque responses
@@ -3933,6 +3935,8 @@ func showHelp() {
         Commands:
           browse <browseId> [params]     Explore a browse endpoint
           captions <videoId>             List caption tracks and read one as json3
+          streams <videoId> [client]     Check for a stream AVPlayer can open (ios or android_vr, signed out)
+          sponsorblock <videoId>         Ask SponsorBlock for a video's marked parts (by hash prefix)
           channel-header <channelId>     Channel header, About panel and subscription (use --youtube)
           action <endpoint> [body]       Explore a JSON action endpoint
           wire-action <endpoint> [body]  Safely inspect JSON, streaming, or opaque responses
@@ -4322,6 +4326,20 @@ func runMain() async {
             return
         }
         await exploreCaptions(videoId: filteredArgs[1])
+
+    case "sponsorblock":
+        guard filteredArgs.count == 2 else {
+            print("❌ Usage: sponsorblock <videoId>")
+            return
+        }
+        await exploreSponsorBlock(videoId: filteredArgs[1])
+
+    case "streams":
+        guard filteredArgs.count == 2 || filteredArgs.count == 3 else {
+            print("❌ Usage: streams <videoId> [ios|android_vr]")
+            return
+        }
+        await exploreStreams(videoId: filteredArgs[1], client: filteredArgs.count == 3 ? filteredArgs[2] : "ios")
 
     case "channel-header":
         guard filteredArgs.count == 2 else {

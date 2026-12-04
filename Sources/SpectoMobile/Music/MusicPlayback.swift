@@ -1,0 +1,136 @@
+import Observation
+import SwiftUI
+
+// MARK: - MusicPlayback
+
+/// Playing YouTube Music on the iPhone and iPad.
+///
+/// A song on YouTube Music is a YouTube video, so a song plays in the same player a video does,
+/// and the songs after it go into that player's queue. It starts in the mini player, since someone
+/// who taps a song wants to hear it and keep browsing; a tap on the mini player opens its page.
+/// Settings can have the page come up with the song (`SettingsManager.musicOpensPlayer`).
+@MainActor
+enum MusicPlayback {
+    /// The songs of the list that is playing, by video ID. What plays from here gets the music
+    /// player's page and a square cover; anything else is a video.
+    private(set) static var songIDs: Set<String> = []
+
+    static func isSong(_ videoId: String?) -> Bool {
+        videoId.map(self.songIDs.contains) ?? false
+    }
+
+    /// Plays `songs[index]` now and queues the songs after it.
+    static func play(_ songs: [Song], at index: Int, player: YouTubePlayerService, auth: AuthService) {
+        let playable = songs.enumerated().filter { $0.element.isPlayable || $0.offset == index }
+        guard let start = playable.firstIndex(where: { $0.offset == index }) else { return }
+        let videos = playable.map { YouTubeVideo(song: $0.element) }
+        self.songIDs = Set(videos.map(\.videoId))
+        PlayerPageChoice.shared.forget()
+
+        player.clearQueue()
+        player.play(video: videos[start], usesCookieFreeDataStore: auth.shouldUseCookieFreePlaybackDataStore)
+        player.popOutToWindow()
+        for video in videos[(start + 1)...] {
+            player.addToQueue(video)
+        }
+        // Asked for in Settings: the song's page comes up with it, as from a tap on the mini
+        // player.
+        if SettingsManager.shared.musicOpensPlayer {
+            player.requestPopIn()
+        }
+    }
+
+    /// Plays the songs in a random order.
+    static func shuffle(_ songs: [Song], player: YouTubePlayerService, auth: AuthService) {
+        guard !songs.isEmpty else { return }
+        self.play(songs.shuffled(), at: 0, player: player, auth: auth)
+    }
+}
+
+extension YouTubeVideo {
+    /// The video a song is, with the song's title and artists standing in for a video's.
+    init(song: Song) {
+        self.init(
+            videoId: song.videoId,
+            title: song.title,
+            channelName: song.artistsDisplay.isEmpty ? nil : song.artistsDisplay,
+            channelId: song.artists.first.flatMap { $0.id.hasPrefix("UC") ? $0.id : nil },
+            lengthText: song.duration == nil ? nil : song.durationDisplay,
+            thumbnailURL: song.thumbnailURL
+        )
+    }
+}
+
+// MARK: - PlayerPage
+
+/// The two pages something that plays can have, whichever of YouTube and YouTube Music it came
+/// from: the music player's (the cover, the big buttons) and the video's (the picture, the
+/// description, the comments).
+enum PlayerPage {
+    case music
+    case video
+}
+
+// MARK: - PlayerPageChoice
+
+/// Which page what plays gets: a song the music player's, a video the video's, until the viewer
+/// asks for the other one with the button either page has for it.
+@MainActor
+@Observable
+final class PlayerPageChoice {
+    static let shared = PlayerPageChoice()
+
+    /// The page the viewer switched to. It holds for whatever the player goes on to by itself
+    /// (the next song of the list, the next video), and is forgotten when they start something
+    /// else or close the player.
+    private(set) var picked: PlayerPage?
+
+    func page(for videoId: String?) -> PlayerPage {
+        self.picked ?? (MusicPlayback.isSong(videoId) ? .music : .video)
+    }
+
+    func pick(_ page: PlayerPage) {
+        self.picked = page
+    }
+
+    func forget() {
+        self.picked = nil
+    }
+}
+
+// MARK: - Loader
+
+/// Loads one page's worth of something and says how that is going.
+@MainActor
+@Observable
+final class Loader<Value> {
+    private(set) var value: Value?
+    private(set) var state: LoadingState = .idle
+
+    @ObservationIgnored private var generation = 0
+
+    /// Loads once; later calls do nothing until `reload`.
+    func load(_ operation: () async throws -> Value) async {
+        guard self.value == nil else { return }
+        await self.reload(operation)
+    }
+
+    func reload(_ operation: () async throws -> Value) async {
+        self.generation += 1
+        let generation = self.generation
+        if self.value == nil {
+            self.state = .loading
+        }
+        do {
+            let value = try await operation()
+            guard generation == self.generation else { return }
+            self.value = value
+            self.state = .loaded
+        } catch is CancellationError {
+            return
+        } catch {
+            guard generation == self.generation else { return }
+            self.state = .error(LoadingError(from: error))
+        }
+    }
+}

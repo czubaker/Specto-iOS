@@ -79,17 +79,8 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
     /// Minimum interval between cookie backup operations (in seconds).
     static let cookieDebounceInterval: Duration = .seconds(5)
 
-    /// The YouTube Music origin URL.
-    static let origin = "https://music.youtube.com"
-
     @MainActor
     let webExtensionController = WKWebExtensionController()
-
-    /// Required cookie name for authentication.
-    nonisolated static let authCookieName = "__Secure-3PAPISID"
-
-    /// Fallback cookie name (non-secure version).
-    nonisolated static let fallbackAuthCookieName = "SAPISID"
 
     /// Custom user agent to appear as Safari to avoid "browser not supported" errors.
     static let userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
@@ -136,6 +127,7 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         #endif
 
         if loadsExtensions {
+            UnfinishedRuleListFiles.removeAtLaunch()
             Task { await self.loadExtensions() }
         }
     }
@@ -212,6 +204,9 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
     /// Loads all enabled extensions from `ExtensionsManager`.
     func loadExtensions(using manager: ExtensionsManager = .shared) async {
         await self.clearQueuedExtensionData()
+        // A downloaded addon update takes its extension's place here, before the extension
+        // loads; one that is already running keeps its files until the next launch.
+        manager.applyStagedUpdates(skipping: Set(self.extensionContexts.keys))
         #if compiler(>=5.9)
             if #available(macOS 14.0, *) {
                 let resolvedURLs = manager.resolvedURLs()
@@ -225,6 +220,9 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
                 }
 
                 self.logger.info("Loaded \(self.webExtensionController.extensionContexts.count) extension(s)")
+                if #available(macOS 15.4, *), !self.webExtensionController.extensionContexts.isEmpty {
+                    self.webExtensionHost.presentWindow()
+                }
             }
         #endif
     }
@@ -239,10 +237,15 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
                 return
             }
             let context = WKWebExtensionContext(for: webExtension)
-            // WebKit generates a new context identifier by default, which would
-            // move extension storage and webkit-extension:// origins every launch.
-            // Use Specto's persisted managed-extension ID as the stable host identity.
-            context.uniqueIdentifier = id
+            // WebKit makes up a new identifier and a new address for every context, which
+            // would move the extension's storage and its origin at every launch. Specto's
+            // own ID for the extension gives both (`WebExtensionAddress`).
+            WebExtensionAddress.apply(to: context, extensionId: id)
+            // A signed-out viewer's player runs in a store that keeps nothing
+            // (`shouldUseCookieFreePlaybackDataStore`). WebKit counts such a store as
+            // private browsing and keeps extensions out of it unless told otherwise:
+            // their scripts and blocking rules never reach the page, with no error.
+            context.hasAccessToPrivateData = true
 
             self.extensionContexts[id] = context
 
@@ -270,26 +273,6 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         }
     }
 
-    @available(macOS 15.4, *)
-    static func contentScriptMatchPatterns(from manifest: [AnyHashable: Any]) -> [WKWebExtension.MatchPattern] {
-        guard let contentScripts = manifest["content_scripts"] as? [[String: Any]] else {
-            return []
-        }
-
-        var patterns: [WKWebExtension.MatchPattern] = []
-        var seen = Set<String>()
-
-        for contentScript in contentScripts {
-            guard let matches = contentScript["matches"] as? [String] else { continue }
-            for match in matches where seen.insert(match).inserted {
-                guard let pattern = try? WKWebExtension.MatchPattern(string: match) else { continue }
-                patterns.append(pattern)
-            }
-        }
-
-        return patterns
-    }
-
     /// Creates a WebView configuration using the shared persistent data store by default.
     func createWebViewConfiguration(websiteDataStore: WKWebsiteDataStore? = nil) -> WKWebViewConfiguration {
         let configuration = WKWebViewConfiguration()
@@ -306,6 +289,13 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
 
         // Enable AirPlay for streaming to Apple TV, HomePod, etc.
         configuration.allowsAirPlayForMediaPlayback = true
+
+        #if os(iOS)
+            // An iPhone otherwise hands every video to the system's full screen player.
+            configuration.allowsInlineMediaPlayback = true
+            configuration.allowsPictureInPictureMediaPlayback = true
+            Self.applyDesktopClassBrowsing(to: configuration)
+        #endif
 
         return configuration
     }
@@ -382,6 +372,9 @@ final class WebKitManager: NSObject, WebKitManagerProtocol {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = self.dataStore
         configuration.userContentController.addUserScript(LoginPasskeySuppression.makeUserScript())
+        #if os(iOS)
+            Self.applyDesktopClassBrowsing(to: configuration)
+        #endif
         return configuration
     }
 
@@ -742,7 +735,9 @@ extension WebKitManager {
 
         let configuration = self.createSessionSwitchWebViewConfiguration()
         let webView = WKWebView(frame: .zero, configuration: configuration)
-        webView.customUserAgent = Self.userAgent
+        #if os(macOS)
+            webView.customUserAgent = Self.userAgent
+        #endif
 
         // Keep the navigation driver alive for the lifetime of the load.
         let driver = SessionSwitchNavigationDriver()

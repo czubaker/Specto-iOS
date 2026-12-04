@@ -1,7 +1,9 @@
 // swiftlint:disable file_length
 import Foundation
 import os
-import YouTubeAskCore
+#if canImport(YouTubeAskCore)
+    import YouTubeAskCore
+#endif
 
 // MARK: - YouTubeClient
 

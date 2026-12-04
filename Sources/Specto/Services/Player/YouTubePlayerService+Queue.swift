@@ -49,11 +49,13 @@ extension YouTubePlayerService {
     }
 
     /// After `videoId` played to its end, plays the queue's first video, a
-    /// moment later so the finish settles first. Returns whether it will.
+    /// moment later so the finish settles first (`queueAdvanceDelay`).
+    /// Returns whether it will.
     func playQueueAfterFinish(of videoId: String?) -> Bool {
         guard let next = self.videoQueue.first else { return false }
+        let delay = self.queueAdvanceDelay
         Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(600))
+            try? await Task.sleep(for: delay)
             guard let self, self.currentVideo?.videoId == videoId, !self.isPlaying,
                   self.videoQueue.first?.videoId == next.videoId
             else { return }

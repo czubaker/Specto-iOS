@@ -27,7 +27,7 @@ final class YouTubeWatchWebView {
 
     private(set) var webView: WKWebView?
     weak var webKitManager: WebKitManager?
-    private weak var currentContainer: NSView?
+    private weak var currentContainer: PlatformView?
     private var usesCookieFreeDataStore: Bool?
     var currentVideoId: String?
     var coordinator: Coordinator?
@@ -92,7 +92,11 @@ final class YouTubeWatchWebView {
 
         let newWebView = ScrollForwardingWebView(frame: .zero, configuration: configuration)
         newWebView.navigationDelegate = self.coordinator
-        newWebView.customUserAgent = WebKitManager.userAgent
+        // iPhone and iPad get the desktop page through WebKit's desktop mode instead
+        // (`WebKitManager.applyDesktopClassBrowsing`), which a custom user agent would override.
+        #if os(macOS)
+            newWebView.customUserAgent = WebKitManager.userAgent
+        #endif
         self.webKitManager = webKitManager
         webKitManager.registerExtensionHostWebView(newWebView, role: .youtubeWatch)
 
@@ -112,7 +116,7 @@ final class YouTubeWatchWebView {
 
     /// Ensures the WebView fills the given container (reparenting if needed).
     func ensureInHierarchy(
-        container: NSView,
+        container: PlatformView,
         expectedVideoId: String? = nil,
         selectedVideoId: String? = nil
     ) {
@@ -125,9 +129,7 @@ final class YouTubeWatchWebView {
         ) else { return }
         self.currentContainer = container
         self.webKitManager?.extensionHostWebViewDidBecomeActive(webView)
-        webView.translatesAutoresizingMaskIntoConstraints = true
-        webView.frame = container.bounds
-        webView.autoresizingMask = [.width, .height]
+        webView.fill(container)
     }
 
     /// Loads a watch page for the given video, skipping if it is already current.
@@ -855,6 +857,15 @@ extension YouTubeWatchWebView {
             forMainFrameOnly: true
         )
         contentController.addUserScript(fullscreenRedirect)
+
+        #if os(iOS)
+            // An iPhone plays a video inside the page only when its element says `playsinline`.
+            contentController.addUserScript(WKUserScript(
+                source: Self.inlinePlaybackScript,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true
+            ))
+        #endif
 
         let observer = WKUserScript(
             source: Self.observerScript,

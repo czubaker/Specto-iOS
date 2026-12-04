@@ -1,5 +1,7 @@
 // swiftlint:disable file_length
-import AppKit
+#if os(macOS)
+    import AppKit
+#endif
 import Foundation
 import Observation
 
@@ -248,6 +250,18 @@ final class YouTubePlayerService {
     /// Videos the user queued, played before anything else when one ends or
     /// Next is pressed; changed through YouTubePlayerService+Queue.
     var videoQueue: [YouTubeVideo] = []
+    /// How long a finished video stays before the queue's next one takes its place: time
+    /// for a page that loads a new document per video to finish its own end of the old one.
+    /// The iPhone app changes videos inside one page and waits for nothing.
+    @ObservationIgnored var queueAdvanceDelay: Duration = .milliseconds(600)
+    /// The videos a page is leaving for the current one without loading a new document (the
+    /// iPhone app's web player changes videos that way; `MobilePlaybackController`). More than
+    /// one when videos are chosen faster than the page changes.
+    ///
+    /// A new document's number tells its news from the old document's. Inside one document
+    /// nothing does, so until the page reports the current video, what it still says about
+    /// these is late news, and not the page moving on by itself (`followPageDriftIfNeeded`).
+    @ObservationIgnored var videoIdsBeingLeftInPage: Set<String> = []
     /// Whether the queue panel shows.
     var showsQueue = false
 
@@ -876,11 +890,6 @@ final class YouTubePlayerService {
         }
     }
 
-    /// Marks the skip navigation request as handled.
-    func consumeSkipNavigationRequest() {
-        self.skipNavigationRequest = nil
-    }
-
     func advance(to video: YouTubeVideo, recordingHistory: Bool = true) {
         self.clearAutoplayCountdown()
         self.autoplayRecoveryRequestGeneration &+= 1
@@ -1254,6 +1263,13 @@ extension YouTubePlayerService {
 
     /// Applies a `STATE_UPDATE` from the watch page observer script.
     func updatePlaybackState(_ update: PlaybackUpdate) {
+        if !self.videoIdsBeingLeftInPage.isEmpty {
+            if update.videoId == self.currentVideo?.videoId {
+                self.videoIdsBeingLeftInPage = []
+            } else if [update.videoId, update.boundVideoId].contains(where: { $0.map(self.videoIdsBeingLeftInPage.contains) == true }) {
+                return
+            }
+        }
         self.recordPostConclusionAutoplayTransitionIfNeeded(update)
         guard self.acceptsPlaybackOccurrence(update.playbackOccurrence) else { return }
         let reconciledPlayingState = self.reconciledPlayingState(for: update)
@@ -2107,6 +2123,11 @@ extension YouTubePlayerService {
     /// Marks the pop-in request as handled.
     func consumePopInRequest() {
         self.popInRequest = nil
+    }
+
+    /// Marks the skip navigation request as handled.
+    func consumeSkipNavigationRequest() {
+        self.skipNavigationRequest = nil
     }
 }
 

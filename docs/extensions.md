@@ -16,7 +16,14 @@ Safari build from its GitHub releases, accepts it only at the size and SHA-256
 digest the release lists, and then asks you to review what it can access, as
 for any extension. It loads at the next launch. **Remove** deletes its files and
 the data it stored; with nothing else added, Specto's extension storage is gone
-too. To update an addon, remove it and install it again.
+too.
+
+An installed addon keeps itself up to date: once a day Specto asks the project on
+GitHub for a new release, downloads and verifies it like an install, and uses it
+from the next time the app starts. If a new release asks for other access than you
+approved, it waits for your review in Settings and the approved version keeps
+running. **Update Automatically** in Settings turns this off; then removing an
+addon and installing it again is how it gets a newer release.
 
 Addons work inside the video player: SponsorBlock skips in the player, but its
 segments don't show on Specto's own progress bar.
@@ -102,7 +109,16 @@ Click the **trash** icon next to any extension, then restart Specto.
 - Specto keeps its extension list in `~/Library/Application Support/Specto/extensions.json`.
 - When you add an extension, Specto copies that folder into `~/Library/Application Support/Specto/ManagedExtensions/`.
 - Specto loads enabled extensions when the app starts.
-- Extensions run inside Specto's YouTube and YouTube Music web players.
+- Extensions run inside Specto's YouTube and YouTube Music web players, signed in or not.
+- An extension has the same address every time Specto starts, `safari-web-extension://` and
+  Specto's ID for it, so an extension made for Safari knows it is running in WebKit.
+- WebKit prepares uBlock Origin Lite's blocking rules once, after the add-on is installed or
+  updated, which can take up to a minute. Its scripts, the part that removes ads from the video
+  player, work from the first video; the rules that stop requests to ad servers and trackers
+  follow once they are ready. After that they are ready as soon as Specto starts.
+- If Specto is closed while those rules are being prepared, WebKit leaves an unfinished file of
+  up to 117 MB in the extension's storage. Specto removes such files the next time it starts,
+  once they are an hour old.
 
 ## Troubleshooting
 

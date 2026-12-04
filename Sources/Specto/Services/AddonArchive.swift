@@ -105,11 +105,17 @@ enum AddonArchive {
         let data = try Data(contentsOf: archive, options: .mappedIfSafe)
         let entries = try self.entries(in: data)
         guard self.isSafe(entries) else { throw ReadError.unsafe }
-        let root = destination.standardizedFileURL.path
+        // Both paths are taken as written from the same base. `standardizedFileURL` on each
+        // target dropped a leading /private only from paths that exist, which the folder does
+        // and a file about to be written does not: on an iPhone, whose temporary folder is
+        // under /private/var, no entry ever matched its own folder and nothing unpacked.
+        // `isSafe` has already refused the names that could step out (`..`, absolute paths).
+        let base = destination.standardizedFileURL
+        let root = base.path
         var unpackedSize = 0
 
         for entry in entries {
-            let target = destination.appendingPathComponent(entry.name).standardizedFileURL
+            let target = base.appendingPathComponent(entry.name)
             guard target.path.hasPrefix(root + "/") else { throw ReadError.unsafe }
             let content = try self.content(of: entry, in: data)
             unpackedSize += content.count
