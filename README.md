@@ -2,117 +2,142 @@
   <img src="docs/images/icon.png" alt="Specto icon" width="128" height="128">
 </p>
 
-<h1 align="center">Specto</h1>
+<h1 align="center">Specto for iPhone, iPad and Apple Watch</h1>
 
 <p align="center">
-  A native macOS app for YouTube and YouTube Music.<br>
+  A native app for YouTube and YouTube Music on iOS, iPadOS and watchOS.<br>
   Built with Swift and SwiftUI, designed for Liquid Glass.
 </p>
 
 <p align="center">
-  <a href="https://github.com/czubaker/Specto/releases/latest"><img src="https://img.shields.io/github/v/release/czubaker/Specto?label=release" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/macOS-15.4%2B-blue" alt="macOS 15.4 or later">
+  <a href="https://github.com/czubaker/Specto-iOS/releases/latest"><img src="https://img.shields.io/github/v/release/czubaker/Specto-iOS?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/iOS%20%7C%20iPadOS-26.1%2B-blue" alt="iOS and iPadOS 26.1 or later">
+  <img src="https://img.shields.io/badge/watchOS-26%2B-blue" alt="watchOS 26 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
 </p>
 
 ---
 
-Specto puts YouTube and YouTube Music in one Mac app that looks and behaves like it belongs on macOS: section tabs in the toolbar instead of a sidebar, an account menu under your avatar, a player bar you can arrange yourself, and keyboard shortcuts for everything. Playback runs in WebKit with your own Google account, so Premium, your library, and your recommendations work as they do on the web, without the web page around them.
+Specto is [a Mac app for YouTube and YouTube Music](https://github.com/czubaker/Specto). This is the same client for the devices you carry: an iPhone and iPad app with the Apple Watch app inside it. It signs in with your own Google account on Google's own page, so your subscriptions, library, recommendations and Premium work as they do on the web, without the web page around them.
 
 > *Specto* is Latin for "I watch".
+
+> [!NOTE]
+> This is an early release. Specto runs on its maintainer's iPhone, signed in. The iPad and Apple Watch apps have run only in Apple's simulators so far. [What works and what doesn't yet](#what-works-and-what-doesnt-yet) is the honest list.
 
 ## Features
 
 ### YouTube
 
-- **Everything you watch, one click away** — Home, Subscriptions, Watch Later, History, Playlists, and Shorts as toolbar tabs; Explore and Liked Videos one switch away. Tabs you hide stay in the account menu.
-- **A watch page made for the Mac** — chapters, a description with clickable timestamps and links, comments with replies, live chat, related videos, and an autoplay countdown you control.
-- **Channel pages like youtube.com's** — banner, Subscribe, the notification bell (All, Personalized, None), the full About with links, and Home, Videos, Shorts, Live, and Playlists with sorting.
-- **Search** with result filters and your search history.
-- **Better than the page** — a "most replayed" heatmap and frame previews on the progress bar, rewinding live streams, picture in picture and a floating video window, audio tracks for dubbed videos, playback speed, captions, and quality.
-- **Your feed, your rules** — Not interested and Don't recommend channel on any card, Play Next and Add to Queue, Watch Later and playlist toggles, Share.
-- **Ask and Summary** — YouTube's own Ask on supported videos, and on-device video summaries with Apple Intelligence on macOS 26.
-- **Lyrics** for music videos from LRCLib, synced to the video, only when you ask (or automatically, if you turn that on).
-- **Looks** — an ambient color glow behind the video and a True Black dark mode for OLED displays.
+- **Your tab bar** — Home and Search are always there; the two places between them are yours to fill: Subscriptions, Watch Later, Liked Videos, Playlists, History or You. Your account, its library and Settings are behind the round account button on every tab.
+- **A video's page that gets out of the way** — it lies over the tabs with chapters, the description, comments with replies, and Up Next. Drag the video down and it lands in the mini player, where it keeps playing while you browse.
+- **Controls made for touch** — tap to show them, double-tap a side to jump ten seconds, hold for double speed, swipe up for full screen. The time line shows chapter marks and the parts SponsorBlock will skip.
+- **Picture in Picture, AirPlay, and playback in the background** and on the lock screen, with Now Playing controls.
+- **Playback speed, captions, video quality and audio tracks** for dubbed videos.
+- **Channels, playlists, History, Watch Later and Liked Videos**, with Like, Add to Playlist, Play Next, Add to Queue and Share where you expect them.
+- **Two players behind one set of controls** — YouTube's web player plays everything YouTube plays. Where YouTube offers a plain stream, Specto's own player takes over: no ads in the stream, and Picture in Picture that starts by itself when you leave the app. You can switch the own player off.
 
 ### YouTube Music
 
-- **Your whole library** — Home, Explore, Charts, Liked Music, Library, and History as tabs; Moods & Genres, New Releases, and Podcasts when you want them.
-- **Queue and lyrics** side by side with what's playing, with synced lyrics and AI explanations on macOS 26.
-- **Smart Shuffle** that blends in suggestions, at a pace you set.
-- **Equalizer** — a 6-band parametric EQ with presets.
-- **Mini player and full-screen player**, Favorites on Home, podcasts with progress.
-- **Command bar** (⌘K) — ask for music in plain language with Apple Intelligence on macOS 26.
+- **Home, Library and Search**, with albums, artists, playlists and Liked Music.
+- **A queue you arrange** — Play Next, Add to Queue, Shuffle.
+- **A song's own page** with a square cover, or the mini player while you go on browsing: your choice.
+- **Skip Non-Music Parts** of music videos.
 
-### Made for macOS
+### Fewer interruptions
 
-- **Liquid Glass** on macOS 26 with a native fallback on macOS 15.
-- **Your toolbar, your player bar** — pick and order the tabs, arrange the player bar's controls and details, choose what the watch page shows, zoom the video grid.
-- **Back and Forward**, trackpad swipes, and [keyboard shortcuts](docs/keyboard-shortcuts.md) for playback and navigation.
-- **System integration** — Now Playing in Control Center, media keys, the Dock menu, track notifications, and haptics on Force Touch trackpads.
-- **Automation** — [Shortcuts, Siri, and Spotlight](docs/shortcuts.md), [AppleScript](docs/applescript.md), and a [`specto://` URL scheme](docs/url-scheme.md).
-- **Integrations you opt into** — Last.fm scrobbling and Discord Rich Presence.
-- **Add-ons, only when you want them** — [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home) and [SponsorBlock](https://github.com/ajayyy/SponsorBlock), downloaded from their official releases only when you turn them on and removed completely when you turn them off; other [WebKit extensions](docs/extensions.md) too.
-- **20 languages** — Arabic, Belarusian (Cyrillic and Łacinka), Chinese (Simplified and Traditional), Czech, Dutch, English, French, German, Indonesian, Italian, Japanese, Korean, Polish, Portuguese, Spanish, Swedish, Turkish, and Ukrainian.
-- **One app or two** — show both YouTube and YouTube Music, or just one of them.
+- **SponsorBlock is built in.** Choose which parts of videos to skip. Specto asks [SponsorBlock](https://github.com/ajayyy/SponsorBlock) for them by a short prefix of the video ID's hash, so the server doesn't learn which video you are watching.
+- **Ad blocking, only when you want it.** Settings offers [uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home), the project's own build for Safari, unchanged. Specto downloads it from its official release when you turn it on, shows you what it may access before it runs, keeps it up to date, and removes it completely when you turn it off.
+
+### iPad
+
+- The tabs become a **sidebar**.
+
+### Apple Watch
+
+- **Signs in through your iPhone**: no typing a password on a watch.
+- **Loads over its own connection** — Home, Subscriptions, Watch Later, History and Search work with the iPhone out of reach.
+- **Plays the sound** of videos YouTube offers as a plain stream, with the system's Now Playing screen as its controls.
+- **Play on iPhone** for everything else, and for the picture.
 
 ### Private by design
 
-Specto has no analytics and no telemetry. You sign in on Google's own page inside the app; your session stays on your Mac, in Specto's own sandbox, which other apps can't read without your permission. Nothing is sent anywhere except to the services you use, and to GitHub once a day when Specto looks for a new version (it downloads the list of releases and sends nothing about you; turn it off in Settings → General → Updates).
+Specto has no analytics and no telemetry. You sign in on Google's own page inside the app, and your session stays on your devices, in Specto's own sandbox. The Watch gets its copy from your iPhone directly and keeps it encrypted. Nothing is sent anywhere except to the services the app works with: YouTube and Google, SponsorBlock for the parts to skip if you leave that on, and GitHub for the ad blocker and its updates if you install it.
 
 ## Requirements
 
-- macOS 15.4 or later (macOS 26 for Liquid Glass and Apple Intelligence features)
-- A Google account for your subscriptions, library, and recommendations; a YouTube Premium or YouTube Music Premium subscription works as it does on the web
+- iOS or iPadOS 26.1 or later; watchOS 26 or later for the Watch app
+- A Google account for your subscriptions, library and recommendations; a YouTube Premium or YouTube Music Premium subscription works as it does on the web
+- To install: a Mac with Xcode 27 or later and an Apple account (a free one is enough)
 
 ## Installation
 
-### With Homebrew
+Specto is not on the App Store and can't be: the App Store doesn't accept a client like this one. You install it yourself, signed with your own Apple account.
+
+### From source, with Xcode
 
 ```bash
-brew install --cask czubaker/tap/specto
+git clone https://github.com/czubaker/Specto-iOS.git
+cd Specto-iOS
 ```
 
-This installs the latest release from [Specto's tap](https://github.com/czubaker/homebrew-tap) and clears macOS's quarantine flag, so Specto opens without the warning below. Specto then updates itself, as below. `brew uninstall --zap --cask specto` removes it with its settings, sign-in and caches.
+Put your Apple developer team (Xcode → Settings → Accounts) and a bundle ID of your own in `Config/Local.xcconfig`, which git ignores:
 
-### From the DMG
+```
+DEVELOPMENT_TEAM = ABCDE12345
+SPECTO_BUNDLE_ID = com.example.Specto
+```
 
-1. Open the [latest release](https://github.com/czubaker/Specto/releases/latest) and download the `.dmg` file under **Assets**.
-2. Open it and drag **Specto** onto **Applications**.
-3. Open **Specto** from **Applications**.
-
-Specto isn't notarized by Apple yet, so the first launch shows a warning that the app can't be verified. Allow it once in either of these ways:
-
-- **System Settings:** try to open Specto, click **Done**, then go to **System Settings → Privacy & Security** and click **Open Anyway** next to Specto.
-- **Terminal:**
-
-  ```bash
-  xattr -dr com.apple.quarantine /Applications/Specto.app
-  ```
-
-### Updates
-
-Specto checks for a new version once a day. When there is one, it shows what's new and offers to install it: click **Install Update** and Specto restarts on the new version, with no second security warning. You can also check any time with **Specto → Check for Updates**, or have updates installed automatically from the update window. Every update is signed, and Specto installs only updates signed with its own key.
-
-## Building from source
-
-You need Xcode 26 or later.
+Pair your iPhone or iPad with the Mac once, by cable, and turn on Developer Mode on it. Then:
 
 ```bash
-git clone https://github.com/czubaker/Specto.git
-cd Specto
-swift build                                     # build
-swift test --skip SpectoUITests --no-parallel   # run the unit tests
-Scripts/build-app.sh debug                      # package Specto.app into .build/app
+Scripts/install-device.sh    # build, sign, and install on the paired device
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the architecture, coding guidelines, and how changes are reviewed.
+The first time, the device refuses to open the app until you trust the developer under **Settings → General → VPN & Device Management**. After the first install the script reaches the device over the local network too, so no cable is needed.
+
+With a free Apple account the app runs for seven days and then asks to be installed again; running the script again renews it and keeps the app's data. A paid developer account makes that a year.
+
+### From the release
+
+Each [release](https://github.com/czubaker/Specto-iOS/releases/latest) carries `Specto-<version>.ipa`. It is **not signed**, so a device won't open it as it is: sign it with your own Apple account using a sideloading tool such as AltStore, SideStore or Sideloadly. The maintainer installs from source; installing the `.ipa` this way has not been tried yet.
+
+## What works and what doesn't yet
+
+In use on an iPhone, signed in: Home, playing videos and music, the video's page and the mini player, channels, pull to refresh, installing the ad blocker.
+
+Checked only in the simulators, signed out: the iPad layout, the Apple Watch app, Picture in Picture of Specto's own player, background and lock-screen playback, SponsorBlock's skips, the ad blocker blocking ads.
+
+Not checked yet: Picture in Picture of the web player, Picture in Picture starting by itself on leaving the app, the link between a real iPhone and a real Apple Watch, the ad blocker on a signed-in account.
+
+Known limits:
+
+- **Specto's own player works for only some videos.** YouTube offers a plain stream for a part of its videos; the rest play in the web player. What the own player plays doesn't reach your watch history yet.
+- **The Apple Watch plays only those videos**, sound only. It has no web player to fall back on, so for the others it offers Play on iPhone.
+- **Lyrics, Ask, live chat and notifications** from the Mac app don't have screens here yet.
+
+## Building and contributing
+
+You need Xcode 27 or later.
+
+```bash
+Scripts/build-mobile.sh                # the iPhone and iPad app, with the Watch app inside, for the simulator
+Scripts/build-mobile.sh SpectoWatch    # the Watch app alone
+Scripts/package-ipa.sh                 # the unsigned .ipa a release carries
+swift test --skip SpectoUITests --no-parallel   # the unit tests of the shared code
+```
+
+This repository carries the Mac app's sources too, in `Sources/Specto`: the mobile apps compile its YouTube and YouTube Music clients, its sign-in and its player instead of having copies of their own, so a fix to a parser or the player reaches every device. The apps themselves are in `Sources/SpectoMobile`, `Sources/SpectoWatch` and `Sources/SpectoMobileShared`.
+
+- [docs/mobile.md](docs/mobile.md) — how to work on the mobile apps: layout, simulators, devices, the players, motion, ad blocking.
+- [ADR-0066](docs/adr/0066-iphone-ipad-and-apple-watch.md) — why they are built this way, what YouTube refuses, and what has been checked.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — coding guidelines and how changes are reviewed.
 
 ## Credits
 
 Specto began as a fork of **[Kaset](https://github.com/sozercan/kaset)** by Sertaç Özercan and builds on its foundations: the YouTube Music client, the WebKit playback engine, and much more. Thank you.
 
-Some features are adapted from **[Kaset Plus](https://github.com/Yoddikko/kasetPlus)** by Yoddikko. Updates are delivered with **[Sparkle](https://sparkle-project.org)**. See [NOTICES](NOTICES.md) for third-party licenses.
+Some features are adapted from **[Kaset Plus](https://github.com/Yoddikko/kasetPlus)** by Yoddikko. Skipped parts come from **[SponsorBlock](https://sponsor.ajay.app)**'s community, and ad blocking is **[uBlock Origin Lite](https://github.com/uBlockOrigin/uBOL-home)**. See [NOTICES](NOTICES.md) for third-party licenses.
 
 ## License
 

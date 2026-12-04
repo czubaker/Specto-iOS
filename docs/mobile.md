@@ -76,6 +76,30 @@ open until it is installed again; the script does that and keeps the app's data.
 developer account makes it a year, and is what TestFlight needs for installs that arrive
 anywhere without this Mac.
 
+## Releases
+
+The mobile apps are published from a repository of their own,
+[czubaker/Specto-iOS](https://github.com/czubaker/Specto-iOS): this tree, with a README about
+the mobile apps in place of the Mac's. Its `main` is this line of work; the Mac app's repository
+and its release tags are not pushed there.
+
+A release is a tag `v<MARKETING_VERSION>` (from `Config/Mobile.xcconfig`) with one file:
+
+```bash
+Scripts/package-ipa.sh    # .build/ipa/Specto-<version>.ipa
+```
+
+The script builds the Release configuration for a real device with signing switched off and
+packs the app, with the Watch app inside it, as an `.ipa`. It is not signed, so whoever installs
+it signs it with their own Apple account. The team in `Config/Local.xcconfig` is left out of
+the build, so nothing of the maintainer's Apple account is in the file. Before publishing one,
+look inside it all the same: no `embedded.mobileprovision`, no `_CodeSignature`, and no team ID
+in `Info.plist`.
+
+The Release configuration leaves out everything under `#if DEBUG`: the launch arguments above
+(`-SpectoMuted` among them, so a simulator running it plays aloud) and the web views being open
+to Safari's inspector.
+
 ## Changing what the mobile apps compile
 
 `Scripts/generate-mobile-project.py` is the list. After changing it:
