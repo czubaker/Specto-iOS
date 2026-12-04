@@ -46,11 +46,18 @@ struct YouTubePagePlayability: Equatable {
 
     /// A script for the watch page: its answer about `videoId` as JSON, or an empty string while
     /// the player has none, or still has the answer about another video.
-    static func script(videoId: String) -> String {
+    ///
+    /// - Parameter matchesByPlayerData: whether an answer that does not name its video may be
+    ///   taken for `videoId` because the player holds that video. Not so for a page that had
+    ///   another video before this one: its player names the new video at once and keeps the
+    ///   last one's answer until the new one arrives, and an answer without a name would then
+    ///   be the last video's, taken for this one.
+    static func script(videoId: String, matchesByPlayerData: Bool = true) -> String {
         """
         (function() {
             try {
                 var expected = \(self.javaScriptLiteral(videoId));
+                var matchesByPlayerData = \(matchesByPlayerData ? "true" : "false");
                 var player = document.getElementById('movie_player');
                 if (!player || typeof player.getPlayerResponse !== 'function') { return ''; }
                 var response = player.getPlayerResponse();
@@ -58,9 +65,11 @@ struct YouTubePagePlayability: Equatable {
                 if (!playability || typeof playability.status !== 'string' || !playability.status) { return ''; }
                 // A player that was given another video keeps the last one's answer until the
                 // new one arrives. A refusal may come without the video's details, so the
-                // player's own word for what it holds counts too.
+                // player's own word for what it holds counts too, where it can be trusted.
                 var details = response.videoDetails;
-                var data = typeof player.getVideoData === 'function' ? player.getVideoData() : null;
+                var data = matchesByPlayerData && typeof player.getVideoData === 'function'
+                    ? player.getVideoData()
+                    : null;
                 var answered = (details && details.videoId) || (data && data.video_id) || '';
                 if (answered !== expected) { return ''; }
                 return JSON.stringify({

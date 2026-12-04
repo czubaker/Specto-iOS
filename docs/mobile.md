@@ -163,7 +163,8 @@ video that Play only makes wait again. So while a video is waited for in the web
 the wait at once: `refusal` carries YouTube's reason, and `VideoPlayerView` shows it over the
 video's still with Try Again, which loads the page afresh. The page is not asked while another is
 on its way: until the new page is there, the old one would give its old answer about the same
-video.
+video. And on a page that was given the video in place of another, only an answer that names the
+video counts: the player names the new video at once and keeps the last one's answer for a while.
 
 `PlayerOverlay` is the controls for both. `YouTubeWatchSurfaceView` hosts whichever view draws the
 video; it is handed `engine` and `surfaceRevision` as values, so change `surfaceRevision` whenever

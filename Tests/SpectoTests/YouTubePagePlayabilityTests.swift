@@ -71,6 +71,32 @@ struct YouTubePagePlayabilityTests {
         #expect(YouTubePagePlayability(pageAnswer: answer)?.status == "ERROR")
     }
 
+    @Test("On a page that had another video, an answer that names no video is not taken for the new one")
+    func scriptDistrustsPlayerDataAfterChangeInPage() throws {
+        // The last video's refusal, still there, and the player already naming the new video.
+        let page = """
+        player.response = { playabilityStatus: { status: 'ERROR', reason: 'Video unavailable' } };
+        player.data = { video_id: 'abc' };
+        """
+
+        let answer = try self.ask(about: "abc", page: page, matchesByPlayerData: false)
+
+        #expect(answer?.isEmpty == true)
+        #expect(YouTubePagePlayability(pageAnswer: answer) == nil)
+    }
+
+    @Test("On a page that had another video, an answer that names the new video is still taken")
+    func scriptTrustsNamedAnswerAfterChangeInPage() throws {
+        let answer = try self.ask(about: "abc", page: """
+        player.response = {
+            playabilityStatus: { status: 'UNPLAYABLE', reason: 'Join this channel.' },
+            videoDetails: { videoId: 'abc' }
+        };
+        """, matchesByPlayerData: false)
+
+        #expect(YouTubePagePlayability(pageAnswer: answer)?.status == "UNPLAYABLE")
+    }
+
     @Test("The answer about another video is not this video's")
     func scriptIgnoresAnotherVideo() throws {
         let answer = try self.ask(about: "abc", page: """
@@ -108,7 +134,7 @@ struct YouTubePagePlayabilityTests {
     }
 
     /// Runs the script against a page whose player `page` sets up.
-    private func ask(about videoId: String, page: String) throws -> String? {
+    private func ask(about videoId: String, page: String, matchesByPlayerData: Bool = true) throws -> String? {
         let context = try #require(JSContext())
         var thrown: String?
         context.exceptionHandler = { _, exception in thrown = exception?.toString() }
@@ -122,7 +148,9 @@ struct YouTubePagePlayabilityTests {
         var document = { getElementById: function(id) { return id === 'movie_player' ? player : null; } };
         """)
         context.evaluateScript(page)
-        let result = context.evaluateScript(YouTubePagePlayability.script(videoId: videoId))
+        let result = context.evaluateScript(
+            YouTubePagePlayability.script(videoId: videoId, matchesByPlayerData: matchesByPlayerData)
+        )
         #expect(thrown == nil)
         return result?.isString == true ? result?.toString() : nil
     }

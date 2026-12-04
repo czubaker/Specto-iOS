@@ -57,6 +57,9 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     @ObservationIgnored private var videoId: String?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var refusalWatch: Task<Void, Never>?
+    /// The video the web player's page was given in place of another, for as long as the page
+    /// is still that one. Its player may still hold what YouTube said about the video before.
+    @ObservationIgnored private var videoIdChangedInPage: String?
     @ObservationIgnored private var loadGeneration = 0
     /// Whether the video should be playing once it is ready.
     @ObservationIgnored private var wantsPlayback = true
@@ -272,6 +275,7 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
             return
         }
         service.videoIdsBeingLeftInPage = []
+        self.videoIdChangedInPage = nil
         // The web player skips a plain load of the video it already has.
         if isReload || resumeAt != nil {
             self.web.reloadVideo(videoId: videoId, resumeAt: resumeAt)
@@ -292,10 +296,12 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     private func changeWebVideoInPage(to videoId: String, leaving: String, service: YouTubePlayerService) {
         let generation = self.loadGeneration
         service.videoIdsBeingLeftInPage.insert(leaving)
+        self.videoIdChangedInPage = videoId
         let loadsOwnPage: () -> Void = { [weak self] in
             guard let self, self.loadGeneration == generation, self.videoId == videoId, self.engine == .web else { return }
             self.logger.info("Web player: the page did not take the next video; loading its own page")
             service.videoIdsBeingLeftInPage = []
+            self.videoIdChangedInPage = nil
             // A whole page is still to load, after the wait for the old one to change its video.
             service.extendPlaybackLoading()
             self.web.reloadVideo(videoId: videoId, resumeAt: nil)
@@ -328,7 +334,12 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
             while true {
                 try? await Task.sleep(for: Self.refusalCheckInterval)
                 guard let self, self.isWaitingForWebVideo(videoId, generation: generation) else { return }
-                guard let playability = await self.web.playability(of: videoId) else { continue }
+                // On a page that had another video, only an answer that names this one counts.
+                let playability = await self.web.playability(
+                    of: videoId,
+                    matchesByPlayerData: self.videoIdChangedInPage != videoId
+                )
+                guard let playability else { continue }
                 guard !playability.isPlayable, self.isWaitingForWebVideo(videoId, generation: generation) else { return }
                 self.logger.info("Web player: YouTube won't play the video (\(playability.status, privacy: .public))")
                 self.refusal = Refusal(videoId: videoId, reason: playability.reason)
@@ -363,6 +374,7 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         self.loadTask?.cancel()
         self.loadTask = nil
         self.forgetRefusal()
+        self.videoIdChangedInPage = nil
         self.loadGeneration += 1
         self.videoId = nil
         self.service?.videoIdsBeingLeftInPage = []
