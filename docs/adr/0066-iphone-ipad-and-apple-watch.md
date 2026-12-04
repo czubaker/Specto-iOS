@@ -523,8 +523,9 @@ watchOS 27.2), signed out, on 2026-12-02 and 2026-12-03:
 
 Not checked, and to be treated as unproven:
 
-- **Anything signed in**: signing in through the sheet, the session surviving a relaunch, the
-  account's feeds, like, subscribe, Watch Later, comments, the music library, switching accounts.
+- **Most of what needs an account.** The user signed in on the iPhone and reported the session
+  after a relaunch and Home's feed (above). Not known: like, subscribe, Watch Later, comments,
+  the music library, switching accounts, and anything signed in on an iPad or a Watch.
 - **Real devices.** Sound, the Now Playing card and its buttons, AirPlay, rotation by turning the
   phone.
 - **Picture in Picture in the web player.** It needs a device that has both Picture in Picture
@@ -536,8 +537,9 @@ Not checked, and to be treated as unproven:
 - **The ad-blocking offer** end to end: its button on an ad and the sheet were seen, the
   install from the sheet was not run.
 - **The ad blocker with an account**, on ads in the middle of a long video, and over days:
-  YouTube changes how it serves ads, and uBlock answers with new lists, which arrive by
-  installing the add-on again.
+  YouTube changes how it serves ads, and uBlock answers with new lists, which arrive with the
+  add-on's next release (it updates itself, ADR-0045). No update is on record as having
+  arrived that way on a device.
 - **The Mac app with the two extension changes** (ADR-0014, shared code): only its unit tests
   ran. Nobody watched a signed-out Mac player with an add-on.
 - **The iPhone–Watch link**, and sound on a real Watch.

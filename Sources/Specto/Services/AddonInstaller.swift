@@ -52,7 +52,11 @@ final class AddonInstaller {
     private static let maximumDownloadSize = 64 * 1024 * 1024
 
     /// What every download and unpacked build in the temporary folder is named after.
-    nonisolated static let temporaryItemPrefix = "addon-"
+    nonisolated static let temporaryItemPrefix = "specto-addon-"
+
+    /// How old a download in the temporary folder is before it counts as abandoned. A download
+    /// and its unpacking take seconds.
+    private static let abandonedDownloadAge: TimeInterval = 60 * 60
 
     /// Whether installed addons follow their projects' releases by themselves. On unless
     /// the user turned it off; settings bind to this key.
@@ -193,13 +197,20 @@ final class AddonInstaller {
     }
 
     /// A download or an unpacked build left in the temporary folder by a check the app
-    /// didn't live to finish. Nothing else is in flight when this runs.
+    /// didn't live to finish. Nothing of this installer's is in flight when this runs. A young
+    /// one may still be another copy of the app's: outside the sandbox (a test run, a build
+    /// started from the command line) every copy has the same temporary folder. It is left
+    /// for a later check.
     private func removeAbandonedDownloads() {
         guard self.phases.isEmpty else { return }
         let temporary = FileManager.default.temporaryDirectory
+        let cutoff = Date().addingTimeInterval(-Self.abandonedDownloadAge)
         let names = (try? FileManager.default.contentsOfDirectory(atPath: temporary.path)) ?? []
         for name in names where name.hasPrefix(Self.temporaryItemPrefix) {
-            try? FileManager.default.removeItem(at: temporary.appendingPathComponent(name))
+            let item = temporary.appendingPathComponent(name)
+            let modified = (try? item.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+            guard let modified, modified < cutoff else { continue }
+            try? FileManager.default.removeItem(at: item)
         }
     }
 

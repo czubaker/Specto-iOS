@@ -323,7 +323,7 @@ struct AddonInstallerTests {
 
     private static func temporaryAddonItems() -> Set<String> {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: FileManager.default.temporaryDirectory.path)) ?? []
-        return Set(names.filter { $0.hasPrefix("addon-") })
+        return Set(names.filter { $0.hasPrefix(AddonInstaller.temporaryItemPrefix) })
     }
 }
 

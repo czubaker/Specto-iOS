@@ -181,12 +181,21 @@ final class NativeVideoPlayer: NSObject {
         if let window = self.liveWindow(of: item) {
             target = window.start.seconds + min(target, window.duration.seconds)
         }
-        await self.player.seek(
-            to: CMTime(seconds: target, preferredTimescale: 600),
-            toleranceBefore: .zero,
-            toleranceAfter: .zero
-        )
+        let time = CMTime(seconds: target, preferredTimescale: 600)
+        if item.status == .readyToPlay {
+            await self.player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero)
+        } else {
+            // A seek that is waited for takes a completion handler, and AVFoundation raises an
+            // exception over one on an item that isn't ready to play yet. The controls are up
+            // while a stream still loads, so a double tap can come that early.
+            self.seekWithoutWaiting(to: time)
+        }
         self.onChange?()
+    }
+
+    /// Not `async`, so that the seek without a completion handler is the one called.
+    private func seekWithoutWaiting(to time: CMTime) {
+        self.player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero)
     }
 
     func setVolume(_ volume: Double) {

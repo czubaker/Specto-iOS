@@ -408,6 +408,13 @@ final class ExtensionsManager {
               let staged = self.stagedUpdateURL(for: self.extensions[index])
         else { throw ExtensionConsentError.unavailable }
 
+        // An update that already waits gives up its record before its folder is written over.
+        // Closed in the middle of the copy, the app would otherwise take the half-copied
+        // folder at the next launch for that earlier update, under its version and its approval.
+        if self.extensions[index].pendingUpdate != nil {
+            self.extensions[index].pendingUpdate = nil
+            try self.persist()
+        }
         try? FileManager.default.removeItem(at: staged)
         try FileManager.default.copyItem(at: folder, to: staged)
 

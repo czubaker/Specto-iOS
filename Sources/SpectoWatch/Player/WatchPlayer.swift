@@ -193,8 +193,15 @@ final class WatchPlayer {
         self.publishNowPlaying()
     }
 
-    private func seek(to seconds: TimeInterval, in _: AVPlayerItem) {
-        self.player.seek(to: CMTime(seconds: seconds, preferredTimescale: 600)) { [weak self] _ in
+    private func seek(to seconds: TimeInterval, in item: AVPlayerItem) {
+        let time = CMTime(seconds: seconds, preferredTimescale: 600)
+        // AVFoundation raises an exception over a seek with a completion handler on an item
+        // that isn't ready to play yet, and Now Playing's buttons are there from the start.
+        guard item.status == .readyToPlay else {
+            self.player.seek(to: time)
+            return
+        }
+        self.player.seek(to: time) { [weak self] _ in
             Task { @MainActor in
                 self?.publishNowPlaying()
             }
