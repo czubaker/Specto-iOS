@@ -44,7 +44,13 @@ extension YouTubeWatchWebView {
 extension YouTubeWatchWebView {
     /// What YouTube told the page about `videoId`; nil while the page has no answer about it.
     func playability(of videoId: String) async -> YouTubePagePlayability? {
-        guard let webView = self.webView else { return nil }
+        // While another page is on its way, the one that would answer is the page being left.
+        // When the same video is loaded again, that page still has YouTube's last answer about
+        // it, and the new page may get a different one.
+        guard let webView = self.webView,
+              self.documentGeneration.pendingGeneration == nil,
+              self.documentGeneration.inFlightGeneration == nil
+        else { return nil }
         let answer: String? = await withCheckedContinuation { continuation in
             webView.evaluateJavaScript(YouTubePagePlayability.script(videoId: videoId)) { result, _ in
                 continuation.resume(returning: result as? String)

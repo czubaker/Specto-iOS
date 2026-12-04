@@ -161,7 +161,9 @@ video that Play only makes wait again. So while a video is waited for in the web
 `MobilePlaybackController` asks the page every second what YouTube told it
 (`YouTubePagePlayability`, the `playabilityStatus` of the page's player response). A refusal ends
 the wait at once: `refusal` carries YouTube's reason, and `VideoPlayerView` shows it over the
-video's still with Try Again, which loads the page afresh.
+video's still with Try Again, which loads the page afresh. The page is not asked while another is
+on its way: until the new page is there, the old one would give its old answer about the same
+video.
 
 `PlayerOverlay` is the controls for both. `YouTubeWatchSurfaceView` hosts whichever view draws the
 video; it is handed `engine` and `surfaceRevision` as values, so change `surfaceRevision` whenever

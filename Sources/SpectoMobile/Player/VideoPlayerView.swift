@@ -108,7 +108,9 @@ struct VideoPlayerView: View {
     /// YouTube's refusal of this video, when it gave one.
     private var refusal: MobilePlaybackController.Refusal? {
         guard self.isWeb, self.isCurrent, let refusal = self.controller.refusal,
-              refusal.videoId == self.player.currentVideo?.videoId
+              refusal.videoId == self.player.currentVideo?.videoId,
+              // A video that plays after all (a premiere that began) was not refused.
+              !self.player.isPlaying
         else { return nil }
         return refusal
     }
