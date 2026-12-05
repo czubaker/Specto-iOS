@@ -74,12 +74,35 @@ struct VideoThumbnail: View {
                 self.badge
                     .padding(6)
             }
+            .overlay(alignment: .topLeading) {
+                if self.video.isMembersOnly {
+                    self.membersOnlyBadge
+                        .padding(6)
+                }
+            }
             .overlay(alignment: .bottom) {
                 if let watched = self.video.watchedPercent, watched > 0 {
                     WatchedBar(fraction: Double(watched) / 100)
                 }
             }
             .clipShape(.rect(cornerRadius: self.cornerRadius))
+    }
+
+    /// Green, as YouTube marks a video only the channel's members can watch. Such a video
+    /// comes without a view count.
+    private var membersOnlyBadge: some View {
+        Label {
+            Text("Members only", comment: "Badge on videos only the channel's members can watch")
+        } icon: {
+            Image(systemName: "star.fill")
+                .imageScale(.small)
+        }
+        .labelStyle(.titleAndIcon)
+        .font(.caption2.weight(.semibold))
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .foregroundStyle(.white)
+        .background(Color(red: 0.18, green: 0.55, blue: 0.34), in: .rect(cornerRadius: 5))
     }
 
     @ViewBuilder

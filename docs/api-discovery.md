@@ -518,6 +518,14 @@ Verified signed out with `swift run api-explorer --youtube --guest channel-heade
 
 **Subscription and bell**: Specto reads them from `next` for one of the channel's own videos (the `subscribeButtonRenderer` the watch page already parses: `subscribed` and `notificationPreferenceButton`), checking that the owner is the channel. The signed-in channel header's own subscribe button was not captured (the debug cookie export wasn't readable from the agent's sandbox), so it isn't parsed; `channel-header` prints the action kinds and the watch-next subscription so a signed-in run can confirm both.
 
+**Tab videos and the chip bar** (signed in, `swift run api-explorer --youtube browse <channelId> <Videos tab params>` and `continuation <token> browse`, December 2026; a channel with memberships and one without):
+
+- Each video is a `lockupViewModel` whose `metadata.lockupMetadataViewModel.metadata.contentMetadataViewModel.metadataRows` hold one row, `["32K views", "5 hours ago"]`: a channel's own tab gives no channel name. A video made with another channel has a names row before it (`["First and Second"]`), and a members-first video has its date alone, then a row of `badges` (`badgeStyle: BADGE_MEMBERS_ONLY`, `badgeText: "Members first"`) and no view count.
+- The date part always carries an `accessibilityLabel`; on a watch page (`next`) the views part does too, where the texts are short (`"775K"` labelled `"775 thousand views"`, `"3y ago"` labelled `"3 years ago"`). A channel's name never does. `YouTubeItemParser.video(fromLockup:)` takes the first labelled row for the numbers, and reads views and date by their place in it.
+- A channel without filters has a chip per sort in the grid header's `chipBarViewModel`: `chipViewModel` with `text`, `selected` and `tapCommand.innertubeCommand.continuationCommand.token`.
+- A channel with filters has one drop-down chip for the sorts (`displayType: CHIP_VIEW_MODEL_DISPLAY_TYPE_DROP_DOWN`, `text` the sort in use, no `selected`), whose `tapCommand.innertubeCommand.showSheetCommand.panelLoadingStrategy.inlineContent.sheetViewModel.content.listViewModel.listItems[].listItemViewModel` carry `title.content`, `isSelected` (only on the one in use) and a token under `rendererContext.commandContext.onTap.innertubeCommand.commandExecutorCommand.commands[].continuationCommand`. Then come the filter chips, Members only and Public, each with `selected` and a token.
+- A sort's or a filter's token is answered with two `reloadContinuationItemsCommand`s: `RELOAD_CONTINUATION_SLOT_HEADER` with the new `chipBarViewModel`, then `RELOAD_CONTINUATION_SLOT_BODY` with the videos. The new bar's tokens keep what is selected (sorting while Members only is on stays in Members only), and the selected filter's own token takes the filter off.
+
 ---
 
 ## Action Endpoints

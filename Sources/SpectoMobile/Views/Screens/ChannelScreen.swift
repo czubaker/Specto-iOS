@@ -133,29 +133,59 @@ private struct ChannelContent: View {
         .scrollIndicators(.hidden)
     }
 
-    /// The orders YouTube offers for this tab: Latest, Popular, Oldest.
-    private func sortPicker(_ options: [YouTubeChannelSortOption]) -> some View {
+    /// The tab's sorts and filters, as YouTube lays them out: a chip for each sort, or, on a
+    /// channel that offers filters, the sorts in one drop-down chip with the filters beside it.
+    private func chips(for page: YouTubeChannelTabPage) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                ForEach(options) { option in
-                    Button(option.title) {
-                        guard !option.isSelected else { return }
-                        Task { await self.viewModel.selectSort(option) }
+                if page.filterOptions.isEmpty {
+                    ForEach(page.sortOptions) { option in
+                        ChannelChip(title: option.title, isSelected: option.isSelected) {
+                            Task { await self.viewModel.selectSort(option) }
+                        }
                     }
-                    .font(.footnote.weight(option.isSelected ? .semibold : .regular))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .foregroundStyle(option.isSelected ? Color(.systemBackground) : .primary)
-                    .background(option.isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.quaternary), in: .capsule)
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(option.isSelected ? .isSelected : [])
+                } else {
+                    if page.sortOptions.count > 1 {
+                        self.sortMenu(page.sortOptions)
+                    }
+                    ForEach(page.filterOptions) { option in
+                        ChannelChip(title: option.title, isSelected: option.isSelected) {
+                            Task { await self.viewModel.selectFilter(option) }
+                        }
+                    }
                 }
             }
             .padding(.horizontal, 16)
         }
         .scrollIndicators(.hidden)
-        .accessibilityLabel(String(localized: "Sort Order"))
+        // The chips reach to 44 points for the finger; the row keeps the height of what shows.
+        .padding(.vertical, -ChannelChip.reach)
     }
+
+    /// Latest, Popular, Oldest in a drop-down named after the one in use.
+    private func sortMenu(_ options: [YouTubeChannelSortOption]) -> some View {
+        let selectedTitle = options.first(where: \.isSelected)?.title ?? options.first?.title ?? ""
+        return Menu {
+            Picker(String(localized: "Sort Order"), selection: Binding(
+                get: { selectedTitle },
+                set: { title in
+                    guard let option = options.first(where: { $0.title == title }) else { return }
+                    Task { await self.viewModel.selectSort(option) }
+                }
+            )) {
+                ForEach(options) { option in
+                    Text(option.title).tag(option.title)
+                }
+            }
+        } label: {
+            ChannelChipLabel(title: selectedTitle, isSelected: false, opensMenu: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(String(localized: "Sort Order"))
+        .accessibilityValue(selectedTitle)
+    }
+
+    private static let pickAnimation = Animation.smooth(duration: 0.25)
 
     private var selectedTab: YouTubeChannelTab? {
         if let selected = self.viewModel.selectedTab, selected.kind != .home {
@@ -168,24 +198,45 @@ private struct ChannelContent: View {
     private var tabContent: some View {
         if let tab = self.selectedTab {
             if let page = self.viewModel.page(for: tab) {
-                if page.sortOptions.count > 1 {
-                    self.sortPicker(page.sortOptions)
+                // A sort or filter just picked: its chip is selected already, and what is
+                // listed belongs to the pick before it until the new videos come.
+                let isApplyingPick = self.viewModel.isApplyingPick(for: tab)
+                if page.sortOptions.count > 1 || !page.filterOptions.isEmpty {
+                    self.chips(for: page)
                 }
-                if !page.playlists.isEmpty {
-                    VStack(spacing: 14) {
-                        ForEach(page.playlists) { playlist in
-                            PlaylistRow(playlist: playlist)
+                VStack(alignment: .leading, spacing: 18) {
+                    if !page.playlists.isEmpty {
+                        VStack(spacing: 14) {
+                            ForEach(page.playlists) { playlist in
+                                PlaylistRow(playlist: playlist)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+                    }
+                    let videos = page.videos + page.shorts
+                    if videos.isEmpty, page.playlists.isEmpty {
+                        ContentUnavailableView(String(localized: "No videos"), systemImage: "play.rectangle")
+                    } else {
+                        VideoGrid(videos: videos) {
+                            await self.viewModel.loadMore()
                         }
                     }
-                    .padding(.horizontal, 16)
                 }
-                let videos = page.videos + page.shorts
-                if videos.isEmpty, page.playlists.isEmpty {
-                    ContentUnavailableView(String(localized: "No videos"), systemImage: "play.rectangle")
-                } else {
-                    VideoGrid(videos: videos) {
-                        await self.viewModel.loadMore()
+                .allowsHitTesting(!isApplyingPick)
+                // Only the dimming and the spinner are animated: the videos change at once.
+                .animation(Self.pickAnimation) { list in
+                    list.opacity(isApplyingPick ? 0.35 : 1)
+                }
+                .overlay(alignment: .top) {
+                    ZStack {
+                        if isApplyingPick {
+                            ProgressView()
+                                .controlSize(.large)
+                                .padding(.top, 32)
+                                .transition(.opacity)
+                        }
                     }
+                    .animation(Self.pickAnimation, value: isApplyingPick)
                 }
             } else if let error = self.viewModel.tabErrors[tab.params] {
                 PageStateView(state: .error(error), isEmpty: true) {
@@ -201,6 +252,54 @@ private struct ChannelContent: View {
             // Before a tab is picked: what the channel's own first page lists.
             VideoGrid(videos: self.detail.videos)
         }
+    }
+}
+
+// MARK: - ChannelChip
+
+/// A sort or a filter of a channel tab. The whole capsule takes the tap, and a little around it.
+private struct ChannelChip: View {
+    /// How far above and below the capsule a tap still counts.
+    static let reach: CGFloat = 7
+
+    let title: String
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: self.action) {
+            ChannelChipLabel(title: self.title, isSelected: self.isSelected, opensMenu: false)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(self.isSelected ? .isSelected : [])
+    }
+}
+
+// MARK: - ChannelChipLabel
+
+private struct ChannelChipLabel: View {
+    let title: String
+    let isSelected: Bool
+    let opensMenu: Bool
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(self.title)
+            if self.opensMenu {
+                Image(systemName: "chevron.down")
+                    .imageScale(.small)
+                    .fontWeight(.semibold)
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(.footnote.weight(self.isSelected ? .semibold : .regular))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .foregroundStyle(self.isSelected ? Color(.systemBackground) : .primary)
+        .background(self.isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.quaternary), in: .capsule)
+        .animation(.snappy(duration: 0.2), value: self.isSelected)
+        .padding(.vertical, ChannelChip.reach)
+        .contentShape(.rect)
     }
 }
 
