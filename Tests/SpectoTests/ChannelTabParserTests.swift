@@ -353,6 +353,56 @@ struct YouTubeChannelViewModelTabTests {
         #expect(client.channelTabRequests == ["mock-videos", "mock-members-on", "mock-members-off"])
     }
 
+    @Test("A pick made while another is on its way waits for that page and is made with its token")
+    func pickMadeMeanwhileUsesTheNewPagesToken() async throws {
+        let client = MockYouTubeClient()
+        // As YouTube sends them: a sort's token keeps the filter its page has.
+        func sorts(popular: Bool, tokens: String) -> [YouTubeChannelSortOption] {
+            [
+                YouTubeChannelSortOption(title: "Latest", continuation: "\(tokens)-latest", isSelected: !popular),
+                YouTubeChannelSortOption(title: "Popular", continuation: "\(tokens)-popular", isSelected: popular),
+            ]
+        }
+        func members(_ isOn: Bool) -> [YouTubeChannelFilterOption] {
+            [YouTubeChannelFilterOption(title: "Members only", continuation: isOn ? "mock-members-off" : "mock-members-on", isSelected: isOn)]
+        }
+        client.channelTabPages["mock-videos"] = YouTubeChannelTabPage(
+            videos: [self.video("v1")], sortOptions: sorts(popular: false, tokens: "mock-all"), filterOptions: members(false)
+        )
+        client.channelTabContinuations["mock-members-on"] = YouTubeChannelTabPage(
+            videos: [self.video("m1")], sortOptions: sorts(popular: false, tokens: "mock-members"), filterOptions: members(true)
+        )
+        client.channelTabContinuations["mock-members-popular"] = YouTubeChannelTabPage(
+            videos: [self.video("m2")], sortOptions: sorts(popular: true, tokens: "mock-members"), filterOptions: members(true)
+        )
+        // Popular without the filter: what the first page's token would bring.
+        client.channelTabContinuations["mock-all-popular"] = YouTubeChannelTabPage(
+            videos: [self.video("p1")], sortOptions: sorts(popular: true, tokens: "mock-all"), filterOptions: members(false)
+        )
+        let model = YouTubeChannelViewModel(channelId: "UCtest", client: client)
+        let tab = self.videosTab
+        await model.select(tab)
+
+        var pageWithBothPicks: YouTubeChannelTabPage?
+        client.beforeChannelTabContinuationReturn = { token in
+            guard token == "mock-members-on", let popular = model.page(for: tab)?.sortOptions.last else { return }
+            // Popular is picked while the filter's page is still on its way.
+            await model.selectSort(popular)
+            pageWithBothPicks = model.page(for: tab)
+        }
+        let membersOnly = try #require(model.page(for: tab)?.filterOptions.first)
+        await model.selectFilter(membersOnly)
+
+        // Both chips had moved at once.
+        #expect(pageWithBothPicks?.filterOptions.first?.isSelected == true)
+        #expect(pageWithBothPicks?.sortOptions.first(where: \.isSelected)?.title == "Popular")
+        // The sort was asked for with the filtered page's token, so the filter stayed on.
+        #expect(client.channelTabRequests == ["mock-videos", "mock-members-on", "mock-members-popular"])
+        #expect(model.page(for: tab)?.videos.map(\.videoId) == ["m2"])
+        #expect(model.page(for: tab)?.filterOptions.first?.isSelected == true)
+        #expect(!model.isApplyingPick(for: tab))
+    }
+
     @Test("A failed next page waits for Try Again instead of asking again")
     func failedNextPageWaitsForRetry() async {
         let client = MockYouTubeClient()

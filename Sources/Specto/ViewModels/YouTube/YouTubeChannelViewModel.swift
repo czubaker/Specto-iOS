@@ -77,11 +77,44 @@ final class YouTubeChannelViewModel {
                 }
             }
         }
+
+        /// Whether `page`'s chips already stand as the pick wants them.
+        func isMade(in page: YouTubeChannelTabPage) -> Bool {
+            switch self {
+            case let .sort(title):
+                page.sortOptions.first { $0.title == title }?.isSelected == true
+            case let .filter(title, isOn):
+                page.filterOptions.first { $0.title == title }?.isSelected == isOn
+            }
+        }
+
+        /// The token that makes the pick from `page`.
+        func token(in page: YouTubeChannelTabPage) -> String? {
+            switch self {
+            case let .sort(title):
+                page.sortOptions.first { $0.title == title }?.continuation
+            case let .filter(title, _):
+                page.filterOptions.first { $0.title == title }?.continuation
+            }
+        }
     }
 
-    /// Per tab: the pick its page is loading for. The pick shows as selected
-    /// at once, over the page YouTube last sent; the videos follow.
-    private var pendingPicks: [String: PendingPick] = [:]
+    /// Per tab: the pick its page is loading for and, after it, one made
+    /// meanwhile. Both show as selected at once, over the page YouTube last
+    /// sent; the videos follow.
+    ///
+    /// The second waits for the first's page, because a chip's token belongs
+    /// to the page it came with: a filter's token turns the filter the other
+    /// way from how that page had it, and a sort's keeps that page's filter.
+    private var pendingPicks: [String: [PendingPick]] = [:]
+
+    private enum ReloadOutcome {
+        case arrived
+        case failed
+        /// The tab was reloaded or picked on again meanwhile; its state is
+        /// no longer this reload's to touch.
+        case superseded
+    }
 
     let client: any YouTubeClientProtocol
     private let logger = DiagnosticsLogger.api
@@ -150,14 +183,16 @@ final class YouTubeChannelViewModel {
     /// already shown as selected.
     func page(for tab: YouTubeChannelTab) -> YouTubeChannelTabPage? {
         guard var page = self.tabPages[tab.params] else { return nil }
-        self.pendingPicks[tab.params]?.mark(&page)
+        for pick in self.pendingPicks[tab.params] ?? [] {
+            pick.mark(&page)
+        }
         return page
     }
 
     /// Whether the tab's videos are being replaced for a sort or a filter
     /// just picked.
     func isApplyingPick(for tab: YouTubeChannelTab) -> Bool {
-        self.pendingPicks[tab.params] != nil
+        self.pendingPicks[tab.params]?.isEmpty == false
     }
 
     /// Whether the tab on screen's next page failed.
@@ -202,39 +237,57 @@ final class YouTubeChannelViewModel {
     /// Reloads the tab on screen in another sort (Latest, Popular, Oldest).
     /// The sort shows as selected at once.
     func selectSort(_ option: YouTubeChannelSortOption) async {
-        guard let tab = self.selectedTab, let token = option.continuation, !option.isSelected else { return }
-        await self.reload(tab, token: token, for: .sort(title: option.title))
+        guard let tab = self.selectedTab, option.continuation != nil, !option.isSelected else { return }
+        await self.make(.sort(title: option.title), on: tab)
     }
 
     /// Puts a filter (Members only, Public) on the tab on screen, or takes
     /// the selected one off again. The change shows at once.
     func selectFilter(_ option: YouTubeChannelFilterOption) async {
-        guard let tab = self.selectedTab, let token = option.continuation else { return }
-        let pick = PendingPick.filter(title: option.title, isOn: !option.isSelected)
-        // While a filter's page is on its way, its chip already shows the
-        // change, but its token is still the one that makes it.
-        if case let .filter(title, _)? = self.pendingPicks[tab.params], title == option.title {
-            return
-        }
-        await self.reload(tab, token: token, for: pick)
+        guard let tab = self.selectedTab, option.continuation != nil else { return }
+        await self.make(.filter(title: option.title, isOn: !option.isSelected), on: tab)
     }
 
-    private func reload(_ tab: YouTubeChannelTab, token: String, for pick: PendingPick) async {
+    /// Makes a pick, and after it the one made while its page was on its way.
+    private func make(_ pick: PendingPick, on tab: YouTubeChannelTab) async {
+        let key = tab.params
+        if let onItsWay = self.pendingPicks[key]?.first {
+            // Waits for the page on its way, to be made with that page's
+            // token. A later pick takes its place.
+            self.pendingPicks[key] = [onItsWay, pick]
+            return
+        }
+        self.pendingPicks[key] = [pick]
+        while let next = self.pendingPicks[key]?.first, let page = self.tabPages[key] {
+            if !next.isMade(in: page) {
+                guard let token = next.token(in: page) else { break }
+                let outcome = await self.reload(tab, token: token, for: next)
+                if outcome == .superseded {
+                    return
+                }
+                if outcome == .failed {
+                    break
+                }
+            }
+            self.pendingPicks[key] = Array((self.pendingPicks[key] ?? []).dropFirst())
+        }
+        // Made, or a page didn't come: the chips are as YouTube last sent them.
+        self.pendingPicks[key] = nil
+    }
+
+    private func reload(_ tab: YouTubeChannelTab, token: String, for pick: PendingPick) async -> ReloadOutcome {
         let key = tab.params
         let generation = self.bumpGeneration(for: key)
         self.loadingTabs.insert(key)
         self.loadMoreFailedTabs.remove(key)
-        self.pendingPicks[key] = pick
         defer {
             if generation == self.tabGenerations[key, default: 0] {
                 self.loadingTabs.remove(key)
-                // A page that didn't come leaves the chips as YouTube last sent them.
-                self.pendingPicks[key] = nil
             }
         }
         do {
             var page = try await self.client.getChannelTabContinuation(token)
-            guard generation == self.tabGenerations[key, default: 0] else { return }
+            guard generation == self.tabGenerations[key, default: 0] else { return .superseded }
             // The reload brings the chips with the new selection; keep the
             // old ones, marked, if it didn't.
             if page.sortOptions.isEmpty, page.filterOptions.isEmpty, var marked = self.tabPages[key] {
@@ -243,9 +296,13 @@ final class YouTubeChannelViewModel {
                 page.filterOptions = marked.filterOptions
             }
             self.tabPages[key] = page
+            return .arrived
         } catch {
-            guard !(error is CancellationError) else { return }
-            self.logger.error("Failed to sort or filter a YouTube channel tab: \(error.localizedDescription)")
+            guard generation == self.tabGenerations[key, default: 0] else { return .superseded }
+            if !(error is CancellationError) {
+                self.logger.error("Failed to sort or filter a YouTube channel tab: \(error.localizedDescription)")
+            }
+            return .failed
         }
     }
 
