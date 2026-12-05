@@ -171,6 +171,7 @@ LOOSE: list[Loose] = [
     Loose(f"{PLAYER}/WebPlaybackAudioOutput.swift", (IOS,)),
     Loose(f"{PLAYER}/WebPlaybackDocumentGeneration.swift", (IOS,)),
     Loose(f"{PLAYER}/WebPlaybackNavigationMap.swift", (IOS,)),
+    Loose(f"{PLAYER}/WebVideoBackgroundKeeper.swift", (IOS,)),
     Loose(f"{PLAYER}/SleepTimer.swift", (IOS,)),
     Loose(f"{SERVICES}/YouTubeChannelPlaybackPreferences.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView.swift", (IOS,)),

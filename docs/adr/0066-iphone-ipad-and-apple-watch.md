@@ -311,7 +311,8 @@ shows an ad of its own (so Skip can be pressed) or YouTube's cookie question.
   player, WebKit's own (`webkitSetPresentationMode` on the page's video element).
 - **Background and lock screen**: the own player keeps playing by `AVPlayer`'s background policy.
   The web player is paused by WebKit when the app leaves the screen and `PlaybackSession` starts
-  it again a moment later.
+  it again a moment later (`WebVideoBackgroundKeeper`), going by what the page says its video is
+  doing: the player service hears of that pause too late to go by (`docs/mobile.md`).
 - **Now Playing**: `NowPlayingPublisher` for the own player; WebKit publishes its own for the web
   player, so the publisher is off then and a press isn't answered twice.
 

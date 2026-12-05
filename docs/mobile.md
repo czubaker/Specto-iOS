@@ -166,6 +166,23 @@ on its way: until the new page is there, the old one would give its old answer a
 video. And on a page that was given the video in place of another, only an answer that names the
 video counts: the player names the new video at once and keeps the last one's answer for a while.
 
+WebKit pauses the web player's video the moment the app leaves the screen, and lets it be started
+again there, so `PlaybackSession` starts it again (`WebVideoBackgroundKeeper`). Three things in it
+are there because an iPhone showed the need (a trace of a day's use, 2026-12-04):
+
+- It goes by the app's own notifications, not by the scene's phase. What was playing is noted at
+  `willResignActive`, while the player service still knows; the watch starts at
+  `didEnterBackground`.
+- What the video is doing is asked of its page (`YouTubePageVideoState`), every time. The service
+  hears of WebKit's pause from the page's reports, and one came 1.3 seconds late: the old check
+  went by the service, saw a video that played, and left it silent until the app was opened again.
+- The video is started after a wait, not at once. Started in the same moment it was paused, it
+  played in name only, its position standing still for as long as the app was away. The wait is
+  what the sound is missing for when the app is left; how short it can be is not measured yet.
+
+The app asks iOS for background time until the video plays again: a silent app that has left the
+screen may be stopped at any moment. The own player needs none of this.
+
 `PlayerOverlay` is the controls for both. `YouTubeWatchSurfaceView` hosts whichever view draws the
 video; it is handed `engine` and `surfaceRevision` as values, so change `surfaceRevision` whenever
 the drawing view may be a new one. ADR-0066 has the reasons, and what YouTube refuses.

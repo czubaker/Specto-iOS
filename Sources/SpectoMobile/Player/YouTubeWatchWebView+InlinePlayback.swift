@@ -63,6 +63,26 @@ extension YouTubeWatchWebView {
     }
 }
 
+// MARK: - What the page's video is doing
+
+extension YouTubeWatchWebView {
+    /// What the page's video is doing right now, from the page itself rather than from its
+    /// last report.
+    func videoState() async -> YouTubePageVideoState {
+        // While another page is on its way, the one that would answer is the page being left.
+        guard let webView = self.webView,
+              self.documentGeneration.pendingGeneration == nil,
+              self.documentGeneration.inFlightGeneration == nil
+        else { return .stopped }
+        let answer: String? = await withCheckedContinuation { continuation in
+            webView.evaluateJavaScript(YouTubePageVideoState.script) { result, _ in
+                continuation.resume(returning: result as? String)
+            }
+        }
+        return YouTubePageVideoState(pageAnswer: answer)
+    }
+}
+
 // MARK: - Changing the video inside the page
 
 extension YouTubeWatchWebView {
