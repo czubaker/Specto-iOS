@@ -78,6 +78,15 @@ final class YouTubeChannelViewModel {
             }
         }
 
+        /// Whether both are sorts, or both filters: of two such picks the
+        /// later one is the one meant.
+        func isSameKind(as other: PendingPick) -> Bool {
+            switch (self, other) {
+            case (.sort, .sort), (.filter, .filter): true
+            default: false
+            }
+        }
+
         /// Whether `page`'s chips already stand as the pick wants them.
         func isMade(in page: YouTubeChannelTabPage) -> Bool {
             switch self {
@@ -99,13 +108,14 @@ final class YouTubeChannelViewModel {
         }
     }
 
-    /// Per tab: the pick its page is loading for and, after it, one made
-    /// meanwhile. Both show as selected at once, over the page YouTube last
-    /// sent; the videos follow.
+    /// Per tab: the pick its page is loading for and, after it, those made
+    /// meanwhile (a sort, a filter, or one of each). All show as selected at
+    /// once, over the page YouTube last sent; the videos follow.
     ///
-    /// The second waits for the first's page, because a chip's token belongs
-    /// to the page it came with: a filter's token turns the filter the other
-    /// way from how that page had it, and a sort's keeps that page's filter.
+    /// The later ones wait for the page before them, because a chip's token
+    /// belongs to the page it came with: a filter's token turns the filter
+    /// the other way from how that page had it, and a sort's keeps that
+    /// page's filter.
     private var pendingPicks: [String: [PendingPick]] = [:]
 
     private enum ReloadOutcome {
@@ -253,8 +263,10 @@ final class YouTubeChannelViewModel {
         let key = tab.params
         if let onItsWay = self.pendingPicks[key]?.first {
             // Waits for the page on its way, to be made with that page's
-            // token. A later pick takes its place.
-            self.pendingPicks[key] = [onItsWay, pick]
+            // token. It takes the place of a waiting pick of its own kind:
+            // a sort picked before a filter still stands.
+            let waiting = (self.pendingPicks[key] ?? []).dropFirst().filter { !$0.isSameKind(as: pick) }
+            self.pendingPicks[key] = [onItsWay] + waiting + [pick]
             return
         }
         self.pendingPicks[key] = [pick]
