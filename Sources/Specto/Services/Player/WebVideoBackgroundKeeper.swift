@@ -64,9 +64,16 @@ struct WebVideoBackgroundKeeper {
 /// notifications, and the viewer can pause there and then lock the phone. That pause is theirs,
 /// and the service has heard of it by the time the app is in the background.
 struct WebVideoLeavingNote {
-    private var videoId: String?
+    /// How long after the app went to the background the player service may still be behind:
+    /// the latest report seen came 1.3 seconds after its pause, and the keeper is done in under
+    /// four.
+    static let serviceCatchesUpWithin: Duration = .seconds(5)
 
-    /// Back from the background and not active since: the app is only passed through.
+    private var videoId: String?
+    private var wentToBackgroundAt: ContinuousClock.Instant?
+
+    /// Back from a stay in the background too short for the service to have caught up, and
+    /// not active since: the app is only passed through.
     private var isPassingThrough = false
 
     /// The app stops being active. `playingVideoId` is what the web player plays, when it plays.
@@ -75,8 +82,8 @@ struct WebVideoLeavingNote {
         self.isPassingThrough = false
     }
 
-    mutating func willEnterForeground() {
-        self.isPassingThrough = true
+    mutating func willEnterForeground(at now: ContinuousClock.Instant = .now) {
+        self.isPassingThrough = self.wentToBackgroundAt.map { now - $0 < Self.serviceCatchesUpWithin } ?? false
     }
 
     /// The app is in the background: the video to keep going there, when there is one.
@@ -84,11 +91,13 @@ struct WebVideoLeavingNote {
     /// - Parameter isPlaying: what the player service says in this moment. When it says the
     ///   video does not play, it has heard of a pause, and WebKit's own is too new to be that
     ///   one. Except in passing through: then it may still be WebKit's pause from the stay in
-    ///   the background just before, and the note stands.
-    mutating func didEnterBackground(isPlaying: Bool) -> String? {
+    ///   the background just before, and the note stands. After a longer stay it is a pause
+    ///   the viewer made there, from the lock screen.
+    mutating func didEnterBackground(isPlaying: Bool, at now: ContinuousClock.Instant = .now) -> String? {
         if !isPlaying, !self.isPassingThrough {
             self.videoId = nil
         }
+        self.wentToBackgroundAt = now
         return self.videoId
     }
 }

@@ -174,7 +174,9 @@ are there because an iPhone showed the need (a trace of a day's use, 2026-12-04)
   `willResignActive`, while the player service still knows; the watch starts at
   `didEnterBackground` (`WebVideoLeavingNote`). A pause made in between is the viewer's: the app
   can stay on screen under Control Center, be paused there, and then be locked, and by then the
-  service has heard of that pause, while WebKit's own is too new to have reached it.
+  service has heard of that pause, while WebKit's own is too new to have reached it. The one
+  time the service is not gone by is when the app is passed through (back from the background,
+  never active, away again) within five seconds of leaving: it may still be behind then.
 - What the video is doing is asked of its page (`YouTubePageVideoState`), every time. The service
   hears of WebKit's pause from the page's reports, and one came 1.3 seconds late: the old check
   went by the service, saw a video that played, and left it silent until the app was opened again.

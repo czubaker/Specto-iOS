@@ -186,17 +186,43 @@ struct WebVideoLeavingNoteTests {
         #expect(note.didEnterBackground(isPlaying: false) == nil)
     }
 
-    @Test("Passing through the app on the way elsewhere keeps the note, whatever the service still says")
+    @Test("Passing through the app right after leaving it keeps the note, whatever the service still says")
     func passingThrough() {
+        let left = ContinuousClock.now
         var note = WebVideoLeavingNote()
         note.willResignActive(playingVideoId: "video")
-        #expect(note.didEnterBackground(isPlaying: true) == "video")
+        #expect(note.didEnterBackground(isPlaying: true, at: left) == "video")
 
-        // Back for a moment, never active, and away again: the service may still have WebKit's
-        // pause from the first stay in the background.
-        note.willEnterForeground()
+        // Back two seconds later, never active, and away again: the service may still have
+        // WebKit's pause from the first stay in the background.
+        note.willEnterForeground(at: left.advanced(by: .seconds(2)))
 
-        #expect(note.didEnterBackground(isPlaying: false) == "video")
+        #expect(note.didEnterBackground(isPlaying: false, at: left.advanced(by: .seconds(3))) == "video")
+    }
+
+    @Test("A pause made from the lock screen stays one when the app is passed through later")
+    func pausedInTheBackgroundThenPassingThrough() {
+        let left = ContinuousClock.now
+        var note = WebVideoLeavingNote()
+        note.willResignActive(playingVideoId: "video")
+        #expect(note.didEnterBackground(isPlaying: true, at: left) == "video")
+
+        // A minute away, with the service long caught up: what it says now is the viewer's pause.
+        note.willEnterForeground(at: left.advanced(by: .seconds(60)))
+
+        #expect(note.didEnterBackground(isPlaying: false, at: left.advanced(by: .seconds(61))) == nil)
+    }
+
+    @Test("A video still playing after a long stay is kept going when the app is passed through")
+    func playingThenPassingThrough() {
+        let left = ContinuousClock.now
+        var note = WebVideoLeavingNote()
+        note.willResignActive(playingVideoId: "video")
+        #expect(note.didEnterBackground(isPlaying: true, at: left) == "video")
+
+        note.willEnterForeground(at: left.advanced(by: .seconds(60)))
+
+        #expect(note.didEnterBackground(isPlaying: true, at: left.advanced(by: .seconds(61))) == "video")
     }
 
     @Test("A pause the viewer made stays one when the app is passed through later")
