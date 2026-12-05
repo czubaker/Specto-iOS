@@ -156,3 +156,70 @@ struct WebVideoBackgroundKeeperTests {
         #expect(resumes == 0)
     }
 }
+
+// MARK: - WebVideoLeavingNoteTests
+
+@Suite("What the viewer left playing as the app left the screen", .tags(.service))
+struct WebVideoLeavingNoteTests {
+    @Test("A video that played when the app left is the one to keep going")
+    func leftPlaying() {
+        var note = WebVideoLeavingNote()
+        note.willResignActive(playingVideoId: "video")
+
+        #expect(note.didEnterBackground(isPlaying: true) == "video")
+    }
+
+    @Test("Nothing played when the app left: nothing to keep going")
+    func leftPaused() {
+        var note = WebVideoLeavingNote()
+        note.willResignActive(playingVideoId: nil)
+
+        #expect(note.didEnterBackground(isPlaying: false) == nil)
+    }
+
+    @Test("A pause made over the app, from Control Center, before the phone is locked is the viewer's")
+    func pausedWhileNotActive() {
+        var note = WebVideoLeavingNote()
+        note.willResignActive(playingVideoId: "video")
+
+        // The service has heard of the pause by the time the app is in the background.
+        #expect(note.didEnterBackground(isPlaying: false) == nil)
+    }
+
+    @Test("Passing through the app on the way elsewhere keeps the note, whatever the service still says")
+    func passingThrough() {
+        var note = WebVideoLeavingNote()
+        note.willResignActive(playingVideoId: "video")
+        #expect(note.didEnterBackground(isPlaying: true) == "video")
+
+        // Back for a moment, never active, and away again: the service may still have WebKit's
+        // pause from the first stay in the background.
+        note.willEnterForeground()
+
+        #expect(note.didEnterBackground(isPlaying: false) == "video")
+    }
+
+    @Test("A pause the viewer made stays one when the app is passed through later")
+    func pausedThenPassingThrough() {
+        var note = WebVideoLeavingNote()
+        note.willResignActive(playingVideoId: "video")
+        #expect(note.didEnterBackground(isPlaying: false) == nil)
+
+        note.willEnterForeground()
+
+        #expect(note.didEnterBackground(isPlaying: false) == nil)
+    }
+
+    @Test("Each time the app stops being active, what plays is noted afresh")
+    func notedAfresh() {
+        var note = WebVideoLeavingNote()
+        note.willResignActive(playingVideoId: "first")
+        #expect(note.didEnterBackground(isPlaying: true) == "first")
+        note.willEnterForeground()
+
+        // Active again, and then leaving with nothing playing.
+        note.willResignActive(playingVideoId: nil)
+
+        #expect(note.didEnterBackground(isPlaying: false) == nil)
+    }
+}

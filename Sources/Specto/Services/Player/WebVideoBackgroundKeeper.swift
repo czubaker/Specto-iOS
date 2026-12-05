@@ -50,3 +50,45 @@ struct WebVideoBackgroundKeeper {
         }
     }
 }
+
+// MARK: - WebVideoLeavingNote
+
+/// Which video the viewer left playing in the web player, for the moment the app reaches the
+/// background.
+///
+/// It is noted while the app is still active. Once the app is in the background, the player
+/// service's idea of what plays can't be gone by: WebKit's pause, made in that moment, reaches the
+/// service late and looks like the viewer's own.
+///
+/// Between the two the app can stay on screen without being active, under Control Center or the
+/// notifications, and the viewer can pause there and then lock the phone. That pause is theirs,
+/// and the service has heard of it by the time the app is in the background.
+struct WebVideoLeavingNote {
+    private var videoId: String?
+
+    /// Back from the background and not active since: the app is only passed through.
+    private var isPassingThrough = false
+
+    /// The app stops being active. `playingVideoId` is what the web player plays, when it plays.
+    mutating func willResignActive(playingVideoId: String?) {
+        self.videoId = playingVideoId
+        self.isPassingThrough = false
+    }
+
+    mutating func willEnterForeground() {
+        self.isPassingThrough = true
+    }
+
+    /// The app is in the background: the video to keep going there, when there is one.
+    ///
+    /// - Parameter isPlaying: what the player service says in this moment. When it says the
+    ///   video does not play, it has heard of a pause, and WebKit's own is too new to be that
+    ///   one. Except in passing through: then it may still be WebKit's pause from the stay in
+    ///   the background just before, and the note stands.
+    mutating func didEnterBackground(isPlaying: Bool) -> String? {
+        if !isPlaying, !self.isPassingThrough {
+            self.videoId = nil
+        }
+        return self.videoId
+    }
+}

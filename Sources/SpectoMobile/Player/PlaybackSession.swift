@@ -11,7 +11,7 @@ final class PlaybackSession {
     private static let logger = DiagnosticsLogger.player
 
     /// The video YouTube's web player was playing when the app began to leave the screen.
-    private var videoPlayingOnLeaving: String?
+    private var leaving = WebVideoLeavingNote()
 
     private var keepingSoundGoing: Task<Void, Never>?
 
@@ -72,6 +72,7 @@ final class PlaybackSession {
             MainActor.assumeIsolated {
                 // Back on screen, WebKit starts what it paused by itself.
                 self?.keepingSoundGoing?.cancel()
+                self?.leaving.willEnterForeground()
             }
         }
     }
@@ -81,12 +82,12 @@ final class PlaybackSession {
     /// it late, and looks like the viewer's own.
     private func noteWhatPlays() {
         let playsInWebPlayer = MobilePlaybackController.shared.engine == .web && self.player.isPlaying
-        self.videoPlayingOnLeaving = playsInWebPlayer ? self.player.currentVideo?.videoId : nil
+        self.leaving.willResignActive(playingVideoId: playsInWebPlayer ? self.player.currentVideo?.videoId : nil)
     }
 
     private func keepWebSoundGoing() {
         self.keepingSoundGoing?.cancel()
-        guard let videoId = self.videoPlayingOnLeaving else { return }
+        guard let videoId = self.leaving.didEnterBackground(isPlaying: self.player.isPlaying) else { return }
         let player = self.player
         // Until the video plays again the app makes no sound, and iOS may stop a silent app
         // that has left the screen at any moment.
