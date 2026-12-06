@@ -15,7 +15,14 @@ import Foundation
 @MainActor
 struct WebVideoBackgroundKeeper {
     /// From the app's leaving the screen to the first look at the video.
-    var delay: Duration = .milliseconds(450)
+    ///
+    /// The sound is missing for this long and for the quarter of a second the app takes to get
+    /// to it while it leaves: 0.23 to 0.24 s on an iPhone, against 0.6 to 0.75 s with the 450 ms
+    /// this began with. With waits of 0, 120, 250 and 450 ms by turns, all nine starts of two
+    /// days' use took (2026-12-06). Even no wait put the start a quarter of a second after the
+    /// pause, so the start that plays in name only is the one made inside the page's own
+    /// `pause` handler, not one made this soon after it.
+    var delay: Duration = .milliseconds(120)
 
     /// Between one look and the next.
     var interval: Duration = .seconds(1)

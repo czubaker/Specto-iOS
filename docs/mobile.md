@@ -180,9 +180,17 @@ are there because an iPhone showed the need (a trace of a day's use, 2026-12-04)
 - What the video is doing is asked of its page (`YouTubePageVideoState`), every time. The service
   hears of WebKit's pause from the page's reports, and one came 1.3 seconds late: the old check
   went by the service, saw a video that played, and left it silent until the app was opened again.
-- The video is started after a wait, not at once. Started in the same moment it was paused, it
-  played in name only, its position standing still for as long as the app was away. The wait is
-  what the sound is missing for when the app is left; how short it can be is not measured yet.
+- The video is started after a wait, not at once. Started in the same moment it was paused, from
+  the page's own `pause` handler, it played in name only, its position standing still for as long
+  as the app was away. The wait is 120 ms. The sound is missing for that and for the quarter of a
+  second the app takes to get to it while it leaves: 0.23 to 0.24 s, against 0.6 to 0.75 s with
+  the 450 ms it began with. A trace build tried waits of 0, 120, 250 and 450 ms by turns over two
+  days of use (2026-12-06), and all nine starts took, two of them at 120 ms. That is few: a video
+  left standing in the background is the first thing to suspect this wait of.
+
+Not solved: once in ten such leaves the page did nothing for 2.8 seconds after the app left,
+neither reporting the pause nor answering the keeper, until the app was back, and the video was
+silent for that stay. What stopped the page is not known.
 
 The app asks iOS for background time until the video plays again: a silent app that has left the
 screen may be stopped at any moment. The own player needs none of this.
