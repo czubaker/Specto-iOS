@@ -184,6 +184,10 @@ LOOSE: list[Loose] = [
     Loose("Sources/Specto/ViewModels/NewReleasesViewModel.swift", (IOS,)),
     Loose("Sources/Specto/ViewModels/MoodsAndGenresViewModel.swift", (IOS,)),
     Loose("Sources/Specto/ViewModels/MoodCategoryViewModel.swift", (IOS,)),
+    # Podcasts, on the Mac's model too (Sources/SpectoMobile/Music/PodcastScreens.swift). The
+    # model names the service that hides the Mac's sidebar row where there are no podcasts.
+    Loose("Sources/Specto/ViewModels/PodcastsViewModel.swift", (IOS,)),
+    Loose(f"{SERVICES}/PodcastsAvailabilityService.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView+Coordinator.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView+DocumentGeneration.swift", (IOS,)),

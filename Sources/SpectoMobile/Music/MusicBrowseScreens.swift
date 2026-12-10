@@ -85,7 +85,8 @@ extension MoodCategoryViewModel: MusicSectionsModel {
 
 // MARK: - MusicBrowseLinks
 
-/// The way from YouTube Music's Home to its other pages: a row of glass buttons.
+/// The way from YouTube Music's Home to its other pages, podcasts among them: a row of glass
+/// buttons.
 struct MusicBrowseLinks: View {
     @Environment(AppRouter.self) private var router
 
@@ -94,18 +95,10 @@ struct MusicBrowseLinks: View {
             GlassEffectContainer(spacing: 8) {
                 HStack(spacing: 8) {
                     ForEach(MusicBrowsePage.allCases) { page in
-                        Button {
-                            self.router.open(.musicBrowse(page))
-                        } label: {
-                            Label(page.title, systemImage: page.systemImage)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 14)
-                                .frame(height: 38)
-                                .glassEffect(.regular.interactive(), in: .capsule)
-                                .contentShape(.capsule)
-                        }
-                        .buttonStyle(.plain)
+                        self.link(page.title, systemImage: page.systemImage, to: .musicBrowse(page))
                     }
+                    // Not shelves of music: a page of its own (`PodcastsScreen`).
+                    self.link(String(localized: "Podcasts"), systemImage: "mic", to: .podcasts)
                 }
                 .padding(.horizontal, 16)
                 // Room for the glass's own shadow, which the scroll view would cut.
@@ -114,6 +107,20 @@ struct MusicBrowseLinks: View {
         }
         .scrollIndicators(.hidden)
         .padding(.vertical, -6)
+    }
+
+    private func link(_ title: String, systemImage: String, to route: MobileRoute) -> some View {
+        Button {
+            self.router.open(route)
+        } label: {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 14)
+                .frame(height: 38)
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
     }
 }
 

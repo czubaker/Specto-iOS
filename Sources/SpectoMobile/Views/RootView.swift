@@ -367,6 +367,10 @@ struct TabStack<Root: View>: View {
                         MusicSectionsScreen(page: page)
                     case let .musicMood(browseId, params, title):
                         MusicSectionsScreen(mood: MoodCategory(browseId: browseId, params: params, title: title))
+                    case .podcasts:
+                        PodcastsScreen()
+                    case let .podcastShow(show):
+                        PodcastShowScreen(show: show)
                     }
                 }
         }

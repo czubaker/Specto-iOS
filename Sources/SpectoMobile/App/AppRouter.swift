@@ -27,6 +27,9 @@ enum MobileRoute: Hashable {
     case musicBrowse(MusicBrowsePage)
     /// A mood or genre: its playlists.
     case musicMood(browseId: String, params: String?, title: String)
+    /// YouTube Music's podcasts, and one show with its episodes.
+    case podcasts
+    case podcastShow(PodcastShow)
 }
 
 // MARK: - AppTab

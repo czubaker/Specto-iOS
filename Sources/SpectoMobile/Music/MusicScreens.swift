@@ -149,7 +149,7 @@ struct MusicSectionShelf: View {
 
 // MARK: - MusicLibraryScreen
 
-/// The account's music: liked songs, playlists, albums and artists.
+/// The account's music: liked songs, playlists, albums, artists and podcasts.
 struct MusicLibraryScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(AuthService.self) private var authService
@@ -228,6 +228,13 @@ struct MusicLibraryScreen: View {
                 MusicShelf(title: String(localized: "Artists")) {
                     ForEach(library.artists) { artist in
                         MusicItemCard(item: .artist(artist))
+                    }
+                }
+            }
+            if !library.podcastShows.isEmpty {
+                MusicShelf(title: String(localized: "Podcasts")) {
+                    ForEach(library.podcastShows) { show in
+                        PodcastItemCard(item: .show(show))
                     }
                 }
             }
@@ -422,6 +429,20 @@ struct MusicSearchScreen: View {
                 MusicShelf(title: String(localized: "Playlists")) {
                     ForEach(results.playlists) { playlist in
                         MusicItemCard(item: .playlist(playlist))
+                    }
+                }
+            }
+            if !results.podcastShows.isEmpty {
+                MusicShelf(title: String(localized: "Podcasts")) {
+                    ForEach(results.podcastShows) { show in
+                        PodcastItemCard(item: .show(show))
+                    }
+                }
+            }
+            if !results.podcastEpisodes.isEmpty {
+                MusicShelf(title: String(localized: "Episodes")) {
+                    ForEach(results.podcastEpisodes) { episode in
+                        PodcastItemCard(item: .episode(episode))
                     }
                 }
             }

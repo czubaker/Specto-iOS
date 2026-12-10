@@ -308,6 +308,7 @@ seen on a screen by me: they compile, and the build was installed on the iPhone.
 | Collaborators | A video several channels uploaded shows them in place of the one channel, and lists them with a Subscribe each (`WatchCollaboratorsRow`) | `WatchNextData.collaborators`, `YouTubeChannelSubscriptions` |
 | Replies to comments | Reply under a comment or a reply turns the comments sheet's field to it; a reply posted stands at the thread's end (`WatchComments.swift`) | `YouTubeWatchViewModel.postReply`, `CommentReplyDraft` |
 | Remove from Watch Later, Remove from Playlist | A long press on a video on Watch Later or a playlist of the account's own (`VideoRemoval`, `PlaylistScreen`) | `YouTubeVideoActions.canEditPlaylist`, `removeFromPlaylist`, `YouTubePlaylistViewModel.removeVideo` |
+| Podcasts | Podcasts among the buttons on Music's Home: shelves of shows and episodes; a show's page with Play Latest, Add to Library and its episodes; the account's shows in the Library; shows and episodes among search results (`PodcastScreens.swift`) | `PodcastsViewModel`, `getPodcastShow`, `getPodcastEpisodesContinuation`, `subscribeToPodcast` |
 
 Music's search offers YouTube Music's suggestions while the field is typed in
 (`getSearchSuggestions`), as the Mac's does.
@@ -322,11 +323,17 @@ Radio on the phone plays the song at once and queues YouTube Music's picks when 
 unless something else plays by then (`MusicPlayback.startRadio`). Liking a song is on the music
 player's page only: `SongLikeStatusManager` has no client on the phone.
 
+A podcast's episodes are all on the show's page, more of them as the list is read to its end;
+the Mac shows five and keeps the rest behind Show All. An episode plays as a song does, the ones
+after it queued. Where YouTube Music has no podcasts the page is empty: the Mac hides its sidebar
+row there (`PodcastsAvailabilityService`), the phone keeps its button. A show added to the library
+appears in the Library when that page is next refreshed.
+
 Still on the Mac only: the first-launch tour (ADR-0067 in the Mac's repository: this branch
-left it at 1.2.0, before the tour), podcasts, "Ask about this video" and summaries (Foundation
-Models, marked for macOS in `Services/AI`), a pager for Shorts, making and deleting playlists,
-likes in a song's menu. Replies are written in the comments sheet only: an iPad's comments beside
-the video have no field.
+left it at 1.2.0, before the tour), "Ask about this video" and summaries (Foundation Models,
+marked for macOS in `Services/AI`), a pager for Shorts, making and deleting playlists, likes in a
+song's menu, the kinds of result a music search can be narrowed to. Replies are written in the
+comments sheet only: an iPad's comments beside the video have no field.
 
 ## Settings on iPhone and iPad
 
