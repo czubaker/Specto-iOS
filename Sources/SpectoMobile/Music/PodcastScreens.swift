@@ -243,6 +243,8 @@ struct PodcastShowScreen: View {
     @State private var moreEpisodes: [PodcastEpisode] = []
     @State private var continuation: String?
     @State private var isLoadingMore = false
+    /// The next page of episodes failed to load: a button asks for it again.
+    @State private var pagingFailed = false
     /// Whether the show is in the account's library, once the button said otherwise than YouTube.
     @State private var subscribedOverride: Bool?
     @State private var isSubscribing = false
@@ -401,12 +403,22 @@ struct PodcastShowScreen: View {
             Divider()
         }
         if self.continuation != nil {
-            ProgressView()
-                .frame(maxWidth: .infinity)
-                // By the page's token: a page of episodes already listed still leads to the next.
-                .task(id: self.continuation) {
-                    await self.loadMore()
+            if self.pagingFailed {
+                Button(String(localized: "Load More")) {
+                    // The spinner comes back, and asks.
+                    self.pagingFailed = false
                 }
+                .buttonStyle(.glass)
+                .frame(maxWidth: .infinity)
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    // By the page's token: a page of episodes already listed still leads to the
+                    // next.
+                    .task(id: self.continuation) {
+                        await self.loadMore()
+                    }
+            }
         }
     }
 
@@ -417,6 +429,7 @@ struct PodcastShowScreen: View {
 
     private func reload() async {
         self.moreEpisodes = []
+        self.pagingFailed = false
         self.subscribedOverride = nil
         await self.loader.reload {
             try await self.services.musicClient.getPodcastShow(browseId: self.show.id)
@@ -434,9 +447,10 @@ struct PodcastShowScreen: View {
             self.continuation = page.continuationToken
         } catch {
             // Cancelled when the end of the list left the screen (a page opened over it):
-            // the episodes after it are asked for again when it is back.
+            // the episodes after it are asked for again when it is back. Failed otherwise: the
+            // list keeps its place, and a button asks again.
             guard !Task.isCancelled else { return }
-            self.continuation = nil
+            self.pagingFailed = true
         }
     }
 
