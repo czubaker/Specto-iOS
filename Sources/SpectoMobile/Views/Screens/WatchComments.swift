@@ -159,6 +159,9 @@ struct CommentsSheet: View {
                     .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            // A reply on its way stays a reply: turned into a comment of one's own now, its
+            // text could be sent a second time.
+            .disabled(self.isPostingReply)
             .accessibilityLabel(String(localized: "Cancel"))
         }
         .font(.caption.weight(.medium))
@@ -166,10 +169,14 @@ struct CommentsSheet: View {
         .padding(.leading, 14)
     }
 
+    /// Whether the reply the field holds is on its way to YouTube.
+    private var isPostingReply: Bool {
+        self.replyTarget.map { self.viewModel.postingReplyThreads.contains($0.thread.id) } ?? false
+    }
+
     private var canPost: Bool {
         if let target = self.replyTarget {
-            return CommentReplyDraft.canPost(self.draft, replyingTo: target.comment)
-                && !self.viewModel.postingReplyThreads.contains(target.thread.id)
+            return CommentReplyDraft.canPost(self.draft, replyingTo: target.comment) && !self.isPostingReply
         }
         return !self.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !self.viewModel.isPostingComment
     }
@@ -177,10 +184,8 @@ struct CommentsSheet: View {
     /// Turns the field to a reply to `comment`. What was typed is kept, behind YouTube's mention
     /// of the one replied to where the comment is itself a reply.
     private func startReply(to comment: YouTubeComment, in thread: YouTubeComment) {
-        // The field stays on its comment while its reply is on its way.
-        if let target = self.replyTarget, self.viewModel.postingReplyThreads.contains(target.thread.id) {
-            return
-        }
+        // The field stays as it is while what it holds is on its way.
+        guard !self.isPostingReply, !self.viewModel.isPostingComment else { return }
         HapticService.toggle()
         self.draft = CommentReplyDraft.moving(self.draft, from: self.replyTarget?.comment, to: comment)
         self.replyTarget = CommentReplyTarget(comment: comment, thread: thread)
@@ -188,6 +193,7 @@ struct CommentsSheet: View {
     }
 
     private func cancelReply() {
+        guard !self.isPostingReply else { return }
         // A mention nothing was typed after goes with the reply it was for.
         if CommentReplyDraft.isUntouched(self.draft, replyingTo: self.replyTarget?.comment) {
             self.draft = ""
@@ -199,7 +205,8 @@ struct CommentsSheet: View {
         let text = self.draft
         guard let target = self.replyTarget else {
             Task {
-                if await self.viewModel.postComment(text: text) {
+                // The field is left alone if it changed while the comment was posted.
+                if await self.viewModel.postComment(text: text), self.replyTarget == nil, self.draft == text {
                     self.draft = ""
                 }
             }
