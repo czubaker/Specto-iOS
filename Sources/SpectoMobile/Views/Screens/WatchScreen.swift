@@ -509,10 +509,11 @@ private struct ExpandableText: View {
                     .font(.subheadline)
                     .textSelection(.enabled)
             } else {
-                Text(self.text)
+                Text(self.preview)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(3)
+                    .multilineTextAlignment(.leading)
             }
         }
         .padding(14)
@@ -523,6 +524,17 @@ private struct ExpandableText: View {
             guard !self.isExpanded else { return }
             self.toggle()
         }
+    }
+
+    /// The start of the text as one paragraph. Shown as written, an empty line among the first
+    /// three took one of the three lines and stood as a hole at the foot of the folded card
+    /// (seen on an iPhone, 2026-12-10).
+    private var preview: String {
+        self.text.prefix(600)
+            .split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 
     private func toggle() {

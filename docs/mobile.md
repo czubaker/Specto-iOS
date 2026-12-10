@@ -300,14 +300,24 @@ out as the symbol alone in a corner of the glass (seen on an iPhone, 2026-12-10)
 
 Under the title and the channel, what can be done with the video is a row of symbols on glass,
 each 44 points high at the usual text size and larger with larger text, without words
-(`WatchActions`): the user asked for symbols alone on
-2026-12-10. Like and Dislike are one capsule with a hairline between them; the rest are circles.
-A symbol that is on (a like, a dislike, Watch Later) is filled and takes the app's color. Each has
-its name for VoiceOver. A new action is a symbol in that row, not a labelled button.
+(`WatchActions`): the user asked for symbols alone on 2026-12-10. Like and Dislike are one capsule
+with a hairline between them; the rest are circles. A symbol that is on (a like, a dislike, Watch
+Later) is filled and takes the app's color. Each has its name for VoiceOver. A new action is a
+symbol in that row, not a labelled button.
+
+The row is as wide as the cards under it (`WatchActionRow`): with five actions or more, the gaps
+between them take up the width, from 8 points to 18, so the row starts under the channel's picture
+and ends under Subscribe. Fewer actions (no account) stand together at the leading edge. A row
+too wide for the screen goes sideways.
+
+The glass under Like and Dislike takes no touches: glass that answers a touch, put around two
+buttons, has not been tried on a device here. The circles have it inside each button's label, as
+the navigation bar's controls and Home's category buttons do.
 
 The description, the comments and the live chat are cards of one kind: a heading, a chevron at
 its end, a fill of `.quaternary`. The description's chevron turns when the card unfolds, and its
-heading folds it again.
+heading folds it again. Folded, the card shows the start of the text as one paragraph: with the
+text as written, an empty line among the first three stood as a hole at the foot of the card.
 
 ## Carried over from the Mac on 2026-12-10
 
