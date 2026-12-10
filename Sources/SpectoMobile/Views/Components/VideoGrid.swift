@@ -7,6 +7,9 @@ import SwiftUI
 struct VideoGrid: View {
     let videos: [YouTubeVideo]
     var loadMore: (() async -> Void)?
+    /// Sends "Not interested" and the like for one of the videos, where the page can take it
+    /// away. After `loadMore`, which is the one a trailing closure means.
+    var sendFeedback: ((YouTubeFeedbackAction, YouTubeVideo) -> Void)?
 
     /// How many videos from the end start loading the next page.
     private static let prefetchDistance = 4
@@ -14,7 +17,7 @@ struct VideoGrid: View {
     var body: some View {
         LazyVGrid(columns: Self.columns, alignment: .leading, spacing: 24) {
             ForEach(Array(self.videos.enumerated()), id: \.element.id) { index, video in
-                VideoCard(video: video)
+                VideoCard(video: video, sendFeedback: self.sendFeedback.map { send in { send($0, video) } })
                     .task {
                         if index >= self.videos.count - Self.prefetchDistance {
                             await self.loadMore?()
@@ -34,6 +37,7 @@ struct VideoGrid: View {
 struct VideoShelf: View {
     let title: String
     let videos: [YouTubeVideo]
+    var sendFeedback: ((YouTubeFeedbackAction, YouTubeVideo) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -43,7 +47,7 @@ struct VideoShelf: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 12) {
                     ForEach(self.videos) { video in
-                        VideoCard(video: video)
+                        VideoCard(video: video, sendFeedback: self.sendFeedback.map { send in { send($0, video) } })
                             .frame(width: 250)
                     }
                 }

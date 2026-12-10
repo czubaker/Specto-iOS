@@ -196,9 +196,13 @@ are there because an iPhone showed the need (a trace of a day's use, 2026-12-04)
   days of use (2026-12-06), and all nine starts took, two of them at 120 ms. That is few: a video
   left standing in the background is the first thing to suspect this wait of.
 
-Not solved: once in ten such leaves the page did nothing for 2.8 seconds after the app left,
-neither reporting the pause nor answering the keeper, until the app was back, and the video was
-silent for that stay. What stopped the page is not known.
+Not solved: now and then the app itself does not run for about two seconds after it left the
+screen, so the keeper restarts nothing and the video is silent for that long or for the whole
+stay. A trace on the device (2026-12-06 to 2026-12-10, with the 120 ms wait) showed it three
+times, with Low Power Mode on and off: nothing of the app's ran for 1.7 to 2.3 s after
+`didEnterBackground`. Whether its main thread was held or the process was stopped is not known; a
+heartbeat from another thread would tell. The same trace never caught a song being left and
+come back to, only videos, so whether the return to a song still stutters is not measured.
 
 The app asks iOS for background time until the video plays again: a silent app that has left the
 screen may be stopped at any moment. The own player needs none of this.
@@ -255,6 +259,47 @@ SwiftUI's own complaints about a layout are in the simulator's log:
 xcrun simctl spawn <device> log show --last 10m --style compact \
   --predicate 'process == "Specto" AND subsystem == "com.apple.runtime-issues"'
 ```
+
+## Home on iPhone and iPad
+
+Home is three parts, `HomePart` (`App/HomeLayout.swift`): Continue Watching, Categories and
+Recommendations. Settings ▸ YouTube ▸ Home (`HomeLayoutScreen`) puts them in order and turns each
+on or off; `SettingsManager.shownHomeParts` is what `HomeScreen` draws, top to bottom.
+
+Categories are the feed's own shelves and its topics. By default they are a row of glass buttons
+(`CategoryButtons`), All first: a button fills the page with its category's videos until All is
+picked again. A category whose rail `YouTubeHomeViewModel` loaded shows that rail; any other
+topic the feed named (`topicChips`) is asked for when its button is tapped (`HomeTopics`). With
+Categories as Buttons off, each category is a row of videos as before. ADR-0073 has the reasons
+and what is not done.
+
+`[YouTubeVideo].forFeed` is a list as a feed shows it: without the videos only a channel's paying
+members can watch, while Hide Members-Only Videos is on. Use it where a list is YouTube's
+suggestion (Home, Subscriptions, Explore, search, Up Next), not where it is the account's own or
+a channel's own (Continue Watching, History, playlists, a channel's page).
+
+## What the app draws in a navigation bar
+
+The switch between YouTube and YouTube Music, the bell and the account picture are drawn by the
+app on glass of one height, `BarControl.height`, with the bar's own glass turned off for them
+(`.barControlGlass(isRound:)`, `.sharedBackgroundVisibility(.hidden)`). Left to the bar, a
+picture came out an oval, and drawn apart from it at another size it stood beside a taller
+button. A new control for that row goes through the same modifier.
+
+## Carried over from the Mac on 2026-12-10
+
+Each of these uses the Mac's own model or view where it compiles on the phone, and none has been
+seen on a screen by me: they compile, and the build was installed on the iPhone.
+
+| What | Where | Shared with the Mac |
+|------|-------|---------------------|
+| Sleep timer | The gear's menu on a video, a moon on the music player's page | `SleepTimer`, `SleepTimerMenuContent` |
+| Lyrics from LRCLib | A sheet from the music player's page and from a video's actions (`LyricsSheet`) | `YouTubeLyricsViewModel`, `SyncedLyricsDisplayView` |
+| Notifications | A bell on Home with a red dot, the inbox in a sheet (`NotificationsScreen.swift`) | `YouTubeNotificationsViewModel` |
+| Explore | A page under You, and a choice for the tab bar (`ExploreScreen`) | `YouTubeExploreViewModel` |
+| Shorts | The same two places (`ShortsScreen`): a grid of tall cards that open as videos, not a pager | `YouTubeShortsViewModel` |
+| Not interested, Don't recommend channel | A long press on a video on Home, with Undo (`FeedbackToastOverlay`) | `YouTubeHomeViewModel.sendFeedback` |
+| Copy Link | A long press on any video | |
 
 ## Settings on iPhone and iPad
 

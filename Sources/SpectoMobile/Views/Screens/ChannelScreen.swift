@@ -140,7 +140,7 @@ private struct ChannelContent: View {
             HStack(spacing: 8) {
                 if page.filterOptions.isEmpty {
                     ForEach(page.sortOptions) { option in
-                        ChannelChip(title: option.title, isSelected: option.isSelected) {
+                        Chip(title: option.title, isSelected: option.isSelected) {
                             Task { await self.viewModel.selectSort(option) }
                         }
                     }
@@ -149,7 +149,7 @@ private struct ChannelContent: View {
                         self.sortMenu(page.sortOptions)
                     }
                     ForEach(page.filterOptions) { option in
-                        ChannelChip(title: option.title, isSelected: option.isSelected) {
+                        Chip(title: option.title, isSelected: option.isSelected) {
                             Task { await self.viewModel.selectFilter(option) }
                         }
                     }
@@ -159,7 +159,7 @@ private struct ChannelContent: View {
         }
         .scrollIndicators(.hidden)
         // The chips reach to 44 points for the finger; the row keeps the height of what shows.
-        .padding(.vertical, -ChannelChip.reach)
+        .padding(.vertical, -Chip.reach)
     }
 
     /// Latest, Popular, Oldest in a drop-down named after the one in use.
@@ -178,7 +178,7 @@ private struct ChannelContent: View {
                 }
             }
         } label: {
-            ChannelChipLabel(title: selectedTitle, isSelected: false, opensMenu: true)
+            ChipLabel(title: selectedTitle, isSelected: false, opensMenu: true)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Sort Order"))
@@ -252,54 +252,6 @@ private struct ChannelContent: View {
             // Before a tab is picked: what the channel's own first page lists.
             VideoGrid(videos: self.detail.videos)
         }
-    }
-}
-
-// MARK: - ChannelChip
-
-/// A sort or a filter of a channel tab. The whole capsule takes the tap, and a little around it.
-private struct ChannelChip: View {
-    /// How far above and below the capsule a tap still counts.
-    static let reach: CGFloat = 7
-
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: self.action) {
-            ChannelChipLabel(title: self.title, isSelected: self.isSelected, opensMenu: false)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(self.isSelected ? .isSelected : [])
-    }
-}
-
-// MARK: - ChannelChipLabel
-
-private struct ChannelChipLabel: View {
-    let title: String
-    let isSelected: Bool
-    let opensMenu: Bool
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Text(self.title)
-            if self.opensMenu {
-                Image(systemName: "chevron.down")
-                    .imageScale(.small)
-                    .fontWeight(.semibold)
-                    .accessibilityHidden(true)
-            }
-        }
-        .font(.footnote.weight(self.isSelected ? .semibold : .regular))
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .foregroundStyle(self.isSelected ? Color(.systemBackground) : .primary)
-        .background(self.isSelected ? AnyShapeStyle(.primary) : AnyShapeStyle(.quaternary), in: .capsule)
-        .animation(.snappy(duration: 0.2), value: self.isSelected)
-        .padding(.vertical, ChannelChip.reach)
-        .contentShape(.rect)
     }
 }
 

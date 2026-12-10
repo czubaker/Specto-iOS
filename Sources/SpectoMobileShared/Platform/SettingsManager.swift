@@ -28,6 +28,10 @@ final class SettingsManager {
         static let dockItems = "settings.mobile.dockItems"
         static let musicOpensPlayer = "settings.mobile.music.opensPlayer"
         static let musicSkipsNonMusicParts = "settings.mobile.music.skipsNonMusicParts"
+        static let hidesMembersOnlyVideos = "settings.mobile.youtube.hidesMembersOnlyVideos"
+        static let homeParts = "settings.mobile.youtube.home.parts"
+        static let hiddenHomeParts = "settings.mobile.youtube.home.hiddenParts"
+        static let homeCategoriesAsButtons = "settings.mobile.youtube.home.categoriesAsButtons"
     }
 
     /// The language of the interface and of what YouTube sends.
@@ -115,6 +119,38 @@ final class SettingsManager {
 
     static let defaultDockItemNames = ["subscriptions", "watchLater"]
 
+    /// Whether feeds leave out the videos only a channel's paying members can watch.
+    var hidesMembersOnlyVideos: Bool {
+        didSet {
+            self.defaults.set(self.hidesMembersOnlyVideos, forKey: Keys.hidesMembersOnlyVideos)
+        }
+    }
+
+    /// The parts of Home from top to bottom, by `HomePart` name. Always all of them: a part
+    /// that is not shown keeps its place (`hiddenHomePartNames`).
+    var homePartNames: [String] {
+        didSet {
+            self.defaults.set(self.homePartNames, forKey: Keys.homeParts)
+        }
+    }
+
+    /// The parts of Home that are not shown.
+    var hiddenHomePartNames: [String] {
+        didSet {
+            self.defaults.set(self.hiddenHomePartNames, forKey: Keys.hiddenHomeParts)
+        }
+    }
+
+    /// Whether Home offers YouTube's categories as a row of buttons, each showing its videos
+    /// when tapped, rather than as a row of videos for each.
+    var homeCategoriesAsButtons: Bool {
+        didSet {
+            self.defaults.set(self.homeCategoriesAsButtons, forKey: Keys.homeCategoriesAsButtons)
+        }
+    }
+
+    static let defaultHomePartNames = ["categories", "continueWatching", "recommendations"]
+
     /// Whether a playing video keeps playing when the user leaves its page. The Mac moves it into
     /// its own window; the iPhone and iPad app moves it into the mini player, always.
     let popOutVideoOnNavigateAway = true
@@ -144,6 +180,10 @@ final class SettingsManager {
         self.showsMusic = defaults.bool(forKey: Keys.showsMusic)
         let storedDockItems = defaults.stringArray(forKey: Keys.dockItems) ?? []
         self.dockItemNames = storedDockItems.count == 2 ? storedDockItems : Self.defaultDockItemNames
+        self.hidesMembersOnlyVideos = Self.isOn(Keys.hidesMembersOnlyVideos, in: defaults, unlessStored: true)
+        self.homePartNames = defaults.stringArray(forKey: Keys.homeParts) ?? Self.defaultHomePartNames
+        self.hiddenHomePartNames = defaults.stringArray(forKey: Keys.hiddenHomeParts) ?? []
+        self.homeCategoriesAsButtons = Self.isOn(Keys.homeCategoriesAsButtons, in: defaults, unlessStored: true)
         AppLocalization.setLanguage(self.contentLanguage.languageCode)
     }
 

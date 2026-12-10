@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "Müzik dışı bölümleri atla";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "Müzik videosunda müzik olmayan bölümler atlanır: şarkıdan önceki konuşma, ortadaki bir sahne, jenerik. Bu bölümleri SponsorBlock topluluğu işaretler.";
 "YouTube won't play this video." = "YouTube bu videoyu oynatmıyor.";
+"Categories" = "Kategoriler";
+"Recommendations" = "Öneriler";
+"Hide Members-Only Videos" = "Yalnızca Üyelere Özel Videoları Gizle";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "Yalnızca bir kanalın ücretli üyelerinin izleyebildiği videolar Ana Sayfa, Abonelikler, Keşfet, arama sonuçları ve Sıradaki bölümlerinde gösterilmez. Specto hangi kanallara üye olduğunuzu bilemediği için onların videoları da gösterilmez.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "Sırayı değiştirmek için sürükleyin. Bir bölümü Ana Sayfa'dan çıkarmak için kapatın.";
+"Categories as Buttons" = "Kategoriler Düğme Olarak";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube'un önerdiği kategoriler bir düğme sırasına dönüşür ve dokunmak o kategorinin videolarını gösterir. Aksi halde her kategori bir video sırasıdır.";

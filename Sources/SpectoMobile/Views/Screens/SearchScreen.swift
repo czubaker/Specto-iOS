@@ -156,7 +156,7 @@ private struct SearchContent: View {
             }
             .padding(.horizontal, 16)
         }
-        VideoGrid(videos: response.videos) {
+        VideoGrid(videos: response.videos.forFeed) {
             await self.viewModel.loadMore()
         }
         LoadingMoreFooter(isLoading: self.viewModel.loadingState == .loadingMore)

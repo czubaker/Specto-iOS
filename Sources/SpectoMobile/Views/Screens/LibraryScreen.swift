@@ -31,6 +31,15 @@ struct LibraryScreen: View {
                     }
                 }
             }
+            // The same for everyone, so they are here signed out as well.
+            Section {
+                NavigationLink(value: MobileRoute.explore) {
+                    Label(String(localized: "Explore"), systemImage: "globe")
+                }
+                NavigationLink(value: MobileRoute.shorts) {
+                    Label(String(localized: "Shorts"), systemImage: "rectangle.portrait.on.rectangle.portrait.angled")
+                }
+            }
             Section {
                 NavigationLink(value: MobileRoute.settings) {
                     Label(String(localized: "Settings"), systemImage: "gearshape")
@@ -89,15 +98,13 @@ struct AccountToolbarItem: ToolbarContent {
                 // behind it with room at the sides, which makes the round picture an oval.
                 Group {
                     if self.authService.hasPersonalAccount, let url = self.accountService.currentAccount?.thumbnailURL {
-                        ChannelAvatar(url: url, size: 36)
+                        ChannelAvatar(url: url, size: BarControl.height)
                     } else {
                         Image(systemName: "person.fill")
-                            .font(.system(size: 16, weight: .semibold))
-                            .frame(width: 36, height: 36)
+                            .font(.system(size: 17, weight: .semibold))
                     }
                 }
-                .frame(width: 36, height: 36)
-                .glassEffect(.regular.interactive(), in: .circle)
+                .barControlGlass(isRound: true)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "You"))

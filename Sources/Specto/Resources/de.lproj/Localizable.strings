@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "Musikfreie Teile überspringen";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "In einem Musikvideo werden die Teile ohne Musik übersprungen: Gerede vor dem Titel, eine Szene in der Mitte, der Abspann. Die Teile werden von der SponsorBlock-Community markiert.";
 "YouTube won't play this video." = "YouTube spielt dieses Video nicht ab.";
+"Categories" = "Kategorien";
+"Recommendations" = "Empfehlungen";
+"Hide Members-Only Videos" = "Videos nur für Mitglieder ausblenden";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "Videos, die nur zahlende Mitglieder eines Kanals ansehen können, fehlen auf der Startseite, in Abos, Entdecken, Suchergebnissen und „Als Nächstes“. Specto kann nicht erkennen, bei welchen Kanälen du Mitglied bist, daher fehlen auch deren Videos.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "Ziehen, um die Reihenfolge zu ändern. Schalte einen Teil aus, um ihn von der Startseite zu nehmen.";
+"Categories as Buttons" = "Kategorien als Tasten";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Die Kategorien, die YouTube vorschlägt, werden zu einer Reihe von Tasten, und ein Tippen zeigt die Videos dieser Kategorie. Sonst ist jede Kategorie eine Reihe von Videos.";

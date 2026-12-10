@@ -118952,6 +118952,832 @@
           }
         }
       }
+    },
+    "Categories": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفئات"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катэгорыі"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katehoryi"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorien"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorías"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catégories"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategori"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorie"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カテゴリ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorieën"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorias"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorier"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategoriler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Категорії"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "类别"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "類別"
+          }
+        }
+      }
+    },
+    "Recommendations": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التوصيات"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рэкамендацыі"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rekamiendacyi"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doporučení"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empfehlungen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recomendaciones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommandations"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rekomendasi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consigliati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おすすめ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "추천"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aanbevelingen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polecane"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recomendações"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rekommendationer"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öneriler"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рекомендації"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推荐"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "推薦"
+          }
+        }
+      }
+    },
+    "Hide Members-Only Videos": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إخفاء فيديوهات الأعضاء فقط"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хаваць відэа толькі для спонсараў"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chavać videa tolki dla sponsaraŭ"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrýt videa jen pro členy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos nur für Mitglieder ausblenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar vídeos solo para miembros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer les vidéos réservées aux membres"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sembunyikan Video Khusus Anggota"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nascondi i video solo per i membri"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "メンバー限定動画を隠す"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "회원 전용 동영상 숨기기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verberg video's alleen voor leden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukryj filmy tylko dla wspierających"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar vídeos apenas para membros"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dölj videor endast för medlemmar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca Üyelere Özel Videoları Gizle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ховати відео лише для спонсорів"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏仅限会员的视频"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱藏會員專屬影片"
+          }
+        }
+      }
+    },
+    "Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفيديوهات التي لا يشاهدها إلا الأعضاء المشتركون باشتراك مدفوع في القناة تُستبعد من الرئيسية والاشتراكات واستكشاف ونتائج البحث والتالي. لا يستطيع Specto معرفة القنوات التي أنت عضو فيها، لذا تُستبعد فيديوهاتها أيضًا."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відэа, якія могуць глядзець толькі платныя спонсары канала, не трапляюць у «Галоўную», «Падпіскі», «Агляд», вынікі пошуку і «Далей». Specto не можа даведацца, якія каналы вы спансуеце, таму іх відэа таксама не паказваюцца."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videa, jakija mohuć hladzieć tolki płatnyja sponsary kanała, nie traplajuć u «Hałoŭnuju», «Padpiski», «Ahlad», vyniki pošuku i «Dalej». Specto nie moža daviedacca, jakija kanały vy spansujecie, tamu ich videa taksama nie pakazvajucca."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videa, která mohou sledovat jen platící členové kanálu, se vynechají z Domů, Odběrů, Prozkoumat, výsledků hledání a Následuje. Specto nepozná, kterých kanálů jste členem, takže vynechá i jejich videa."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos, die nur zahlende Mitglieder eines Kanals ansehen können, fehlen auf der Startseite, in Abos, Entdecken, Suchergebnissen und „Als Nächstes“. Specto kann nicht erkennen, bei welchen Kanälen du Mitglied bist, daher fehlen auch deren Videos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los vídeos que solo pueden ver los miembros de pago de un canal no aparecen en Inicio, Suscripciones, Explorar, los resultados de búsqueda ni A continuación. Specto no puede saber de qué canales eres miembro, así que los suyos tampoco aparecen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les vidéos que seuls les membres payants d'une chaîne peuvent regarder sont retirées de l'Accueil, des Abonnements, d'Explorer, des résultats de recherche et d'À suivre. Specto ne peut pas savoir de quelles chaînes vous êtes membre : les leurs sont donc retirées aussi."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video yang hanya bisa ditonton anggota berbayar sebuah channel tidak ditampilkan di Beranda, Langganan, Jelajah, hasil penelusuran, dan Berikutnya. Specto tidak bisa mengetahui channel mana yang Anda ikuti sebagai anggota, jadi video dari channel itu juga tidak ditampilkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I video che solo i membri paganti di un canale possono guardare vengono esclusi da Home, Iscrizioni, Esplora, risultati di ricerca e In coda. Specto non può sapere di quali canali sei membro, quindi vengono esclusi anche i loro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "チャンネルの有料メンバーだけが視聴できる動画は、ホーム、登録チャンネル、探索、検索結果、「次に再生」に表示されません。Spectoはあなたがどのチャンネルのメンバーかを判別できないため、それらのチャンネルの動画も表示されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "채널의 유료 회원만 볼 수 있는 동영상은 홈, 구독, 둘러보기, 검색 결과, 다음 트랙에 표시되지 않습니다. Specto는 사용자가 어느 채널의 회원인지 알 수 없으므로 해당 채널의 동영상도 표시되지 않습니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video's die alleen betalende leden van een kanaal kunnen bekijken, blijven weg uit Start, Abonnementen, Verkennen, zoekresultaten en Hierna. Specto kan niet zien van welke kanalen je lid bent, dus die van hen blijven ook weg."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmy, które mogą oglądać tylko płacący wspierający kanału, są pomijane na ekranie Początek, w Subskrypcjach, Eksploruj, wynikach wyszukiwania i w Następne. Specto nie potrafi rozpoznać, które kanały wspierasz, więc ich filmy też są pomijane."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os vídeos que só os membros pagantes de um canal podem ver ficam de fora de Início, Subscrições, Explorar, resultados de pesquisa e A seguir. O Specto não consegue saber de que canais é membro, por isso os vídeos desses também ficam de fora."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videor som bara en kanals betalande medlemmar kan se utelämnas från Hem, Prenumerationer, Utforska, sökresultat och Härnäst. Specto kan inte avgöra vilka kanaler du är medlem i, så deras videor utelämnas också."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca bir kanalın ücretli üyelerinin izleyebildiği videolar Ana Sayfa, Abonelikler, Keşfet, arama sonuçları ve Sıradaki bölümlerinde gösterilmez. Specto hangi kanallara üye olduğunuzu bilemediği için onların videoları da gösterilmez."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відео, які можуть дивитися лише платні спонсори каналу, не потрапляють у «Головну», «Підписки», «Дослідити», результати пошуку та «Далі». Specto не може дізнатися, які канали ви спонсоруєте, тому їхні відео теж не показуються."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有频道付费会员才能观看的视频不会出现在首页、订阅内容、探索、搜索结果和“接下来播放”中。Specto 无法判断你是哪些频道的会员，因此这些频道的此类视频也不会显示。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只有頻道付費會員才能觀看的影片不會出現在首頁、訂閱內容、探索、搜尋結果和「接著播放」中。Specto 無法判斷你是哪些頻道的會員，因此這些頻道的此類影片也不會顯示。"
+          }
+        }
+      }
+    },
+    "Drag to change the order. Turn a part off to leave it out of Home.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اسحب لتغيير الترتيب. أوقف جزءًا لاستبعاده من الرئيسية."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перацягвайце, каб змяніць парадак. Выключыце частку, каб прыбраць яе з «Галоўнай»."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pieraciahvajcie, kab źmianić paradak. Vyklučycie častku, kab prybrać jaje z «Hałoŭnaj»."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přetažením změníte pořadí. Vypnutím část z Domů vynecháte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ziehen, um die Reihenfolge zu ändern. Schalte einen Teil aus, um ihn von der Startseite zu nehmen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra para cambiar el orden. Desactiva una parte para quitarla de Inicio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites glisser pour changer l'ordre. Désactivez une partie pour la retirer de l'Accueil."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seret untuk mengubah urutan. Matikan satu bagian untuk menghilangkannya dari Beranda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina per cambiare l'ordine. Disattiva una parte per toglierla dalla Home."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ドラッグして順序を変更します。オフにした項目はホームに表示されません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "드래그하여 순서를 변경하세요. 항목을 끄면 홈에서 빠집니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sleep om de volgorde te wijzigen. Zet een onderdeel uit om het uit Start weg te laten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przeciągnij, aby zmienić kolejność. Wyłącz część, aby usunąć ją z ekranu Początek."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste para alterar a ordem. Desative uma parte para a retirar de Início."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dra för att ändra ordningen. Stäng av en del för att ta bort den från Hem."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sırayı değiştirmek için sürükleyin. Bir bölümü Ana Sayfa'dan çıkarmak için kapatın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягуйте, щоб змінити порядок. Вимкніть частину, щоб прибрати її з «Головної»."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动以更改顺序。关闭某一部分即可将其从首页移除。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖移以更改順序。關閉某個部分即可將其從首頁移除。"
+          }
+        }
+      }
+    },
+    "Categories as Buttons": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفئات كأزرار"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катэгорыі кнопкамі"
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katehoryi knopkami"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie jako tlačítka"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorien als Tasten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorías como botones"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Catégories en boutons"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategori sebagai Tombol"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorie come pulsanti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カテゴリをボタンで表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "카테고리를 버튼으로 표시"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorieën als knoppen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie jako przyciski"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Categorias como botões"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorier som knappar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategoriler Düğme Olarak"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Категорії кнопками"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以按钮显示类别"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以按鈕顯示類別"
+          }
+        }
+      }
+    },
+    "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفئات التي يقترحها YouTube تصبح صفًّا من الأزرار، والنقر على زر يعرض فيديوهات تلك الفئة. وإلا فكل فئة صف من الفيديوهات."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Катэгорыі, якія прапануе YouTube, становяцца радам кнопак, і дотык паказвае відэа гэтай катэгорыі. Інакш кожная катэгорыя — гэта рад відэа."
+          }
+        },
+        "be-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Katehoryi, jakija prapanuje YouTube, stanoviacca radam knopak, i dotyk pakazvaje videa hetaj katehoryi. Inakš kožnaja katehoryja — heta rad videa."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie, které YouTube navrhuje, se stanou řadou tlačítek a klepnutí ukáže videa dané kategorie. Jinak je každá kategorie řadou videí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Kategorien, die YouTube vorschlägt, werden zu einer Reihe von Tasten, und ein Tippen zeigt die Videos dieser Kategorie. Sonst ist jede Kategorie eine Reihe von Videos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las categorías que sugiere YouTube se convierten en una fila de botones, y un toque muestra los vídeos de esa categoría. Si no, cada categoría es una fila de vídeos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les catégories que YouTube suggère deviennent une rangée de boutons, et un toucher affiche les vidéos de cette catégorie. Sinon, chaque catégorie est une rangée de vidéos."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategori yang disarankan YouTube menjadi sebaris tombol, dan ketukan menampilkan video kategori itu. Jika tidak, setiap kategori adalah sebaris video."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le categorie suggerite da YouTube diventano una fila di pulsanti, e un tocco mostra i video di quella categoria. Altrimenti ogni categoria è una fila di video."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTubeが提案するカテゴリがボタンの列になり、タップするとそのカテゴリの動画が表示されます。オフの場合、カテゴリごとに動画の列が表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube가 제안하는 카테고리가 버튼 줄로 표시되고, 탭하면 해당 카테고리의 동영상이 표시됩니다. 끄면 카테고리마다 동영상 줄로 표시됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De categorieën die YouTube voorstelt worden een rij knoppen, en een tik toont de video's van die categorie. Anders is elke categorie een rij video's."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorie proponowane przez YouTube stają się rzędem przycisków, a stuknięcie pokazuje filmy z danej kategorii. W przeciwnym razie każda kategoria jest rzędem filmów."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As categorias que o YouTube sugere passam a ser uma fila de botões, e um toque mostra os vídeos dessa categoria. Caso contrário, cada categoria é uma fila de vídeos."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kategorierna som YouTube föreslår blir en rad knappar, och ett tryck visar videorna i den kategorin. Annars är varje kategori en rad med videor."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube'un önerdiği kategoriler bir düğme sırasına dönüşür ve dokunmak o kategorinin videolarını gösterir. Aksi halde her kategori bir video sırasıdır."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Категорії, які пропонує YouTube, стають рядом кнопок, і дотик показує відео цієї категорії. Інакше кожна категорія — це ряд відео."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube 推荐的类别会变成一排按钮，轻点即可显示该类别的视频。否则每个类别显示为一排视频。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "YouTube 推薦的類別會變成一排按鈕，點一下即可顯示該類別的影片。否則每個類別會顯示為一排影片。"
+          }
+        }
+      }
     }
   },
   "version": "1.1"

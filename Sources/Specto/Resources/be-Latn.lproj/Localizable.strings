@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "Prapuskać niemuzyčnyja častki";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "U muzyčnym videa prapuskajucca častki biez muzyki: razmova pierad pieśniaj, scena pasiaredzinie, tytry. Hetyja častki paznačaje supolnaść SponsorBlock.";
 "YouTube won't play this video." = "YouTube nie prajhraje heta videa.";
+"Categories" = "Katehoryi";
+"Recommendations" = "Rekamiendacyi";
+"Hide Members-Only Videos" = "Chavać videa tolki dla sponsaraŭ";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "Videa, jakija mohuć hladzieć tolki płatnyja sponsary kanała, nie traplajuć u «Hałoŭnuju», «Padpiski», «Ahlad», vyniki pošuku i «Dalej». Specto nie moža daviedacca, jakija kanały vy spansujecie, tamu ich videa taksama nie pakazvajucca.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "Pieraciahvajcie, kab źmianić paradak. Vyklučycie častku, kab prybrać jaje z «Hałoŭnaj».";
+"Categories as Buttons" = "Katehoryi knopkami";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Katehoryi, jakija prapanuje YouTube, stanoviacca radam knopak, i dotyk pakazvaje videa hetaj katehoryi. Inakš kožnaja katehoryja — heta rad videa.";

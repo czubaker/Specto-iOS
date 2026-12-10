@@ -1099,3 +1099,10 @@
 "Skip Non-Music Parts" = "略過非音樂部分";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "在音樂影片中，沒有音樂的部分會被略過：歌曲前的對話、中間的場景、片尾字幕。這些片段由 SponsorBlock 社群標記。";
 "YouTube won't play this video." = "YouTube 不播放此影片。";
+"Categories" = "類別";
+"Recommendations" = "推薦";
+"Hide Members-Only Videos" = "隱藏會員專屬影片";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "只有頻道付費會員才能觀看的影片不會出現在首頁、訂閱內容、探索、搜尋結果和「接著播放」中。Specto 無法判斷你是哪些頻道的會員，因此這些頻道的此類影片也不會顯示。";
+"Drag to change the order. Turn a part off to leave it out of Home." = "拖移以更改順序。關閉某個部分即可將其從首頁移除。";
+"Categories as Buttons" = "以按鈕顯示類別";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube 推薦的類別會變成一排按鈕，點一下即可顯示該類別的影片。否則每個類別會顯示為一排影片。";

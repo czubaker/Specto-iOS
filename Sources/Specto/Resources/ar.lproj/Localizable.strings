@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "تخطي الأجزاء غير الموسيقية";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "في الفيديو الموسيقي يتم تخطي الأجزاء الخالية من الموسيقى: حديث قبل الأغنية، مشهد في المنتصف، شارة النهاية. يحدّد مجتمع SponsorBlock هذه الأجزاء.";
 "YouTube won't play this video." = "لن يشغّل YouTube هذا الفيديو.";
+"Categories" = "الفئات";
+"Recommendations" = "التوصيات";
+"Hide Members-Only Videos" = "إخفاء فيديوهات الأعضاء فقط";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "الفيديوهات التي لا يشاهدها إلا الأعضاء المشتركون باشتراك مدفوع في القناة تُستبعد من الرئيسية والاشتراكات واستكشاف ونتائج البحث والتالي. لا يستطيع Specto معرفة القنوات التي أنت عضو فيها، لذا تُستبعد فيديوهاتها أيضًا.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "اسحب لتغيير الترتيب. أوقف جزءًا لاستبعاده من الرئيسية.";
+"Categories as Buttons" = "الفئات كأزرار";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "الفئات التي يقترحها YouTube تصبح صفًّا من الأزرار، والنقر على زر يعرض فيديوهات تلك الفئة. وإلا فكل فئة صف من الفيديوهات.";

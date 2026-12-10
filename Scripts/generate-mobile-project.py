@@ -173,6 +173,9 @@ LOOSE: list[Loose] = [
     Loose(f"{PLAYER}/WebPlaybackNavigationMap.swift", (IOS,)),
     Loose(f"{PLAYER}/WebVideoBackgroundKeeper.swift", (IOS,)),
     Loose(f"{PLAYER}/SleepTimer.swift", (IOS,)),
+    # The sleep timer's choices and the lines of a song's lyrics, drawn as on the Mac.
+    Loose("Sources/Specto/Views/SharedViews/SleepTimerMenu.swift", (IOS,)),
+    Loose("Sources/Specto/Views/SyncedLyricsDisplayView.swift", (IOS,)),
     Loose(f"{SERVICES}/YouTubeChannelPlaybackPreferences.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView+Coordinator.swift", (IOS,)),

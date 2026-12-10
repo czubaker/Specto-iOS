@@ -72,6 +72,23 @@ final class AppServices {
         #endif
         YouTubeVideoActions.shared.client = youtubeClient
 
+        // The sleep timer pauses the one player there is, and asks it what plays.
+        SleepTimer.shared.pausePlayback = { [weak player] in
+            guard let player, player.isPlaying else { return }
+            player.pause()
+        }
+        SleepTimer.shared.nowPlaying = { [weak player] in
+            guard let player, let video = player.currentVideo else { return nil }
+            return SleepTimer.NowPlaying(
+                id: video.videoId,
+                progress: player.progress,
+                duration: player.duration,
+                isPlaying: player.isPlaying,
+                isVideo: PlayerPageChoice.shared.page(for: video.videoId) == .video,
+                isAd: player.isShowingAd
+            )
+        }
+
         self.auth = auth
         self.webKit = webKit
         self.musicClient = musicClient

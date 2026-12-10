@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "Hoppa över delar utan musik";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "I en musikvideo hoppas delarna utan musik över: prat före låten, en scen i mitten, eftertexterna. Delarna markeras av SponsorBlocks community.";
 "YouTube won't play this video." = "YouTube spelar inte upp den här videon.";
+"Categories" = "Kategorier";
+"Recommendations" = "Rekommendationer";
+"Hide Members-Only Videos" = "Dölj videor endast för medlemmar";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "Videor som bara en kanals betalande medlemmar kan se utelämnas från Hem, Prenumerationer, Utforska, sökresultat och Härnäst. Specto kan inte avgöra vilka kanaler du är medlem i, så deras videor utelämnas också.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "Dra för att ändra ordningen. Stäng av en del för att ta bort den från Hem.";
+"Categories as Buttons" = "Kategorier som knappar";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategorierna som YouTube föreslår blir en rad knappar, och ett tryck visar videorna i den kategorin. Annars är varje kategori en rad med videor.";

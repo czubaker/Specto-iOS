@@ -29,9 +29,66 @@ struct YouTubeSettingsScreen: View {
 
             SponsorBlockSection()
 
+            Section {
+                NavigationLink(value: MobileRoute.homeLayout) {
+                    Label(String(localized: "Home"), systemImage: "house")
+                }
+                Toggle(String(localized: "Hide Members-Only Videos"), isOn: $settings.hidesMembersOnlyVideos)
+            } footer: {
+                Text(String(
+                    localized: "Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too."
+                ))
+            }
+
             DockSection()
         }
         .navigationTitle(String(localized: "YouTube"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - HomeLayoutScreen
+
+/// What Home is made of: its parts in an order to drag, each with a switch, and whether
+/// YouTube's categories are buttons or rows of videos.
+struct HomeLayoutScreen: View {
+    @State private var settings = SettingsManager.shared
+
+    var body: some View {
+        @Bindable var settings = self.settings
+
+        List {
+            Section {
+                ForEach(settings.homeParts) { part in
+                    Toggle(isOn: Binding(
+                        get: { settings.showsHomePart(part) },
+                        set: { settings.setShowsHomePart(part, $0) }
+                    )) {
+                        Label(part.title, systemImage: part.systemImage)
+                    }
+                    // The last part on screen stays on: Home is never empty.
+                    .disabled(settings.shownHomeParts == [part])
+                }
+                .onMove { from, to in
+                    var parts = settings.homeParts
+                    parts.move(fromOffsets: from, toOffset: to)
+                    settings.homeParts = parts
+                }
+            } footer: {
+                Text(String(localized: "Drag to change the order. Turn a part off to leave it out of Home."))
+            }
+
+            Section {
+                Toggle(String(localized: "Categories as Buttons"), isOn: $settings.homeCategoriesAsButtons)
+            } footer: {
+                Text(String(
+                    localized: "The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos."
+                ))
+            }
+        }
+        // Always ready to drag: the handles are what says the order can change.
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle(String(localized: "Home"))
         .navigationBarTitleDisplayMode(.inline)
     }
 }

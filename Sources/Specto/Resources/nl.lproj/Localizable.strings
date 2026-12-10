@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "Niet-muzikale delen overslaan";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "In een muziekvideo worden de delen zonder muziek overgeslagen: gepraat voor het nummer, een scène in het midden, de aftiteling. Deze delen zijn gemarkeerd door de community van SponsorBlock.";
 "YouTube won't play this video." = "YouTube speelt deze video niet af.";
+"Categories" = "Categorieën";
+"Recommendations" = "Aanbevelingen";
+"Hide Members-Only Videos" = "Verberg video's alleen voor leden";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "Video's die alleen betalende leden van een kanaal kunnen bekijken, blijven weg uit Start, Abonnementen, Verkennen, zoekresultaten en Hierna. Specto kan niet zien van welke kanalen je lid bent, dus die van hen blijven ook weg.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "Sleep om de volgorde te wijzigen. Zet een onderdeel uit om het uit Start weg te laten.";
+"Categories as Buttons" = "Categorieën als knoppen";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "De categorieën die YouTube voorstelt worden een rij knoppen, en een tik toont de video's van die categorie. Anders is elke categorie een rij video's.";

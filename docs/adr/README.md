@@ -101,3 +101,4 @@ What becomes easier or more difficult because of this change?
 | [0064](0064-music-video-in-now-playing.md) | The music video in the full screen player | Accepted |
 | [0065](0065-fast-pull-request-checks.md) | Fast pull request checks, the full matrix on main | Accepted |
 | [0066](0066-iphone-ipad-and-apple-watch.md) | Specto on iPhone, iPad and Apple Watch | Accepted; the iPhone app runs on a device, iPad and Watch in simulators only |
+| [0073](0073-home-layout-on-iphone.md) | Home on iPhone and iPad is laid out by its user | Accepted; installed on a device, not seen |

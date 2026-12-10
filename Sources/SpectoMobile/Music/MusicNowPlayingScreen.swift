@@ -20,6 +20,7 @@ struct MusicNowPlayingScreen: View {
     @State private var cookieChoice = CookieChoice.shared
     @State private var scrubPosition: Double?
     @State private var showsQueue = false
+    @State private var showsLyrics = false
     /// The cover at its full size, once it is known to exist; the list's small one until then.
     @State private var largeCover: URL?
     /// Where the cover stands on the page: put away, it shrinks from there into the mini player.
@@ -81,6 +82,10 @@ struct MusicNowPlayingScreen: View {
         .environment(\.colorScheme, .dark)
         .sheet(isPresented: self.$showsQueue) {
             MusicQueueSheet()
+                .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: self.$showsLyrics) {
+            LyricsSheet(video: self.song)
                 .presentationDetents([.medium, .large])
         }
         .task {
@@ -320,6 +325,19 @@ struct MusicNowPlayingScreen: View {
         HStack {
             AirPlayButton()
                 .frame(width: 44, height: 44)
+            Spacer()
+            Button {
+                self.showsLyrics = true
+            } label: {
+                Image(systemName: "quote.bubble")
+                    .font(.title3.weight(.medium))
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.pressableSymbol)
+            .accessibilityLabel(String(localized: "Lyrics"))
+            Spacer()
+            SleepTimerButton()
             Spacer()
             Button {
                 self.showsQueue = true

@@ -10,10 +10,14 @@ enum MobileRoute: Hashable {
     case playlist(id: String, title: String?)
     case history
     case playlists
+    case explore
+    case shorts
     case settings
     /// The settings of the app's YouTube part, and of its YouTube Music part.
     case youtubeSettings
     case musicSettings
+    /// What Home is made of, and in which order.
+    case homeLayout
     /// You: the account and its library. A tab of its own only when the tab bar is set up so.
     case you
     case musicPlaylist(id: String, title: String?)
@@ -44,6 +48,8 @@ enum DockItem: String, CaseIterable, Identifiable {
     case likedVideos
     case playlists
     case history
+    case explore
+    case shorts
     case you
 
     var id: String {
@@ -57,6 +63,8 @@ enum DockItem: String, CaseIterable, Identifiable {
         case .likedVideos: String(localized: "Liked Videos")
         case .playlists: String(localized: "Playlists")
         case .history: String(localized: "History")
+        case .explore: String(localized: "Explore")
+        case .shorts: String(localized: "Shorts")
         case .you: String(localized: "You")
         }
     }
@@ -68,6 +76,8 @@ enum DockItem: String, CaseIterable, Identifiable {
         case .likedVideos: "hand.thumbsup"
         case .playlists: "list.and.film"
         case .history: "clock.arrow.circlepath"
+        case .explore: "globe"
+        case .shorts: "rectangle.portrait.on.rectangle.portrait.angled"
         case .you: "person.crop.circle"
         }
     }

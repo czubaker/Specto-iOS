@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "Přeskakovat nehudební části";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "V hudebním videu se přeskakují části bez hudby: mluvené slovo před skladbou, scéna uprostřed, titulky. Tyto části označuje komunita SponsorBlock.";
 "YouTube won't play this video." = "YouTube toto video nepřehraje.";
+"Categories" = "Kategorie";
+"Recommendations" = "Doporučení";
+"Hide Members-Only Videos" = "Skrýt videa jen pro členy";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "Videa, která mohou sledovat jen platící členové kanálu, se vynechají z Domů, Odběrů, Prozkoumat, výsledků hledání a Následuje. Specto nepozná, kterých kanálů jste členem, takže vynechá i jejich videa.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "Přetažením změníte pořadí. Vypnutím část z Domů vynecháte.";
+"Categories as Buttons" = "Kategorie jako tlačítka";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategorie, které YouTube navrhuje, se stanou řadou tlačítek a klepnutí ukáže videa dané kategorie. Jinak je každá kategorie řadou videí.";

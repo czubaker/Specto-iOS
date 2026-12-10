@@ -57,7 +57,7 @@ private struct SubscriptionsContent: View {
                     )
                 }
             } else {
-                VideoGrid(videos: self.viewModel.videos) {
+                VideoGrid(videos: self.viewModel.videos.forFeed) {
                     if self.viewModel.hasMoreVideos {
                         await self.viewModel.loadMore()
                     }

@@ -7,6 +7,8 @@ struct VideoCard: View {
     @Environment(AppRouter.self) private var router
 
     let video: YouTubeVideo
+    /// Sends "Not interested" and the like for this card, on the pages that can take it away.
+    var sendFeedback: ((YouTubeFeedbackAction) -> Void)?
 
     var body: some View {
         Button {
@@ -21,7 +23,7 @@ struct VideoCard: View {
         }
         .buttonStyle(.pressable)
         .contextMenu {
-            VideoMenuItems(video: self.video)
+            VideoMenuItems(video: self.video, sendFeedback: self.sendFeedback)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -185,6 +187,7 @@ struct VideoMenuItems: View {
     @Environment(AuthService.self) private var authService
 
     let video: YouTubeVideo
+    var sendFeedback: ((YouTubeFeedbackAction) -> Void)?
 
     var body: some View {
         if self.player.currentVideo != nil {
@@ -205,9 +208,25 @@ struct VideoMenuItems: View {
                 self.router.open(.channel(id: channelId, name: self.video.channelName))
             }
         }
+        // Feedback needs a signed-in account; a guest's would go nowhere.
+        if let sendFeedback = self.sendFeedback, self.authService.hasPersonalAccount, !self.video.feedbackActions.isEmpty {
+            Section {
+                ForEach(self.video.feedbackActions, id: \.kind) { action in
+                    Button(action.title, systemImage: action.systemImage) {
+                        sendFeedback(action)
+                    }
+                }
+            }
+        }
         if let url = self.video.shareURL {
-            ShareLink(item: url) {
-                Label(String(localized: "Share"), systemImage: "square.and.arrow.up")
+            Section {
+                ShareLink(item: url) {
+                    Label(String(localized: "Share"), systemImage: "square.and.arrow.up")
+                }
+                Button(String(localized: "Copy Link"), systemImage: "link") {
+                    UIPasteboard.general.url = url
+                    HapticService.toggle()
+                }
             }
         }
     }

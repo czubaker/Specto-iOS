@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "Прапускаць немузычныя часткі";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "У музычным відэа прапускаюцца часткі без музыкі: размова перад песняй, сцэна пасярэдзіне, тытры. Гэтыя часткі пазначае супольнасць SponsorBlock.";
 "YouTube won't play this video." = "YouTube не прайграе гэта відэа.";
+"Categories" = "Катэгорыі";
+"Recommendations" = "Рэкамендацыі";
+"Hide Members-Only Videos" = "Хаваць відэа толькі для спонсараў";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "Відэа, якія могуць глядзець толькі платныя спонсары канала, не трапляюць у «Галоўную», «Падпіскі», «Агляд», вынікі пошуку і «Далей». Specto не можа даведацца, якія каналы вы спансуеце, таму іх відэа таксама не паказваюцца.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "Перацягвайце, каб змяніць парадак. Выключыце частку, каб прыбраць яе з «Галоўнай».";
+"Categories as Buttons" = "Катэгорыі кнопкамі";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Катэгорыі, якія прапануе YouTube, становяцца радам кнопак, і дотык паказвае відэа гэтай катэгорыі. Інакш кожная катэгорыя — гэта рад відэа.";

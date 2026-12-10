@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "Lewati bagian nonmusik";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "Dalam video musik, bagian tanpa musik dilewati: obrolan sebelum lagu, adegan di tengah, kredit penutup. Bagian-bagian ini ditandai oleh komunitas SponsorBlock.";
 "YouTube won't play this video." = "YouTube tidak memutar video ini.";
+"Categories" = "Kategori";
+"Recommendations" = "Rekomendasi";
+"Hide Members-Only Videos" = "Sembunyikan Video Khusus Anggota";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "Video yang hanya bisa ditonton anggota berbayar sebuah channel tidak ditampilkan di Beranda, Langganan, Jelajah, hasil penelusuran, dan Berikutnya. Specto tidak bisa mengetahui channel mana yang Anda ikuti sebagai anggota, jadi video dari channel itu juga tidak ditampilkan.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "Seret untuk mengubah urutan. Matikan satu bagian untuk menghilangkannya dari Beranda.";
+"Categories as Buttons" = "Kategori sebagai Tombol";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "Kategori yang disarankan YouTube menjadi sebaris tombol, dan ketukan menampilkan video kategori itu. Jika tidak, setiap kategori adalah sebaris video.";

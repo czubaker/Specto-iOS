@@ -1101,3 +1101,10 @@
 "Skip Non-Music Parts" = "음악 외 부분 건너뛰기";
 "In a music video, the parts without music are skipped: talk before the song, a scene in the middle, the credits. The parts are marked by SponsorBlock's community." = "뮤직비디오에서 음악이 없는 부분(노래 전 대화, 중간 장면, 엔딩 크레딧)을 건너뜁니다. 이 구간은 SponsorBlock 커뮤니티가 표시한 것입니다.";
 "YouTube won't play this video." = "YouTube에서 이 동영상을 재생하지 않습니다.";
+"Categories" = "카테고리";
+"Recommendations" = "추천";
+"Hide Members-Only Videos" = "회원 전용 동영상 숨기기";
+"Videos that only a channel's paying members can watch are left out of Home, Subscriptions, Explore, search results and Up Next. Specto can't tell which channels you are a member of, so theirs are left out too." = "채널의 유료 회원만 볼 수 있는 동영상은 홈, 구독, 둘러보기, 검색 결과, 다음 트랙에 표시되지 않습니다. Specto는 사용자가 어느 채널의 회원인지 알 수 없으므로 해당 채널의 동영상도 표시되지 않습니다.";
+"Drag to change the order. Turn a part off to leave it out of Home." = "드래그하여 순서를 변경하세요. 항목을 끄면 홈에서 빠집니다.";
+"Categories as Buttons" = "카테고리를 버튼으로 표시";
+"The categories YouTube suggests become a row of buttons, and a tap shows that category's videos. Otherwise each category is a row of videos." = "YouTube가 제안하는 카테고리가 버튼 줄로 표시되고, 탭하면 해당 카테고리의 동영상이 표시됩니다. 끄면 카테고리마다 동영상 줄로 표시됩니다.";

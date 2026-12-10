@@ -202,8 +202,12 @@ struct ModeToolbarItem: ToolbarContent {
                 .labelStyle(.titleAndIcon)
                 .font(.subheadline.weight(.semibold))
                 .contentTransition(.symbolEffect(.replace))
+                .barControlGlass(isRound: false)
             }
+            .buttonStyle(.plain)
             .accessibilityHint(self.settings.showsMusic ? String(localized: "YouTube") : String(localized: "Music"))
         }
+        // Drawn here, at the height of the account picture across the bar (`BarControl`).
+        .sharedBackgroundVisibility(.hidden)
     }
 }

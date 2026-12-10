@@ -265,6 +265,10 @@ private struct DockItemScreen: View {
             SubscriptionsScreen()
         case .you:
             LibraryScreen(isTab: true)
+        case .explore:
+            ExploreScreen(isTab: true)
+        case .shorts:
+            ShortsScreen(isTab: true)
         case .watchLater, .likedVideos, .playlists, .history:
             Group {
                 if self.authService.hasPersonalAccount {
@@ -292,7 +296,7 @@ private struct DockItemScreen: View {
             PlaylistsScreen()
         case .history:
             HistoryScreen()
-        case .subscriptions, .you:
+        case .subscriptions, .explore, .shorts, .you:
             EmptyView()
         }
     }
@@ -339,12 +343,18 @@ struct TabStack<Root: View>: View {
                         HistoryScreen()
                     case .playlists:
                         PlaylistsScreen()
+                    case .explore:
+                        ExploreScreen()
+                    case .shorts:
+                        ShortsScreen()
                     case .settings:
                         SettingsScreen()
                     case .youtubeSettings:
                         YouTubeSettingsScreen()
                     case .musicSettings:
                         MusicSettingsScreen()
+                    case .homeLayout:
+                        HomeLayoutScreen()
                     case .you:
                         LibraryScreen(isTab: false)
                     case let .musicPlaylist(id, title):
