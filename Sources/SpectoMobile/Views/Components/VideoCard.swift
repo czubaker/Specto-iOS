@@ -37,6 +37,8 @@ struct VideoRow: View {
     @Environment(AppRouter.self) private var router
 
     let video: YouTubeVideo
+    /// Takes the video off the list it is in, where the account may.
+    var removal: VideoRemoval?
 
     var body: some View {
         Button {
@@ -52,11 +54,20 @@ struct VideoRow: View {
         }
         .buttonStyle(.pressableRow)
         .contextMenu {
-            VideoMenuItems(video: self.video)
+            VideoMenuItems(video: self.video, removal: self.removal)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
+}
+
+// MARK: - VideoRemoval
+
+/// "Remove from Watch Later", "Remove from Playlist": what a video's menu says and does on a
+/// list the account can take it off.
+struct VideoRemoval {
+    let title: String
+    let action: () -> Void
 }
 
 // MARK: - VideoThumbnail
@@ -188,6 +199,7 @@ struct VideoMenuItems: View {
 
     let video: YouTubeVideo
     var sendFeedback: ((YouTubeFeedbackAction) -> Void)?
+    var removal: VideoRemoval?
 
     var body: some View {
         if self.player.currentVideo != nil {
@@ -227,6 +239,11 @@ struct VideoMenuItems: View {
                     UIPasteboard.general.url = url
                     HapticService.toggle()
                 }
+            }
+        }
+        if let removal = self.removal {
+            Section {
+                Button(removal.title, systemImage: "minus.circle", role: .destructive, action: removal.action)
             }
         }
     }

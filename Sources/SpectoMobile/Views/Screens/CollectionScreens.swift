@@ -99,6 +99,8 @@ struct PlaylistScreen: View {
     let title: String?
 
     @State private var viewModel: YouTubePlaylistViewModel?
+    /// Whether the account can take videos off this playlist: Watch Later and its own.
+    @State private var canRemoveVideos = false
 
     var body: some View {
         ScrollView {
@@ -112,7 +114,7 @@ struct PlaylistScreen: View {
                                 .foregroundStyle(.secondary)
                         }
                         ForEach(detail.videos) { video in
-                            VideoRow(video: video)
+                            VideoRow(video: video, removal: self.removal(of: video, from: detail, in: viewModel))
                         }
                     } else {
                         PageStateView(state: viewModel.loadingState, isEmpty: true) {
@@ -125,7 +127,22 @@ struct PlaylistScreen: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
                 .arrives(viewModel.detail?.videos.isEmpty == false)
+                // A video taken off the list makes room in a move.
+                .animation(.smooth(duration: 0.3), value: viewModel.detail?.videos.count)
             }
+        }
+        .task(id: self.viewModel?.detail?.videos.first?.videoId) {
+            // The Save dialog says which playlists are the account's, and it needs an account.
+            guard self.authService.hasPersonalAccount, let sample = self.viewModel?.detail?.videos.first else {
+                self.canRemoveVideos = false
+                return
+            }
+            self.canRemoveVideos = await YouTubeVideoActions.shared.canEditPlaylist(self.playlistId, sampleVideo: sample)
+        }
+        // Unchecking this playlist in a video's Add to Playlist takes the video off it too.
+        .onChange(of: YouTubeVideoActions.shared.lastPlaylistRemoval) { _, removal in
+            guard let removal, removal.playlistId == self.playlistId else { return }
+            self.viewModel?.dropVideo(id: removal.videoId)
         }
         .navigationTitle(self.viewModel?.detail?.playlist.title ?? self.title ?? String(localized: "Playlist"))
         .navigationBarTitleDisplayMode(.inline)
@@ -151,6 +168,30 @@ struct PlaylistScreen: View {
             // Coming back from a video keeps what is loaded.
             if self.viewModel?.detail == nil {
                 await self.viewModel?.load()
+            }
+        }
+    }
+
+    /// Remove from Watch Later, or Remove from Playlist, on a playlist the account can edit.
+    private func removal(
+        of video: YouTubeVideo,
+        from detail: YouTubePlaylistDetail,
+        in viewModel: YouTubePlaylistViewModel
+    ) -> VideoRemoval? {
+        guard self.canRemoveVideos else { return nil }
+        let isWatchLater = self.playlistId == "WL"
+        let playlistTitle = isWatchLater ? String(localized: "Watch Later") : detail.playlist.title
+        return VideoRemoval(
+            title: isWatchLater ? String(localized: "Remove from Watch Later") : String(localized: "Remove from Playlist")
+        ) {
+            Task {
+                await viewModel.removeVideo(video) { video in
+                    await YouTubeVideoActions.shared.removeFromPlaylist(
+                        video,
+                        playlistId: self.playlistId,
+                        title: playlistTitle
+                    )
+                }
             }
         }
     }

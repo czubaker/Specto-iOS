@@ -190,6 +190,8 @@ LOOSE: list[Loose] = [
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView+RecoverySeek.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView+Scripts.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchPlaybackLifecycle.swift", (IOS,)),
+    # The rules of a reply's draft: the mention it starts with, and what moves with the field.
+    Loose(f"{YOUTUBE_VIEWS}/CommentReplyDraft.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchSurfaceAttachment.swift", (IOS,)),
 ]
 

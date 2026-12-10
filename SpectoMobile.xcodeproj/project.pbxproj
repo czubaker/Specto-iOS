@@ -56,6 +56,7 @@
 		1782D6F926BDCB51AF0BD5F4 /* YouTubeWatchWebView+RecoverySeek.swift in Sources */ = {isa = PBXBuildFile; fileRef = 952E0597C38FE34279E54317 /* YouTubeWatchWebView+RecoverySeek.swift */; };
 		4CA8C04AC0BBDC62D4388860 /* YouTubeWatchWebView+Scripts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 478077FD123D3F25C995C5DE /* YouTubeWatchWebView+Scripts.swift */; };
 		3D6C3953D28E31D0FD853B76 /* YouTubeWatchPlaybackLifecycle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 025442D4FDA3584EC15FE71B /* YouTubeWatchPlaybackLifecycle.swift */; };
+		BADF2A7F644D40683C117A56 /* CommentReplyDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A10FFF3AC4B78ED51738A46 /* CommentReplyDraft.swift */; };
 		8D672BE3B0E879BBE4CE404E /* YouTubeWatchSurfaceAttachment.swift in Sources */ = {isa = PBXBuildFile; fileRef = B99983F56F8844A3AE952DCC /* YouTubeWatchSurfaceAttachment.swift */; };
 		677CAF93AF59E1521B3CA87F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 13A58E106EC700DC10D56706 /* Localizable.xcstrings */; };
 		704C9C0511DD6C56DB72C512 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 13A58E106EC700DC10D56706 /* Localizable.xcstrings */; };
@@ -136,6 +137,7 @@
 		952E0597C38FE34279E54317 /* YouTubeWatchWebView+RecoverySeek.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+RecoverySeek.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+RecoverySeek.swift"; sourceTree = SOURCE_ROOT; };
 		478077FD123D3F25C995C5DE /* YouTubeWatchWebView+Scripts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+Scripts.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+Scripts.swift"; sourceTree = SOURCE_ROOT; };
 		025442D4FDA3584EC15FE71B /* YouTubeWatchPlaybackLifecycle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeWatchPlaybackLifecycle.swift; path = Sources/Specto/Views/YouTube/YouTubeWatchPlaybackLifecycle.swift; sourceTree = SOURCE_ROOT; };
+		3A10FFF3AC4B78ED51738A46 /* CommentReplyDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = CommentReplyDraft.swift; path = Sources/Specto/Views/YouTube/CommentReplyDraft.swift; sourceTree = SOURCE_ROOT; };
 		B99983F56F8844A3AE952DCC /* YouTubeWatchSurfaceAttachment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeWatchSurfaceAttachment.swift; path = Sources/Specto/Views/YouTube/YouTubeWatchSurfaceAttachment.swift; sourceTree = SOURCE_ROOT; };
 		13A58E106EC700DC10D56706 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = Sources/Specto/Resources/Localizable.xcstrings; sourceTree = SOURCE_ROOT; };
 		6B6399407D751A60563A3D4D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Assets.xcassets; path = Sources/Specto/Resources/Assets.xcassets; sourceTree = SOURCE_ROOT; };
@@ -400,6 +402,7 @@
 				952E0597C38FE34279E54317 /* YouTubeWatchWebView+RecoverySeek.swift */,
 				478077FD123D3F25C995C5DE /* YouTubeWatchWebView+Scripts.swift */,
 				025442D4FDA3584EC15FE71B /* YouTubeWatchPlaybackLifecycle.swift */,
+				3A10FFF3AC4B78ED51738A46 /* CommentReplyDraft.swift */,
 				B99983F56F8844A3AE952DCC /* YouTubeWatchSurfaceAttachment.swift */,
 				13A58E106EC700DC10D56706 /* Localizable.xcstrings */,
 				6B6399407D751A60563A3D4D /* Assets.xcassets */,
@@ -593,6 +596,7 @@
 				1782D6F926BDCB51AF0BD5F4 /* YouTubeWatchWebView+RecoverySeek.swift in Sources */,
 				4CA8C04AC0BBDC62D4388860 /* YouTubeWatchWebView+Scripts.swift in Sources */,
 				3D6C3953D28E31D0FD853B76 /* YouTubeWatchPlaybackLifecycle.swift in Sources */,
+				BADF2A7F644D40683C117A56 /* CommentReplyDraft.swift in Sources */,
 				8D672BE3B0E879BBE4CE404E /* YouTubeWatchSurfaceAttachment.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

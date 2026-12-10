@@ -338,7 +338,8 @@ struct MusicSearchScreen: View {
         try? await Task.sleep(for: .milliseconds(200))
         guard !Task.isCancelled else { return }
         let found = await (try? self.services.musicClient.getSearchSuggestions(query: typed)) ?? []
-        guard !Task.isCancelled else { return }
+        // A search made while YouTube answered does not change the field, so it cancels nothing.
+        guard !Task.isCancelled, typed != self.searched else { return }
         self.suggestions = found
     }
 

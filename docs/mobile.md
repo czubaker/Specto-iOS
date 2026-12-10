@@ -306,6 +306,8 @@ seen on a screen by me: they compile, and the build was installed on the iPhone.
 | YouTube Music's Explore, Charts, New Releases, Moods & Genres | Glass buttons at the top of Music's Home (`MusicBrowseLinks`), one screen for all four and for a mood's page (`MusicSectionsScreen`) | `ExploreViewModel`, `ChartsViewModel`, `NewReleasesViewModel`, `MoodsAndGenresViewModel`, `MoodCategoryViewModel` |
 | A song's menu: Start Radio, Add to Playlist, Go to Artist, Go to Album | A long press on a song in a list or on a shelf (`songMenu`, `Music/SongMenu.swift`) | `getRadioQueue`; the playlists are the video's sheet (`AddToPlaylistSheet`): a song is a video, a YouTube Music playlist a YouTube playlist |
 | Collaborators | A video several channels uploaded shows them in place of the one channel, and lists them with a Subscribe each (`WatchCollaboratorsRow`) | `WatchNextData.collaborators`, `YouTubeChannelSubscriptions` |
+| Replies to comments | Reply under a comment or a reply turns the comments sheet's field to it; a reply posted stands at the thread's end (`WatchComments.swift`) | `YouTubeWatchViewModel.postReply`, `CommentReplyDraft` |
+| Remove from Watch Later, Remove from Playlist | A long press on a video on Watch Later or a playlist of the account's own (`VideoRemoval`, `PlaylistScreen`) | `YouTubeVideoActions.canEditPlaylist`, `removeFromPlaylist`, `YouTubePlaylistViewModel.removeVideo` |
 
 Music's search offers YouTube Music's suggestions while the field is typed in
 (`getSearchSuggestions`), as the Mac's does.
@@ -322,8 +324,9 @@ player's page only: `SongLikeStatusManager` has no client on the phone.
 
 Still on the Mac only: the first-launch tour (ADR-0067 in the Mac's repository: this branch
 left it at 1.2.0, before the tour), podcasts, "Ask about this video" and summaries (Foundation
-Models, marked for macOS in `Services/AI`), a pager for Shorts, managing playlists and History,
-likes in a song's menu.
+Models, marked for macOS in `Services/AI`), a pager for Shorts, making and deleting playlists,
+likes in a song's menu. Replies are written in the comments sheet only: an iPad's comments beside
+the video have no field.
 
 ## Settings on iPhone and iPad
 
