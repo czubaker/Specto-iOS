@@ -526,11 +526,12 @@ private struct ExpandableText: View {
         }
     }
 
-    /// The start of the text as one paragraph. Shown as written, an empty line among the first
-    /// three took one of the three lines and stood as a hole at the foot of the folded card
-    /// (seen on an iPhone, 2026-12-10).
+    /// The text as one paragraph, for the folded card to show the start of. Shown as written,
+    /// an empty line among the first three took one of the three lines and stood as a hole at
+    /// the foot of the card (seen on an iPhone, 2026-12-10). All of the text, so the card ends
+    /// in an ellipsis wherever there is more, and VoiceOver reads what it read before.
     private var preview: String {
-        self.text.prefix(600)
+        self.text
             .split(whereSeparator: \.isNewline)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
