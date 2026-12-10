@@ -475,7 +475,8 @@ private struct WatchQueue: View {
 
 // MARK: - ExpandableText
 
-/// A long text that shows its first lines until it is tapped.
+/// A long text that shows its first lines until it is tapped: a card like the comments' and the
+/// live chat's, with a chevron that says which way it goes.
 private struct ExpandableText: View {
     let title: String
     let text: String
@@ -483,11 +484,26 @@ private struct ExpandableText: View {
     @State private var isExpanded = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(self.title)
-                .font(.headline)
-            // Folded, the whole card is the button that unfolds it, so the text takes no
-            // touches of its own; unfolded, it can be selected, and Show Less folds it.
+        VStack(alignment: .leading, spacing: 8) {
+            // Folded, the whole card unfolds it, so the text takes no touches of its own;
+            // unfolded, the text can be selected, and the heading folds it.
+            Button {
+                self.toggle()
+            } label: {
+                HStack {
+                    Text(self.title)
+                        .font(.headline)
+                    Spacer()
+                    Image(systemName: "chevron.down")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(self.isExpanded ? 180 : 0))
+                        .accessibilityHidden(true)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(self.isExpanded ? String(localized: "Show Less") : String(localized: "Show More"))
             if self.isExpanded {
                 Text(self.text)
                     .font(.subheadline)
@@ -495,14 +511,9 @@ private struct ExpandableText: View {
             } else {
                 Text(self.text)
                     .font(.subheadline)
+                    .foregroundStyle(.secondary)
                     .lineLimit(3)
             }
-            Button(self.isExpanded ? String(localized: "Show Less") : String(localized: "Show More")) {
-                withAnimation(.snappy) {
-                    self.isExpanded.toggle()
-                }
-            }
-            .font(.subheadline.weight(.medium))
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -510,9 +521,13 @@ private struct ExpandableText: View {
         .contentShape(.rect(cornerRadius: 16))
         .onTapGesture {
             guard !self.isExpanded else { return }
-            withAnimation(.snappy) {
-                self.isExpanded = true
-            }
+            self.toggle()
+        }
+    }
+
+    private func toggle() {
+        withAnimation(.snappy) {
+            self.isExpanded.toggle()
         }
     }
 }

@@ -296,6 +296,18 @@ What goes on that glass is a symbol, a picture, or a symbol and a text in an `HS
 `Label`. The switch was a `Label` with `.labelStyle(.titleAndIcon)` at first, and in the bar it came
 out as the symbol alone in a corner of the glass (seen on an iPhone, 2026-12-10).
 
+## A video's page on iPhone and iPad
+
+Under the title and the channel, what can be done with the video is a row of symbols on glass,
+each 44 points high, without words (`WatchActions`): the user asked for symbols alone on
+2026-12-10. Like and Dislike are one capsule with a hairline between them; the rest are circles.
+A symbol that is on (a like, a dislike, Watch Later) is filled and takes the app's color. Each has
+its name for VoiceOver. A new action is a symbol in that row, not a labelled button.
+
+The description, the comments and the live chat are cards of one kind: a heading, a chevron at
+its end, a fill of `.quaternary`. The description's chevron turns when the card unfolds, and its
+heading folds it again.
+
 ## Carried over from the Mac on 2026-12-10
 
 Each of these uses the Mac's own model or view where it compiles on the phone, and none has been

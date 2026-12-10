@@ -2,7 +2,9 @@ import SwiftUI
 
 // MARK: - WatchActions
 
-/// Like, Dislike, Share, Watch Later, and Add to Playlist.
+/// What can be done with the video, in a row of symbols on glass, without words: Like and
+/// Dislike as one control, then Share, Watch Later, Add to Playlist, Lyrics, and the music
+/// player's page. A symbol that is on is filled and takes the app's color.
 struct WatchActions: View {
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AuthService.self) private var authService
@@ -13,67 +15,70 @@ struct WatchActions: View {
     @State private var showsPlaylists = false
     @State private var showsLyrics = false
 
+    /// The height of every control in the row, and the width of the round ones.
+    fileprivate static let size: CGFloat = 44
+
     var body: some View {
+        // Sideways, for a screen too narrow for all of them.
         ScrollView(.horizontal) {
-            HStack(spacing: 10) {
-                if self.authService.hasPersonalAccount, self.isCurrent {
-                    let rating = self.player.currentRating
+            GlassEffectContainer(spacing: 10) {
+                HStack(spacing: 10) {
+                    if self.canChangeAccount {
+                        self.rating
+                    }
+                    if let url = self.video.shareURL {
+                        ShareLink(item: url) {
+                            WatchActionSymbol(systemImage: "square.and.arrow.up")
+                                .watchActionGlass(in: .circle)
+                        }
+                        .accessibilityLabel(String(localized: "Share"))
+                    }
+                    if self.canChangeAccount {
+                        let isSaved = self.player.isInWatchLater
+                        Button {
+                            Task { await self.player.toggleWatchLater() }
+                        } label: {
+                            WatchActionSymbol(systemImage: isSaved ? "clock.badge.checkmark.fill" : "clock", isOn: isSaved)
+                                .watchActionGlass(in: .circle)
+                        }
+                        .accessibilityLabel(String(localized: "Watch Later"))
+                        .accessibilityAddTraits(isSaved ? .isSelected : [])
+                    }
+                    if self.authService.hasPersonalAccount {
+                        Button {
+                            self.showsPlaylists = true
+                        } label: {
+                            WatchActionSymbol(systemImage: "text.badge.plus")
+                                .watchActionGlass(in: .circle)
+                        }
+                        .accessibilityLabel(String(localized: "Add to Playlist"))
+                    }
+                    // A live video has no lyrics to follow.
+                    if self.isCurrent, !self.video.isLive {
+                        Button {
+                            self.showsLyrics = true
+                        } label: {
+                            WatchActionSymbol(systemImage: "quote.bubble")
+                                .watchActionGlass(in: .circle)
+                        }
+                        .accessibilityLabel(String(localized: "Lyrics"))
+                    }
+                    // The same thing on the music player's page: its cover and the big buttons.
                     Button {
-                        Task { await self.player.toggleLike() }
+                        HapticService.toggle()
+                        PlayerPageChoice.shared.pick(.music)
                     } label: {
-                        Label(String(localized: "Like"), systemImage: rating == .like ? "hand.thumbsup.fill" : "hand.thumbsup")
+                        WatchActionSymbol(systemImage: "music.note")
+                            .watchActionGlass(in: .circle)
                     }
-                    Button {
-                        Task { await self.player.toggleDislike() }
-                    } label: {
-                        Label(String(localized: "Dislike"), systemImage: rating == .dislike ? "hand.thumbsdown.fill" : "hand.thumbsdown")
-                            .labelStyle(.iconOnly)
-                    }
+                    .accessibilityLabel(String(localized: "Music"))
                 }
-                if let url = self.video.shareURL {
-                    ShareLink(item: url) {
-                        Label(String(localized: "Share"), systemImage: "square.and.arrow.up")
-                    }
-                }
-                // The same thing on the music player's page: its cover and the big buttons.
-                Button {
-                    HapticService.toggle()
-                    PlayerPageChoice.shared.pick(.music)
-                } label: {
-                    Label(String(localized: "Music"), systemImage: "music.note")
-                }
-                // A live video has no lyrics to follow.
-                if self.isCurrent, !self.video.isLive {
-                    Button {
-                        self.showsLyrics = true
-                    } label: {
-                        Label(String(localized: "Lyrics"), systemImage: "quote.bubble")
-                    }
-                }
-                if self.authService.hasPersonalAccount, self.isCurrent {
-                    Button {
-                        Task { await self.player.toggleWatchLater() }
-                    } label: {
-                        Label(
-                            String(localized: "Watch Later"),
-                            systemImage: self.player.isInWatchLater ? "clock.badge.checkmark.fill" : "clock"
-                        )
-                    }
-                }
-                // The speed is in the player's own menu, under the gear.
-                if self.authService.hasPersonalAccount {
-                    Button {
-                        self.showsPlaylists = true
-                    } label: {
-                        Label(String(localized: "Add to Playlist"), systemImage: "text.badge.plus")
-                    }
-                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.glass)
-            .font(.subheadline.weight(.medium))
         }
         .scrollIndicators(.hidden)
         .scrollClipDisabled()
+        .animation(.snappy(duration: 0.25), value: self.canChangeAccount)
         .sheet(isPresented: self.$showsPlaylists) {
             AddToPlaylistSheet(video: self.video)
                 .presentationDetents([.medium, .large])
@@ -82,6 +87,67 @@ struct WatchActions: View {
             LyricsSheet(video: self.video)
                 .presentationDetents([.medium, .large])
         }
+    }
+
+    /// The rating and Watch Later are the player's to change, and it holds this page's video.
+    private var canChangeAccount: Bool {
+        self.authService.hasPersonalAccount && self.isCurrent
+    }
+
+    /// Like and Dislike on one piece of glass, a hairline between them: one of them at most is on.
+    private var rating: some View {
+        let rating = self.player.currentRating
+        return HStack(spacing: 0) {
+            Button {
+                Task { await self.player.toggleLike() }
+            } label: {
+                WatchActionSymbol(systemImage: rating == .like ? "hand.thumbsup.fill" : "hand.thumbsup", isOn: rating == .like)
+                    .contentShape(.rect)
+            }
+            .accessibilityLabel(String(localized: "Like"))
+            .accessibilityAddTraits(rating == .like ? .isSelected : [])
+            Rectangle()
+                .fill(.separator)
+                .frame(width: 1, height: 20)
+                .accessibilityHidden(true)
+            Button {
+                Task { await self.player.toggleDislike() }
+            } label: {
+                WatchActionSymbol(
+                    systemImage: rating == .dislike ? "hand.thumbsdown.fill" : "hand.thumbsdown",
+                    isOn: rating == .dislike
+                )
+                .contentShape(.rect)
+            }
+            .accessibilityLabel(String(localized: "Dislike"))
+            .accessibilityAddTraits(rating == .dislike ? .isSelected : [])
+        }
+        .watchActionGlass(in: .capsule)
+    }
+}
+
+// MARK: - WatchActionSymbol
+
+/// One action's symbol, in the square every action of the row has.
+private struct WatchActionSymbol: View {
+    let systemImage: String
+    var isOn = false
+
+    var body: some View {
+        Image(systemName: self.systemImage)
+            .font(.system(size: 17, weight: .medium))
+            .foregroundStyle(self.isOn ? AnyShapeStyle(PackageResourceLookup.brandAccent) : AnyShapeStyle(.primary))
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: WatchActions.size, height: WatchActions.size)
+    }
+}
+
+private extension View {
+    /// The glass under an action, or under two that are one control.
+    func watchActionGlass(in shape: some Shape) -> some View {
+        self
+            .glassEffect(.regular.interactive(), in: shape)
+            .contentShape(shape)
     }
 }
 
