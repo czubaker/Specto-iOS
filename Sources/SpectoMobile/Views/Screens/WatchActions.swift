@@ -15,11 +15,8 @@ struct WatchActions: View {
     @State private var showsPlaylists = false
     @State private var showsLyrics = false
 
-    /// The height of every control in the row, and the width of the round ones.
-    fileprivate static let size: CGFloat = 44
-
     var body: some View {
-        // Sideways, for a screen too narrow for all of them.
+        // Sideways, for a screen too narrow for all of them, or for larger text.
         ScrollView(.horizontal) {
             GlassEffectContainer(spacing: 10) {
                 HStack(spacing: 10) {
@@ -128,17 +125,20 @@ struct WatchActions: View {
 
 // MARK: - WatchActionSymbol
 
-/// One action's symbol, in the square every action of the row has.
+/// One action's symbol, in the square every action of the row has: 44 points at the usual text
+/// size, and larger with larger text, as the words were that stood here.
 private struct WatchActionSymbol: View {
     let systemImage: String
     var isOn = false
 
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 44
+
     var body: some View {
         Image(systemName: self.systemImage)
-            .font(.system(size: 17, weight: .medium))
+            .font(.body.weight(.medium))
             .foregroundStyle(self.isOn ? AnyShapeStyle(PackageResourceLookup.brandAccent) : AnyShapeStyle(.primary))
             .contentTransition(.symbolEffect(.replace))
-            .frame(width: WatchActions.size, height: WatchActions.size)
+            .frame(width: self.size, height: self.size)
     }
 }
 

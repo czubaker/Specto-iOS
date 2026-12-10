@@ -299,7 +299,8 @@ out as the symbol alone in a corner of the glass (seen on an iPhone, 2026-12-10)
 ## A video's page on iPhone and iPad
 
 Under the title and the channel, what can be done with the video is a row of symbols on glass,
-each 44 points high, without words (`WatchActions`): the user asked for symbols alone on
+each 44 points high at the usual text size and larger with larger text, without words
+(`WatchActions`): the user asked for symbols alone on
 2026-12-10. Like and Dislike are one capsule with a hairline between them; the rest are circles.
 A symbol that is on (a like, a dislike, Watch Later) is filled and takes the app's color. Each has
 its name for VoiceOver. A new action is a symbol in that row, not a labelled button.
