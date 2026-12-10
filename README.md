@@ -96,7 +96,7 @@ Scripts/install-device.sh    # build, sign, and install on the paired device
 
 The first time, the device refuses to open the app until you trust the developer under **Settings → General → VPN & Device Management**. After the first install the script reaches the device over the local network too, so no cable is needed.
 
-With a free Apple account the app runs for seven days and then asks to be installed again; running the script again renews it and keeps the app's data. A paid developer account makes that a year.
+With a free Apple account the app runs for seven days from the day its signing profile was made, and then refuses to open. `Scripts/install-device.sh --renew` gets a new profile and installs again, which starts the seven days afresh and keeps the app's data; without `--renew` Xcode signs with the profile it has, and an install adds no days until that one has run out. A paid developer account makes it a year.
 
 ### From the release
 

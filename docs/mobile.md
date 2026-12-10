@@ -83,9 +83,17 @@ xcrun devicectl device copy from --device <udid> \
 ```
 
 With a free ("Personal Team") Apple account the app runs for seven days and then refuses to
-open until it is installed again; the script does that and keeps the app's data. A paid
-developer account makes it a year, and is what TestFlight needs for installs that arrive
-anywhere without this Mac.
+open until it is installed again. The seven days are the provisioning profile's, counted from
+the moment Apple made it, and Xcode goes on signing with a profile it has for as long as that
+one is valid: installing again on the fifth day leaves the app two days, not seven (checked on
+2026-12-10: an install four hours after a profile was made carried that profile, and the next
+one, with Xcode's copy set aside, a profile made that minute). `Scripts/install-device.sh
+--renew` moves Xcode's copies of the app's profiles out of
+`~/Library/Developer/Xcode/UserData/Provisioning Profiles` before it builds, which makes Xcode
+ask Apple for new ones, and puts them back if the build fails; profiles of other apps are left
+alone. It ends by saying until when the install is signed, and fails if the profile it got is
+not a new one. Either way the app's data is kept. A paid developer account makes it a year, and
+is what TestFlight needs for installs that arrive anywhere without this Mac.
 
 ## Releases
 
