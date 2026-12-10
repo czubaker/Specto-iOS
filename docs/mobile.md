@@ -300,6 +300,23 @@ seen on a screen by me: they compile, and the build was installed on the iPhone.
 | Shorts | The same two places (`ShortsScreen`): a grid of tall cards that open as videos, not a pager | `YouTubeShortsViewModel` |
 | Not interested, Don't recommend channel | A long press on a video on Home, with Undo (`FeedbackToastOverlay`) | `YouTubeHomeViewModel.sendFeedback` |
 | Copy Link | A long press on any video | |
+| A channel's About panel | The description and "and 7 more links" on a channel's page open it (`ChannelAboutSheet`) | `YouTubeChannelViewModel.loadAbout` |
+| The notification bell | A menu beside Subscribed on a channel's page, the same glass and height (`ChannelNotificationsMenu`) | `ChannelNotificationPreference`, `setNotificationPreference` |
+| Live chat | A card on a live video's page, the chat in a sheet over its lower half (`LiveChat.swift`) | `YouTubeLiveChatViewModel` |
+| YouTube Music's Explore, Charts, New Releases, Moods & Genres | Glass buttons at the top of Music's Home (`MusicBrowseLinks`), one screen for all four and for a mood's page (`MusicSectionsScreen`) | `ExploreViewModel`, `ChartsViewModel`, `NewReleasesViewModel`, `MoodsAndGenresViewModel`, `MoodCategoryViewModel` |
+
+Music's search offers YouTube Music's suggestions while the field is typed in
+(`getSearchSuggestions`), as the Mac's does.
+
+A channel's page reads the subscription and the bell again after every change to the
+subscription, as the Mac's does: YouTube starts a channel subscribed to anew at its own bell.
+A chart of songs is a numbered list on the Charts page only; on Home a shelf stays a shelf.
+A mood or genre is a playlist to the parser, with its color where a playlist has its
+description; `MusicItemCard` draws it as a `MoodCard` and opens its page.
+
+Still on the Mac only: podcasts, the Mac's context menus on songs (Add to Playlist, Start Radio),
+"Ask about this video" and summaries (Foundation Models, marked for macOS in `Services/AI`),
+collaborators on a video, a pager for Shorts, managing playlists and History.
 
 ## Settings on iPhone and iPad
 

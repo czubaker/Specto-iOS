@@ -5,11 +5,14 @@ import SwiftUI
 /// A channel: its banner, name and Subscribe button over its tabs of videos, Shorts and playlists.
 struct ChannelScreen: View {
     @Environment(AppServices.self) private var services
+    @Environment(AuthService.self) private var authService
 
     let channelId: String
     let name: String?
 
     @State private var viewModel: YouTubeChannelViewModel?
+    /// What the subscription was last read for: coming back to the page asks nothing again.
+    @State private var readSubscriptionKey: SubscriptionKey?
 
     var body: some View {
         RefreshableScrollView {
@@ -38,10 +41,34 @@ struct ChannelScreen: View {
             if self.viewModel?.detail == nil {
                 await self.viewModel?.load()
             }
-            if self.viewModel?.isSubscribed == nil {
-                await self.viewModel?.loadSubscription()
+        }
+        // Whether the account follows the channel, and its bell: read once the page is in, and
+        // again after any change to the subscription, made here or on a video's page. YouTube
+        // starts a channel subscribed to anew at its own bell.
+        .task(id: self.subscriptionKey) {
+            guard let key = self.subscriptionKey, key.hasPersonalAccount, key.loadCount > 0,
+                  key != self.readSubscriptionKey
+            else { return }
+            await self.viewModel?.loadSubscription()
+            if !Task.isCancelled {
+                self.readSubscriptionKey = key
             }
         }
+    }
+
+    private var subscriptionKey: SubscriptionKey? {
+        guard let viewModel = self.viewModel else { return nil }
+        return SubscriptionKey(
+            hasPersonalAccount: self.authService.hasPersonalAccount,
+            loadCount: viewModel.loadCount,
+            changeCount: YouTubeChannelSubscriptions.shared.changeCounts[viewModel.channelId, default: 0]
+        )
+    }
+
+    private struct SubscriptionKey: Hashable {
+        let hasPersonalAccount: Bool
+        let loadCount: Int
+        let changeCount: Int
     }
 }
 
@@ -53,6 +80,8 @@ private struct ChannelContent: View {
     let viewModel: YouTubeChannelViewModel
     let detail: YouTubeChannelDetail
 
+    @State private var showsAbout = false
+
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 18) {
             self.header
@@ -62,6 +91,10 @@ private struct ChannelContent: View {
             self.tabContent
         }
         .padding(.bottom, 12)
+        .sheet(isPresented: self.$showsAbout) {
+            ChannelAboutSheet(viewModel: self.viewModel, detail: self.detail)
+                .presentationDetents([.medium, .large])
+        }
     }
 
     private var header: some View {
@@ -86,20 +119,97 @@ private struct ChannelContent: View {
                     }
                 }
             }
-            if let description = self.detail.header.descriptionPreview, !description.isEmpty {
-                Text(description)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(3)
-            }
+            self.descriptionLine
+            self.linksLine
             if self.authService.hasPersonalAccount, let isSubscribed = self.viewModel.isSubscribed {
-                SubscribeButton(isSubscribed: isSubscribed) {
-                    await self.viewModel.setSubscribed(!isSubscribed)
+                HStack(spacing: 8) {
+                    SubscribeButton(isSubscribed: isSubscribed) {
+                        await self.viewModel.setSubscribed(!isSubscribed)
+                    }
+                    if let preference = self.viewModel.notificationPreference {
+                        ChannelNotificationsMenu(preference: preference) { option in
+                            HapticService.toggle()
+                            Task { await self.viewModel.setNotificationPreference(option) }
+                        }
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    }
                 }
+                .animation(.snappy(duration: 0.25), value: self.viewModel.notificationPreference != nil)
             }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+    }
+
+    /// The description's first lines. Where YouTube has an About panel for the channel, they
+    /// open it, with YouTube's own "more" after them.
+    @ViewBuilder
+    private var descriptionLine: some View {
+        let header = self.detail.header
+        if let text = header.descriptionPreview ?? self.detail.channel.descriptionSnippet, !text.isEmpty {
+            if header.aboutContinuation != nil {
+                Button {
+                    self.showsAbout = true
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(text)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                        Text(self.moreText)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.primary)
+                    }
+                    .font(.footnote)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.pressableRow)
+                .accessibilityLabel(String(localized: "About"))
+                .accessibilityValue(text)
+            } else {
+                Text(text)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(3)
+            }
+        }
+    }
+
+    /// "more" from YouTube's "...more", without the dots.
+    private var moreText: String {
+        let trimmed = self.detail.header.descriptionMoreText?
+            .trimmingCharacters(in: CharacterSet(charactersIn: ".…").union(.whitespaces))
+        guard let trimmed, !trimmed.isEmpty else { return String(localized: "More") }
+        return trimmed
+    }
+
+    /// The channel's first link, and "and 7 more links", which opens the About panel.
+    @ViewBuilder
+    private var linksLine: some View {
+        let header = self.detail.header
+        if let link = header.primaryLink {
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                Image(systemName: "link")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Link(destination: link.url) {
+                    Text(link.title)
+                        .lineLimit(1)
+                }
+                .tint(PackageResourceLookup.brandAccent)
+                if let more = header.moreLinksText, header.aboutContinuation != nil {
+                    Button(more) {
+                        self.showsAbout = true
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                }
+            }
+            .font(.footnote)
+        }
     }
 
     /// The handle, then what YouTube lists under the name (subscribers, videos), each once.

@@ -45,6 +45,11 @@
 		CF259490BF6B016CBF695AF3 /* SleepTimerMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */; };
 		B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */; };
 		CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */; };
+		178319BD469CB2DF19366B93 /* ExploreViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */; };
+		14787DE4745A593215B13468 /* ChartsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 204AB7B344DD1F98697E5111 /* ChartsViewModel.swift */; };
+		A7DAFFB2FBD5F543F81AA409 /* NewReleasesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */; };
+		78F67A747B043A57A68790C5 /* MoodsAndGenresViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */; };
+		EE2C3433CDDBF1F170745BC8 /* MoodCategoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */; };
 		F9B2F9CE8E25E085C20A990D /* YouTubeWatchWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE81F7907D6287968E0F28D4 /* YouTubeWatchWebView.swift */; };
 		6E484B6C7B07EE0F7E1DAA0A /* YouTubeWatchWebView+Coordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6322D11ED14E48965C519E9A /* YouTubeWatchWebView+Coordinator.swift */; };
 		E560513071E3456D8A4FE487 /* YouTubeWatchWebView+DocumentGeneration.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDE04A85E6C4B22328816C85 /* YouTubeWatchWebView+DocumentGeneration.swift */; };
@@ -120,6 +125,11 @@
 		AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SleepTimerMenu.swift; path = Sources/Specto/Views/SharedViews/SleepTimerMenu.swift; sourceTree = SOURCE_ROOT; };
 		40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SyncedLyricsDisplayView.swift; path = Sources/Specto/Views/SyncedLyricsDisplayView.swift; sourceTree = SOURCE_ROOT; };
 		411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeChannelPlaybackPreferences.swift; path = Sources/Specto/Services/YouTubeChannelPlaybackPreferences.swift; sourceTree = SOURCE_ROOT; };
+		DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ExploreViewModel.swift; path = Sources/Specto/ViewModels/ExploreViewModel.swift; sourceTree = SOURCE_ROOT; };
+		204AB7B344DD1F98697E5111 /* ChartsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ChartsViewModel.swift; path = Sources/Specto/ViewModels/ChartsViewModel.swift; sourceTree = SOURCE_ROOT; };
+		3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NewReleasesViewModel.swift; path = Sources/Specto/ViewModels/NewReleasesViewModel.swift; sourceTree = SOURCE_ROOT; };
+		1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MoodsAndGenresViewModel.swift; path = Sources/Specto/ViewModels/MoodsAndGenresViewModel.swift; sourceTree = SOURCE_ROOT; };
+		1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MoodCategoryViewModel.swift; path = Sources/Specto/ViewModels/MoodCategoryViewModel.swift; sourceTree = SOURCE_ROOT; };
 		DE81F7907D6287968E0F28D4 /* YouTubeWatchWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeWatchWebView.swift; path = Sources/Specto/Views/YouTube/YouTubeWatchWebView.swift; sourceTree = SOURCE_ROOT; };
 		6322D11ED14E48965C519E9A /* YouTubeWatchWebView+Coordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+Coordinator.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+Coordinator.swift"; sourceTree = SOURCE_ROOT; };
 		EDE04A85E6C4B22328816C85 /* YouTubeWatchWebView+DocumentGeneration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "YouTubeWatchWebView+DocumentGeneration.swift"; path = "Sources/Specto/Views/YouTube/YouTubeWatchWebView+DocumentGeneration.swift"; sourceTree = SOURCE_ROOT; };
@@ -379,6 +389,11 @@
 				AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */,
 				40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */,
 				411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */,
+				DD5BE4A5A3382A10C876DDB5 /* ExploreViewModel.swift */,
+				204AB7B344DD1F98697E5111 /* ChartsViewModel.swift */,
+				3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */,
+				1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */,
+				1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */,
 				DE81F7907D6287968E0F28D4 /* YouTubeWatchWebView.swift */,
 				6322D11ED14E48965C519E9A /* YouTubeWatchWebView+Coordinator.swift */,
 				EDE04A85E6C4B22328816C85 /* YouTubeWatchWebView+DocumentGeneration.swift */,
@@ -567,6 +582,11 @@
 				CF259490BF6B016CBF695AF3 /* SleepTimerMenu.swift in Sources */,
 				B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */,
 				CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */,
+				178319BD469CB2DF19366B93 /* ExploreViewModel.swift in Sources */,
+				14787DE4745A593215B13468 /* ChartsViewModel.swift in Sources */,
+				A7DAFFB2FBD5F543F81AA409 /* NewReleasesViewModel.swift in Sources */,
+				78F67A747B043A57A68790C5 /* MoodsAndGenresViewModel.swift in Sources */,
+				EE2C3433CDDBF1F170745BC8 /* MoodCategoryViewModel.swift in Sources */,
 				F9B2F9CE8E25E085C20A990D /* YouTubeWatchWebView.swift in Sources */,
 				6E484B6C7B07EE0F7E1DAA0A /* YouTubeWatchWebView+Coordinator.swift in Sources */,
 				E560513071E3456D8A4FE487 /* YouTubeWatchWebView+DocumentGeneration.swift in Sources */,

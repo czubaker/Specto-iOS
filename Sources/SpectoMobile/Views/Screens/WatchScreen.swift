@@ -19,6 +19,7 @@ struct WatchScreen: View {
 
     @State private var viewModel: YouTubeWatchViewModel?
     @State private var showsComments = false
+    @State private var showsLiveChat = false
     @State private var miniPlayer = MiniPlayerGeometry.shared
 
     var body: some View {
@@ -79,6 +80,13 @@ struct WatchScreen: View {
         .sheet(isPresented: self.$showsComments) {
             if let viewModel = self.viewModel {
                 CommentsSheet(viewModel: viewModel)
+                    .presentationDetents([.medium, .large])
+                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+            }
+        }
+        .sheet(isPresented: self.$showsLiveChat) {
+            if let continuation = self.viewModel?.data.liveChatContinuation {
+                LiveChatSheet(continuation: continuation, client: self.services.youtubeClient)
                     .presentationDetents([.medium, .large])
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
             }
@@ -188,6 +196,12 @@ struct WatchScreen: View {
                 WatchActions(video: self.video, isCurrent: self.isCurrent)
                 if self.isCurrent, !self.player.chapters.isEmpty {
                     WatchChapters()
+                }
+                if viewModel.data.liveChatContinuation != nil {
+                    LiveChatTeaser {
+                        self.showsLiveChat = true
+                    }
+                    .transition(.opacity)
                 }
                 if let description = viewModel.data.descriptionText, !description.isEmpty {
                     ExpandableText(title: String(localized: "Description"), text: description)

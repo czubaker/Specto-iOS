@@ -28,6 +28,8 @@ struct MusicHomeScreen: View {
                     } empty: {
                         ContentUnavailableView(String(localized: "Nothing to show"), systemImage: "music.note")
                     }
+                } else {
+                    MusicBrowseLinks()
                 }
                 ForEach(sections) { section in
                     MusicSectionShelf(section: section)
@@ -106,9 +108,14 @@ struct MusicHomeScreen: View {
 
 // MARK: - MusicSectionShelf
 
-/// One of YouTube Music's shelves.
-private struct MusicSectionShelf: View {
+/// One of YouTube Music's shelves. A chart of songs, on a page that lists charts, is a numbered
+/// list, as on the Mac.
+struct MusicSectionShelf: View {
+    @Environment(YouTubePlayerService.self) private var player
+    @Environment(AuthService.self) private var authService
+
     let section: HomeSection
+    var listsCharts = false
 
     var body: some View {
         let songs = self.section.items.compactMap { item -> Song? in
@@ -117,9 +124,24 @@ private struct MusicSectionShelf: View {
             }
             return nil
         }
-        MusicShelf(title: self.section.title) {
-            ForEach(self.section.items) { item in
-                MusicItemCard(item: item, shelfSongs: songs)
+        if self.listsCharts, self.section.isChart, !songs.isEmpty, songs.count == self.section.items.count {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(self.section.title)
+                    .font(.title3.weight(.semibold))
+                LazyVStack(spacing: 12) {
+                    ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
+                        SongRow(song: song, rank: index + 1) {
+                            MusicPlayback.play(songs, at: index, player: self.player, auth: self.authService)
+                        }
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+        } else {
+            MusicShelf(title: self.section.title) {
+                ForEach(self.section.items) { item in
+                    MusicItemCard(item: item, shelfSongs: songs)
+                }
             }
         }
     }
@@ -233,11 +255,15 @@ struct MusicSearchScreen: View {
     @State private var query = ""
     @State private var searched = ""
     @State private var loader = Loader<SearchResponse>()
+    /// What YouTube Music offers to finish the typing with.
+    @State private var suggestions: [SearchSuggestion] = []
     @FocusState private var isFocused: Bool
 
     var body: some View {
         ScrollView {
-            if self.searched.isEmpty {
+            if self.isFocused, !self.suggestions.isEmpty {
+                self.suggestionList
+            } else if self.searched.isEmpty {
                 ContentUnavailableView(
                     String(localized: "Search"),
                     systemImage: "magnifyingglass",
@@ -255,10 +281,14 @@ struct MusicSearchScreen: View {
             }
         }
         .arrives(!self.searched.isEmpty && self.loader.value != nil)
+        .animation(.easeOut(duration: 0.2), value: self.isFocused && !self.suggestions.isEmpty)
         .scrollDismissesKeyboard(.immediately)
         // A second tap on Search in the tab bar: straight to typing.
         .onChange(of: self.router.searchFocusRequests) {
             self.isFocused = true
+        }
+        .task(id: self.query) {
+            await self.suggest()
         }
         .safeAreaInset(edge: .top) {
             HStack(spacing: 8) {
@@ -298,10 +328,55 @@ struct MusicSearchScreen: View {
         }
     }
 
+    /// Asks for suggestions once the typing has paused, and not for what was just searched.
+    private func suggest() async {
+        let typed = self.query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !typed.isEmpty, typed != self.searched else {
+            self.suggestions = []
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(200))
+        guard !Task.isCancelled else { return }
+        let found = await (try? self.services.musicClient.getSearchSuggestions(query: typed)) ?? []
+        guard !Task.isCancelled else { return }
+        self.suggestions = found
+    }
+
+    private var suggestionList: some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(self.suggestions) { suggestion in
+                Button {
+                    self.query = suggestion.query
+                    Task { await self.search() }
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "magnifyingglass")
+                            .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
+                        Text(suggestion.query)
+                            .lineLimit(1)
+                        Spacer(minLength: 8)
+                        Image(systemName: "arrow.up.left")
+                            .font(.footnote)
+                            .foregroundStyle(.tertiary)
+                            .accessibilityHidden(true)
+                    }
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.pressableRow)
+            }
+        }
+        .padding(.vertical, 4)
+        .transition(.opacity)
+    }
+
     private func search() async {
         let query = self.query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return }
         self.searched = query
+        self.suggestions = []
         self.isFocused = false
         self.loader = Loader()
         await self.loader.load {

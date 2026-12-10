@@ -177,6 +177,13 @@ LOOSE: list[Loose] = [
     Loose("Sources/Specto/Views/SharedViews/SleepTimerMenu.swift", (IOS,)),
     Loose("Sources/Specto/Views/SyncedLyricsDisplayView.swift", (IOS,)),
     Loose(f"{SERVICES}/YouTubeChannelPlaybackPreferences.swift", (IOS,)),
+    # YouTube Music's pages of shelves, on the Mac's own models (Sources/SpectoMobile/Music/
+    # MusicBrowseScreens.swift draws them).
+    Loose("Sources/Specto/ViewModels/ExploreViewModel.swift", (IOS,)),
+    Loose("Sources/Specto/ViewModels/ChartsViewModel.swift", (IOS,)),
+    Loose("Sources/Specto/ViewModels/NewReleasesViewModel.swift", (IOS,)),
+    Loose("Sources/Specto/ViewModels/MoodsAndGenresViewModel.swift", (IOS,)),
+    Loose("Sources/Specto/ViewModels/MoodCategoryViewModel.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView+Coordinator.swift", (IOS,)),
     Loose(f"{YOUTUBE_VIEWS}/YouTubeWatchWebView+DocumentGeneration.swift", (IOS,)),

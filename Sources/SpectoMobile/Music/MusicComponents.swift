@@ -9,19 +9,22 @@ struct SongRow: View {
     let song: Song
     /// The song's number in an album, shown in place of the cover.
     var number: Int?
+    /// The song's place in a chart, shown before the cover.
+    var rank: Int?
     let play: () -> Void
 
     var body: some View {
         let isCurrent = self.player.currentVideo?.videoId == self.song.videoId
         Button(action: self.play) {
             HStack(spacing: 12) {
-                if let number = self.number {
+                if let number = self.number ?? self.rank {
                     Text(verbatim: "\(number)")
                         .font(.subheadline)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                         .frame(width: 28)
-                } else {
+                }
+                if self.number == nil {
                     RemoteImage(url: self.song.thumbnailURL, targetSize: CGSize(width: 48, height: 48))
                         .frame(width: 48, height: 48)
                         .clipShape(.rect(cornerRadius: 6))
@@ -142,14 +145,51 @@ struct MusicItemCard: View {
                 self.router.open(.musicPlaylist(id: album.id, title: album.title))
             }
         case let .playlist(playlist):
-            MusicCard(title: playlist.title, subtitle: playlist.author?.name, imageURL: playlist.thumbnailURL) {
-                self.router.open(.musicPlaylist(id: playlist.id, title: playlist.title))
+            if let mood = playlist.resolvedMoodCategoryEndpoint {
+                // The parser keeps a mood's color where a playlist has its description.
+                MoodCard(title: playlist.title, color: playlist.description.flatMap(Color.init(hex:))) {
+                    self.router.open(.musicMood(browseId: mood.browseId, params: mood.params, title: playlist.title))
+                }
+            } else {
+                MusicCard(title: playlist.title, subtitle: playlist.author?.name, imageURL: playlist.thumbnailURL) {
+                    self.router.open(.musicPlaylist(id: playlist.id, title: playlist.title))
+                }
             }
         case let .artist(artist):
             MusicCard(title: artist.name, subtitle: artist.subtitle, imageURL: artist.thumbnailURL, isRound: true) {
                 self.router.open(.musicArtist(id: artist.id, name: artist.name))
             }
         }
+    }
+}
+
+// MARK: - MoodCard
+
+/// A mood or genre: its name on glass, with YouTube Music's color for it down the leading edge.
+struct MoodCard: View {
+    let title: String
+    let color: Color?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: self.action) {
+            HStack(spacing: 10) {
+                Capsule()
+                    .fill(self.color ?? PackageResourceLookup.brandAccent)
+                    .frame(width: 4, height: 26)
+                    .accessibilityHidden(true)
+                Text(self.title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 12)
+            .frame(width: 170, height: 54)
+            .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 14))
+            .contentShape(.rect(cornerRadius: 14))
+        }
+        .buttonStyle(.plain)
     }
 }
 
