@@ -25,6 +25,8 @@ private struct NotificationsBell: View {
     @Environment(AppRouter.self) private var router
 
     @State private var viewModel: YouTubeNotificationsViewModel?
+    /// The account the inbox was read for, as `AppServices` counts them.
+    @State private var inboxGeneration: Int?
     @State private var isPresented = false
 
     var body: some View {
@@ -42,11 +44,15 @@ private struct NotificationsBell: View {
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Notifications"))
         .accessibilityValue(unseen > 0 ? String(localized: "\(unseen) new") : "")
-        // Another account has another inbox.
+        // Another account has another inbox. The same account's stays, with its count, when Home
+        // comes back to the screen, and is asked about again from there.
         .task(id: self.services.contentGeneration) {
-            let viewModel = YouTubeNotificationsViewModel(client: self.services.youtubeClient)
-            self.viewModel = viewModel
-            await viewModel.poll()
+            let generation = self.services.contentGeneration
+            if self.viewModel == nil || self.inboxGeneration != generation {
+                self.viewModel = YouTubeNotificationsViewModel(client: self.services.youtubeClient)
+                self.inboxGeneration = generation
+            }
+            await self.viewModel?.poll()
         }
         .sheet(isPresented: self.$isPresented) {
             if let viewModel = self.viewModel {

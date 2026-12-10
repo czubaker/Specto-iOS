@@ -46,6 +46,28 @@ enum MusicPlayback {
         self.songIDs.insert(video.videoId)
     }
 
+    /// Plays a song and then songs like it, as YouTube Music's radio picks them. The song starts
+    /// at once; the others are queued when YouTube has named them, unless something else plays
+    /// by then.
+    static func startRadio(
+        from song: Song,
+        client: any YTMusicClientProtocol,
+        player: YouTubePlayerService,
+        auth: AuthService
+    ) {
+        self.play([song], at: 0, player: player, auth: auth)
+        Task {
+            guard let radio = try? await client.getRadioQueue(videoId: song.videoId),
+                  player.currentVideo?.videoId == song.videoId
+            else { return }
+            for next in radio where next.videoId != song.videoId && next.isPlayable {
+                let video = YouTubeVideo(song: next)
+                self.noteQueued(video)
+                player.addToQueue(video)
+            }
+        }
+    }
+
     /// Plays the songs in a random order.
     static func shuffle(_ songs: [Song], player: YouTubePlayerService, auth: AuthService) {
         guard !songs.isEmpty else { return }

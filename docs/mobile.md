@@ -304,6 +304,8 @@ seen on a screen by me: they compile, and the build was installed on the iPhone.
 | The notification bell | A menu beside Subscribed on a channel's page, the same glass and height (`ChannelNotificationsMenu`) | `ChannelNotificationPreference`, `setNotificationPreference` |
 | Live chat | A card on a live video's page, the chat in a sheet over its lower half (`LiveChat.swift`) | `YouTubeLiveChatViewModel` |
 | YouTube Music's Explore, Charts, New Releases, Moods & Genres | Glass buttons at the top of Music's Home (`MusicBrowseLinks`), one screen for all four and for a mood's page (`MusicSectionsScreen`) | `ExploreViewModel`, `ChartsViewModel`, `NewReleasesViewModel`, `MoodsAndGenresViewModel`, `MoodCategoryViewModel` |
+| A song's menu: Start Radio, Add to Playlist, Go to Artist, Go to Album | A long press on a song in a list or on a shelf (`songMenu`, `Music/SongMenu.swift`) | `getRadioQueue`; the playlists are the video's sheet (`AddToPlaylistSheet`): a song is a video, a YouTube Music playlist a YouTube playlist |
+| Collaborators | A video several channels uploaded shows them in place of the one channel, and lists them with a Subscribe each (`WatchCollaboratorsRow`) | `WatchNextData.collaborators`, `YouTubeChannelSubscriptions` |
 
 Music's search offers YouTube Music's suggestions while the field is typed in
 (`getSearchSuggestions`), as the Mac's does.
@@ -314,9 +316,14 @@ A chart of songs is a numbered list on the Charts page only; on Home a shelf sta
 A mood or genre is a playlist to the parser, with its color where a playlist has its
 description; `MusicItemCard` draws it as a `MoodCard` and opens its page.
 
-Still on the Mac only: podcasts, the Mac's context menus on songs (Add to Playlist, Start Radio),
-"Ask about this video" and summaries (Foundation Models, marked for macOS in `Services/AI`),
-collaborators on a video, a pager for Shorts, managing playlists and History.
+Radio on the phone plays the song at once and queues YouTube Music's picks when they are named,
+unless something else plays by then (`MusicPlayback.startRadio`). Liking a song is on the music
+player's page only: `SongLikeStatusManager` has no client on the phone.
+
+Still on the Mac only: the first-launch tour (ADR-0067 in the Mac's repository: this branch
+left it at 1.2.0, before the tour), podcasts, "Ask about this video" and summaries (Foundation
+Models, marked for macOS in `Services/AI`), a pager for Shorts, managing playlists and History,
+likes in a song's menu.
 
 ## Settings on iPhone and iPad
 

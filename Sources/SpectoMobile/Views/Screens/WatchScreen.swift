@@ -302,6 +302,22 @@ private struct WatchChannelRow: View {
 
     var body: some View {
         let channel = self.viewModel.data.channel
+        let collaborators = self.viewModel.data.collaborators
+        if collaborators.count > 1 {
+            // Several channels uploaded it together: each has its own page and Subscribe.
+            WatchCollaboratorsRow(
+                title: channel?.name ?? self.video.channelName ?? "",
+                collaborators: collaborators,
+                client: self.viewModel.client
+            ) { collaborator in
+                self.router.open(.channel(id: collaborator.channelId, name: collaborator.name))
+            }
+        } else {
+            self.channelRow(channel)
+        }
+    }
+
+    private func channelRow(_ channel: YouTubeChannel?) -> some View {
         HStack(spacing: 12) {
             Button {
                 if let channelId = channel?.channelId ?? self.video.channelId {

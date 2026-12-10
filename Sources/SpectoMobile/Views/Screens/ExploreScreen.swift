@@ -29,10 +29,14 @@ struct ExploreScreen: View {
                 AccountToolbarItem()
             }
         }
-        .task(id: ExploreLoad(destination: self.viewModel?.selectedDestination, waits: self.authService.state.isInitializing)) {
+        .task {
             if self.viewModel == nil {
                 self.viewModel = YouTubeExploreViewModel(client: self.services.youtubeClient)
             }
+        }
+        // Loads once there is a model, and again for another category. The model is made above
+        // and not here: made here, it would change this task's own identity under it.
+        .task(id: ExploreLoad(destination: self.viewModel?.selectedDestination, waits: self.authService.state.isInitializing)) {
             // Asked before the saved sign-in has been read, YouTube answers as to a stranger.
             guard !self.authService.state.isInitializing else { return }
             await self.viewModel?.load()

@@ -23,12 +23,25 @@ if ! grep -q "^DEVELOPMENT_TEAM" Config/Local.xcconfig 2>/dev/null; then
 fi
 
 RENEW=0
-if [ "${1:-}" = "--renew" ]; then
-  RENEW=1
-  shift
-fi
-
-WANTED="${1:-}"
+WANTED=""
+for ARGUMENT in "$@"; do
+  case "$ARGUMENT" in
+    --renew)
+      RENEW=1
+      ;;
+    -*)
+      echo "Unknown option: $ARGUMENT" >&2
+      exit 2
+      ;;
+    *)
+      if [ -n "$WANTED" ]; then
+        echo "One device at a time: \"$WANTED\" or \"$ARGUMENT\"?" >&2
+        exit 2
+      fi
+      WANTED="$ARGUMENT"
+      ;;
+  esac
+done
 LIST="$(mktemp)"
 PROFILES="$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"
 ASIDE=""

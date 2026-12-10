@@ -59,24 +59,7 @@ struct SongRow: View {
         }
         .buttonStyle(.pressableRow)
         .disabled(!self.song.isPlayable)
-        .contextMenu {
-            let video = YouTubeVideo(song: self.song)
-            if self.player.currentVideo != nil {
-                Button(String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
-                    MusicPlayback.noteQueued(video)
-                    self.player.playNext(video)
-                }
-                Button(String(localized: "Add to Queue"), systemImage: "text.line.last.and.arrowtriangle.forward") {
-                    MusicPlayback.noteQueued(video)
-                    self.player.addToQueue(video)
-                }
-            }
-            if let url = video.shareURL {
-                ShareLink(item: url) {
-                    Label(String(localized: "Share"), systemImage: "square.and.arrow.up")
-                }
-            }
-        }
+        .songMenu(self.song)
         .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 }
@@ -140,6 +123,7 @@ struct MusicItemCard: View {
                     auth: self.authService
                 )
             }
+            .songMenu(song)
         case let .album(album):
             MusicCard(title: album.title, subtitle: album.artistsDisplay, imageURL: album.thumbnailURL) {
                 self.router.open(.musicPlaylist(id: album.id, title: album.title))
