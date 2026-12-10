@@ -319,6 +319,31 @@ its end, a fill of `.quaternary`. The description's chevron turns when the card 
 heading folds it again. Folded, the card shows the start of the text as one paragraph: with the
 text as written, an empty line among the first three stood as a hole at the foot of the card.
 
+## A channel's page on iPhone and iPad
+
+Subscribe, the tabs and the order of the videos were three rows of capsules, one under another,
+each a little unlike the next; the user called the page ugly on 2026-12-10. Each of the three has
+its own form now, and there are two rows where there were three:
+
+- **Subscribe** is the page's one wide button, as high as a bar's control
+  (`SubscribeButton(isWide: true)`): glass in the app's color while it asks, plain glass with a
+  checkmark once subscribed, and the bell beside it as a circle of the same height. Beside a
+  channel's name on a video's page it stays the small capsule.
+- **The tabs** are words in a row over a hairline (`ChannelTabBar`), with a line of the app's
+  color under the one in use; the line slides to the next one picked. The row goes sideways for a
+  channel with many tabs.
+- **The order** (Latest, Popular, Oldest) is the one in use, in words, at the end of the tabs'
+  row; a tap opens the others in a menu. A channel's filters, where it offers them, stay chips
+  under the row.
+
+The navigation bar names the channel only while the page does not: before the page has loaded,
+and once the page's own name has gone up under the bar. With both, the name stood twice within a
+hand's width. The name reports whether it is above the bar's lower edge (`onGeometryChange`,
+measured down the screen), and the bar's title fades in and out on that.
+
+The handle stands on a line of its own and the counts on the next; "more" stands at the end of the
+description's last line.
+
 ## Carried over from the Mac on 2026-12-10
 
 Each of these uses the Mac's own model or view where it compiles on the phone, and none has been

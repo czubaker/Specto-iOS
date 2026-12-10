@@ -118,8 +118,7 @@ struct ChannelAboutSheet: View {
 // MARK: - ChannelNotificationsMenu
 
 /// The bell beside Subscribed: YouTube's own choices (All, Personalized, None, in the account's
-/// language) with the current one checked. The same glass button as Subscribed, and as high:
-/// its symbol stands on a line of the text's own height.
+/// language) with the current one checked. A circle of glass as high as Subscribed.
 struct ChannelNotificationsMenu: View {
     let preference: ChannelNotificationPreference
     let select: (ChannelNotificationPreference.Option) -> Void
@@ -140,17 +139,13 @@ struct ChannelNotificationsMenu: View {
                 }
             }
         } label: {
-            // A space in Subscribed's font gives the line; the bell is drawn over it.
-            Text(verbatim: " ")
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 6)
-                .overlay {
-                    Image(systemName: self.preference.currentLevel.symbolName)
-                        .font(.subheadline.weight(.semibold))
-                        .contentTransition(.symbolEffect(.replace))
-                }
+            Image(systemName: self.preference.currentLevel.symbolName)
+                .font(.body.weight(.medium))
+                .foregroundStyle(.primary)
+                .contentTransition(.symbolEffect(.replace))
+                .barControlGlass(isRound: true)
         }
-        .buttonStyle(.glass)
+        .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Notifications"))
         .accessibilityValue(self.preference.current?.label ?? "")
     }

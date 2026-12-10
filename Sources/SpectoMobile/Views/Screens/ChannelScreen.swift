@@ -3,6 +3,9 @@ import SwiftUI
 // MARK: - ChannelScreen
 
 /// A channel: its banner, name and Subscribe button over its tabs of videos, Shorts and playlists.
+///
+/// The navigation bar names the channel only while the page does not: the page's own name stands
+/// right under the bar, and the two read as one name written twice.
 struct ChannelScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(AuthService.self) private var authService
@@ -13,6 +16,10 @@ struct ChannelScreen: View {
     @State private var viewModel: YouTubeChannelViewModel?
     /// What the subscription was last read for: coming back to the page asks nothing again.
     @State private var readSubscriptionKey: SubscriptionKey?
+    /// How far down the screen the navigation bar reaches.
+    @State private var barBottom: CGFloat = 0
+    /// The name on the page has gone up under the navigation bar.
+    @State private var nameIsUnderBar = false
 
     var body: some View {
         RefreshableScrollView {
@@ -20,7 +27,9 @@ struct ChannelScreen: View {
         } content: {
             if let viewModel = self.viewModel {
                 if let detail = viewModel.detail {
-                    ChannelContent(viewModel: viewModel, detail: detail)
+                    ChannelContent(viewModel: viewModel, detail: detail, barBottom: self.barBottom) { isUnderBar in
+                        self.nameIsUnderBar = isUnderBar
+                    }
                 } else {
                     PageStateView(state: viewModel.loadingState, isEmpty: true) {
                         await viewModel.refresh()
@@ -30,9 +39,25 @@ struct ChannelScreen: View {
                 }
             }
         }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            proxy.frame(in: .global).minY + proxy.safeAreaInsets.top
+        } action: { bottom in
+            self.barBottom = bottom
+        }
         .arrives(self.viewModel?.detail != nil)
-        .navigationTitle(self.viewModel?.detail?.channel.name ?? self.name ?? String(localized: "Channel"))
+        .navigationTitle(self.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(self.title)
+                    .font(.headline)
+                    .lineLimit(1)
+                    .opacity(self.showsBarTitle ? 1 : 0)
+                    .animation(.smooth(duration: 0.2), value: self.showsBarTitle)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityHidden(!self.showsBarTitle)
+            }
+        }
         .task {
             if self.viewModel == nil {
                 self.viewModel = YouTubeChannelViewModel(channelId: self.channelId, client: self.services.youtubeClient)
@@ -54,6 +79,15 @@ struct ChannelScreen: View {
                 self.readSubscriptionKey = key
             }
         }
+    }
+
+    private var title: String {
+        self.viewModel?.detail?.channel.name ?? self.name ?? String(localized: "Channel")
+    }
+
+    /// Before the page has loaded, and once its name has gone up under the bar.
+    private var showsBarTitle: Bool {
+        self.nameIsUnderBar || self.viewModel?.detail == nil
     }
 
     private var subscriptionKey: SubscriptionKey? {
@@ -79,14 +113,19 @@ private struct ChannelContent: View {
 
     let viewModel: YouTubeChannelViewModel
     let detail: YouTubeChannelDetail
+    /// How far down the screen the navigation bar reaches.
+    let barBottom: CGFloat
+    /// Called as the channel's name goes up under the navigation bar, and as it comes back.
+    let nameWentUnderBar: (Bool) -> Void
 
     @State private var showsAbout = false
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 18) {
             self.header
-            if self.listedTabs.count > 1 {
-                self.tabPicker
+            // One tab alone needs no row, unless its videos can be put in another order.
+            if self.listedTabs.count > 1 || self.sortOptions.count > 1 {
+                self.tabBar
             }
             self.tabContent
         }
@@ -112,8 +151,21 @@ private struct ChannelContent: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(self.detail.channel.name)
                         .font(.title2.weight(.bold))
-                    if !self.facts.isEmpty {
-                        Text(self.facts.joined(separator: " · "))
+                        .onGeometryChange(for: Bool.self) { [barBottom = self.barBottom] proxy in
+                            proxy.frame(in: .global).maxY < barBottom
+                        } action: { isUnderBar in
+                            self.nameWentUnderBar(isUnderBar)
+                        }
+                    // The handle on a line of its own and the counts on the next: as one text
+                    // they broke where the screen ended, a dot left hanging at the line's end.
+                    if let handle = self.handle {
+                        Text(handle)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    if !self.counts.isEmpty {
+                        Text(self.counts.joined(separator: " · "))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -121,9 +173,19 @@ private struct ChannelContent: View {
             }
             self.descriptionLine
             self.linksLine
-            if self.authService.hasPersonalAccount, let isSubscribed = self.viewModel.isSubscribed {
+            self.subscription
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+    }
+
+    /// The page's one wide button, and the bell beside it once the channel is subscribed to.
+    @ViewBuilder
+    private var subscription: some View {
+        if self.authService.hasPersonalAccount, let isSubscribed = self.viewModel.isSubscribed {
+            GlassEffectContainer(spacing: 8) {
                 HStack(spacing: 8) {
-                    SubscribeButton(isSubscribed: isSubscribed) {
+                    SubscribeButton(isSubscribed: isSubscribed, isWide: true) {
                         await self.viewModel.setSubscribed(!isSubscribed)
                     }
                     if let preference = self.viewModel.notificationPreference {
@@ -134,11 +196,9 @@ private struct ChannelContent: View {
                         .transition(.scale(scale: 0.8).combined(with: .opacity))
                     }
                 }
-                .animation(.snappy(duration: 0.25), value: self.viewModel.notificationPreference != nil)
             }
+            .animation(.snappy(duration: 0.25), value: self.viewModel.notificationPreference != nil)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
     }
 
     /// The description's first lines. Where YouTube has an About panel for the channel, they
@@ -151,7 +211,8 @@ private struct ChannelContent: View {
                 Button {
                     self.showsAbout = true
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
+                    // "more" at the end of the text's last line, not on a line of its own.
+                    HStack(alignment: .lastTextBaseline, spacing: 6) {
                         Text(text)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
@@ -159,6 +220,7 @@ private struct ChannelContent: View {
                         Text(self.moreText)
                             .fontWeight(.semibold)
                             .foregroundStyle(.primary)
+                            .fixedSize()
                     }
                     .font(.footnote)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -220,48 +282,47 @@ private struct ChannelContent: View {
             .filter { !$0.isEmpty && seen.insert($0).inserted }
     }
 
+    private var handle: String? {
+        self.facts.first { $0.hasPrefix("@") }
+    }
+
+    /// Subscribers and videos: the facts that are not the handle.
+    private var counts: [String] {
+        self.facts.filter { !$0.hasPrefix("@") }
+    }
+
     /// The tabs this page can show: Home repeats the first page of Videos.
     private var listedTabs: [YouTubeChannelTab] {
         self.detail.tabs.filter { $0.kind != .home }
     }
 
-    private var tabPicker: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 8) {
-                ForEach(self.listedTabs) { tab in
-                    let isSelected = self.selectedTab?.id == tab.id
-                    Button(tab.title) {
-                        Task { await self.viewModel.select(tab) }
-                    }
-                    .buttonStyle(.glass)
-                    .tint(isSelected ? Color.accentColor : nil)
-                    .accessibilityAddTraits(isSelected ? .isSelected : [])
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .scrollIndicators(.hidden)
+    /// The orders the videos of the tab in use can be put in.
+    private var sortOptions: [YouTubeChannelSortOption] {
+        guard let tab = self.selectedTab, let page = self.viewModel.page(for: tab) else { return [] }
+        return page.sortOptions
     }
 
-    /// The tab's sorts and filters, as YouTube lays them out: a chip for each sort, or, on a
-    /// channel that offers filters, the sorts in one drop-down chip with the filters beside it.
-    private func chips(for page: YouTubeChannelTabPage) -> some View {
+    /// The tabs, and at the row's end the order the videos of the one in use are in.
+    private var tabBar: some View {
+        let sorts = self.sortOptions
+        return ChannelTabBar(tabs: self.listedTabs, selectedID: self.selectedTab?.id) { tab in
+            Task { await self.viewModel.select(tab) }
+        } trailing: {
+            if sorts.count > 1 {
+                self.sortMenu(sorts)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.smooth(duration: 0.2), value: sorts.count > 1)
+    }
+
+    /// The filters a channel offers for the tab, a chip each.
+    private func filterChips(_ options: [YouTubeChannelFilterOption]) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                if page.filterOptions.isEmpty {
-                    ForEach(page.sortOptions) { option in
-                        Chip(title: option.title, isSelected: option.isSelected) {
-                            Task { await self.viewModel.selectSort(option) }
-                        }
-                    }
-                } else {
-                    if page.sortOptions.count > 1 {
-                        self.sortMenu(page.sortOptions)
-                    }
-                    ForEach(page.filterOptions) { option in
-                        Chip(title: option.title, isSelected: option.isSelected) {
-                            Task { await self.viewModel.selectFilter(option) }
-                        }
+                ForEach(options) { option in
+                    Chip(title: option.title, isSelected: option.isSelected) {
+                        Task { await self.viewModel.selectFilter(option) }
                     }
                 }
             }
@@ -272,7 +333,7 @@ private struct ChannelContent: View {
         .padding(.vertical, -Chip.reach)
     }
 
-    /// Latest, Popular, Oldest in a drop-down named after the one in use.
+    /// Latest, Popular, Oldest: the one in use, in words, and the others in its menu.
     private func sortMenu(_ options: [YouTubeChannelSortOption]) -> some View {
         let selectedTitle = options.first(where: \.isSelected)?.title ?? options.first?.title ?? ""
         return Menu {
@@ -288,7 +349,20 @@ private struct ChannelContent: View {
                 }
             }
         } label: {
-            ChipLabel(title: selectedTitle, isSelected: false, opensMenu: true)
+            HStack(spacing: 5) {
+                Image(systemName: "arrow.up.arrow.down")
+                    .imageScale(.small)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(selectedTitle)
+                    .lineLimit(1)
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(.primary)
+            .frame(height: ChannelTabMetrics.height)
+            .padding(.leading, 12)
+            .padding(.trailing, 16)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Sort Order"))
@@ -308,11 +382,11 @@ private struct ChannelContent: View {
     private var tabContent: some View {
         if let tab = self.selectedTab {
             if let page = self.viewModel.page(for: tab) {
-                // A sort or filter just picked: its chip is selected already, and what is
+                // A sort or filter just picked: it is marked as picked already, and what is
                 // listed belongs to the pick before it until the new videos come.
                 let isApplyingPick = self.viewModel.isApplyingPick(for: tab)
-                if page.sortOptions.count > 1 || !page.filterOptions.isEmpty {
-                    self.chips(for: page)
+                if !page.filterOptions.isEmpty {
+                    self.filterChips(page.filterOptions)
                 }
                 VStack(alignment: .leading, spacing: 18) {
                     if !page.playlists.isEmpty {
@@ -365,29 +439,138 @@ private struct ChannelContent: View {
     }
 }
 
+// MARK: - ChannelTabMetrics
+
+private enum ChannelTabMetrics {
+    /// The height of the tabs' row: what a finger needs.
+    static let height: CGFloat = 44
+}
+
+// MARK: - ChannelTabBar
+
+/// A channel's tabs as words in a row over a hairline, with a line of the app's color under the
+/// one in use; the line slides to the next one picked. At the row's end stands what the caller
+/// puts there: the order the tab's videos are in.
+///
+/// Words, and not capsules: the page's capsule is Subscribe.
+private struct ChannelTabBar<Trailing: View>: View {
+    let tabs: [YouTubeChannelTab]
+    let selectedID: String?
+    let select: (YouTubeChannelTab) -> Void
+    @ViewBuilder let trailing: Trailing
+
+    @Namespace private var line
+
+    var body: some View {
+        HStack(spacing: 0) {
+            // Sideways, for a channel with more tabs than the screen is wide.
+            ScrollView(.horizontal) {
+                HStack(spacing: 24) {
+                    ForEach(self.tabs) { tab in
+                        self.button(for: tab)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .animation(.snappy(duration: 0.3), value: self.selectedID)
+            }
+            .scrollIndicators(.hidden)
+            self.trailing
+        }
+        .background(alignment: .bottom) {
+            Divider()
+        }
+    }
+
+    private func button(for tab: YouTubeChannelTab) -> some View {
+        let isSelected = tab.id == self.selectedID
+        return Button {
+            self.select(tab)
+        } label: {
+            Text(tab.title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(isSelected ? .primary : .secondary)
+                .frame(height: ChannelTabMetrics.height)
+                .overlay(alignment: .bottom) {
+                    if isSelected {
+                        Capsule()
+                            .fill(PackageResourceLookup.brandAccent)
+                            .frame(height: 3)
+                            .matchedGeometryEffect(id: "line", in: self.line)
+                    }
+                }
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
 // MARK: - SubscribeButton
 
-/// Subscribe, or Subscribed with a way back.
+/// Subscribe, or Subscribed with a way back: a small capsule beside a channel's name, or, on the
+/// channel's own page, the page's one wide button.
 struct SubscribeButton: View {
     let isSubscribed: Bool
+    /// As wide as it is let be and as high as a bar's control: the channel's own page.
+    var isWide = false
     let toggle: () async -> Void
 
     @State private var isWorking = false
 
     var body: some View {
-        Button {
-            guard !self.isWorking else { return }
-            self.isWorking = true
-            Task {
-                await self.toggle()
-                self.isWorking = false
+        if self.isWide {
+            Button(action: self.run) {
+                self.wideLabel
             }
-        } label: {
-            Text(self.isSubscribed ? String(localized: "Subscribed") : String(localized: "Subscribe"))
-                .font(.subheadline.weight(.semibold))
+            .buttonStyle(.plain)
+            .disabled(self.isWorking)
+        } else {
+            Button(action: self.run) {
+                Text(self.title)
+                    .font(.subheadline.weight(.semibold))
+            }
+            .buttonStyle(self.isSubscribed ? SubscribeButtonStyle.subscribed : SubscribeButtonStyle.subscribe)
+            .disabled(self.isWorking)
         }
-        .buttonStyle(self.isSubscribed ? SubscribeButtonStyle.subscribed : SubscribeButtonStyle.subscribe)
-        .disabled(self.isWorking)
+    }
+
+    private var title: String {
+        self.isSubscribed ? String(localized: "Subscribed") : String(localized: "Subscribe")
+    }
+
+    /// Glass in the app's color while it asks; plain glass with a checkmark once the answer
+    /// is yes.
+    private var wideLabel: some View {
+        HStack(spacing: 6) {
+            if self.isSubscribed {
+                Image(systemName: "checkmark")
+                    .font(.footnote.weight(.bold))
+                    .transition(.scale(scale: 0.5).combined(with: .opacity))
+                    .accessibilityHidden(true)
+            }
+            Text(self.title)
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(self.isSubscribed ? Color.primary : Color.white)
+        .frame(maxWidth: .infinity)
+        .frame(height: BarControl.height)
+        .glassEffect(
+            self.isSubscribed ? .regular.interactive() : .regular.tint(PackageResourceLookup.brandAccent).interactive(),
+            in: .capsule
+        )
+        .contentShape(.capsule)
+        .opacity(self.isWorking ? 0.6 : 1)
+        .animation(.snappy(duration: 0.25), value: self.isSubscribed)
+        .animation(.snappy(duration: 0.25), value: self.isWorking)
+    }
+
+    private func run() {
+        guard !self.isWorking else { return }
+        self.isWorking = true
+        Task {
+            await self.toggle()
+            self.isWorking = false
+        }
     }
 }
 
