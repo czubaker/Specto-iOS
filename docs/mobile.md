@@ -211,6 +211,12 @@ screen may be stopped at any moment. The own player needs none of this.
 video; it is handed `engine` and `surfaceRevision` as values, so change `surfaceRevision` whenever
 the drawing view may be a new one. ADR-0066 has the reasons, and what YouTube refuses.
 
+The controls go a few seconds after the last touch of a playing video, but not while the gear's
+menu is open: they stay until it closes, and the count starts again then. The gear is a UIKit
+button for that (`PlaybackOptionsButton`): a `UIControl` is told when its menu opens and closes
+(`contextMenuInteraction(_:willDisplayMenuFor:animator:)` and `…willEndFor…`), and SwiftUI's
+`Menu` tells nothing. A control over the video that opens a menu of its own needs the same.
+
 The video's page (`WatchPage`) covers the tabs and is put away into the mini player by
 `WatchPageDrag` and `MiniPlayerMorph`. To see such a move, record it: start
 `xcrun simctl io <device> recordVideo --codec h264 move.mov`, drag with the simulator tool's
@@ -286,6 +292,10 @@ app on glass of one height, `BarControl.height`, with the bar's own glass turned
 picture came out an oval, and drawn apart from it at another size it stood beside a taller
 button. A new control for that row goes through the same modifier.
 
+What goes on that glass is a symbol, a picture, or a symbol and a text in an `HStack`: not a
+`Label`. The switch was a `Label` with `.labelStyle(.titleAndIcon)` at first, and in the bar it came
+out as the symbol alone in a corner of the glass (seen on an iPhone, 2026-12-10).
+
 ## Carried over from the Mac on 2026-12-10
 
 Each of these uses the Mac's own model or view where it compiles on the phone, and none has been
@@ -293,7 +303,7 @@ seen on a screen by me: they compile, and the build was installed on the iPhone.
 
 | What | Where | Shared with the Mac |
 |------|-------|---------------------|
-| Sleep timer | The gear's menu on a video, a moon on the music player's page | `SleepTimer`, `SleepTimerMenuContent` |
+| Sleep timer | The gear's menu on a video (its choices made again for UIKit's menu, `PlaybackOptionsMenu.swift`), a moon on the music player's page | `SleepTimer`, `SleepTimerMenuContent` |
 | Lyrics from LRCLib | A sheet from the music player's page and from a video's actions (`LyricsSheet`) | `YouTubeLyricsViewModel`, `SyncedLyricsDisplayView` |
 | Notifications | A bell on Home with a red dot, the inbox in a sheet (`NotificationsScreen.swift`) | `YouTubeNotificationsViewModel` |
 | Explore | A page under You, and a choice for the tab bar (`ExploreScreen`) | `YouTubeExploreViewModel` |

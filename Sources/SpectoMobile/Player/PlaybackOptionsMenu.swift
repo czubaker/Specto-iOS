@@ -1,73 +1,196 @@
 import SwiftUI
+import UIKit
 
-// MARK: - PlaybackOptionsMenu
+// MARK: - PlaybackOptionsButton
 
-/// Speed, quality, captions and audio track, as the player reports them for the current video,
-/// and the sleep timer.
-struct PlaybackOptionsMenu: View {
-    @Environment(YouTubePlayerService.self) private var player
+/// The gear over the video. Its menu has speed, quality, captions and audio track, as the player
+/// reports them for the current video, and the sleep timer.
+///
+/// A UIKit button, because the controls over the video stay for as long as the menu is open,
+/// and only UIKit says when a menu opens and when it closes: SwiftUI's `Menu` does not.
+struct PlaybackOptionsButton: UIViewRepresentable {
+    let player: YouTubePlayerService
+    /// Called with true as the menu opens and with false as it closes.
+    let onMenuVisibilityChange: (Bool) -> Void
 
-    @State private var sleepTimer = SleepTimer.shared
+    func makeUIView(context _: Context) -> MenuReportingButton {
+        let button = MenuReportingButton(type: .system)
+        let symbol = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+        button.setImage(UIImage(systemName: "gearshape.fill", withConfiguration: symbol), for: .normal)
+        button.tintColor = .white
+        button.showsMenuAsPrimaryAction = true
+        button.accessibilityLabel = String(localized: "Video Settings")
+        let player = self.player
+        // Made anew each time the menu opens, from what the player reports then.
+        button.menu = UIMenu(children: [
+            UIDeferredMenuElement.uncached { completion in
+                completion(PlaybackOptions.elements(player: player))
+            },
+        ])
+        button.onMenuVisibilityChange = self.onMenuVisibilityChange
+        return button
+    }
 
-    var body: some View {
-        if !self.player.playbackRateOptions.isEmpty {
-            Picker(selection: Binding(
-                get: { self.player.playbackRate },
-                set: { self.player.selectPlaybackRate($0) }
-            )) {
-                ForEach(self.player.playbackRateOptions, id: \.self) { rate in
-                    Text(YouTubePlaybackRate.displayName(for: rate)).tag(rate)
+    func updateUIView(_ button: MenuReportingButton, context _: Context) {
+        button.onMenuVisibilityChange = self.onMenuVisibilityChange
+    }
+
+    func sizeThatFits(_: ProposedViewSize, uiView _: MenuReportingButton, context _: Context) -> CGSize? {
+        CGSize(width: 44, height: 44)
+    }
+}
+
+// MARK: - MenuReportingButton
+
+/// A button that says when its menu opens and when it closes.
+final class MenuReportingButton: UIButton {
+    var onMenuVisibilityChange: ((Bool) -> Void)?
+
+    override func contextMenuInteraction(
+        _ interaction: UIContextMenuInteraction,
+        willDisplayMenuFor configuration: UIContextMenuConfiguration,
+        animator: (any UIContextMenuInteractionAnimating)?
+    ) {
+        super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
+        self.onMenuVisibilityChange?(true)
+    }
+
+    override func contextMenuInteraction(
+        _ interaction: UIContextMenuInteraction,
+        willEndFor configuration: UIContextMenuConfiguration,
+        animator: (any UIContextMenuInteractionAnimating)?
+    ) {
+        super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        self.onMenuVisibilityChange?(false)
+    }
+}
+
+// MARK: - PlaybackOptions
+
+/// What the gear's menu holds.
+@MainActor
+private enum PlaybackOptions {
+    /// One choice of a submenu: its name, whether it is the one in force, and what picks it.
+    struct Choice {
+        let title: String
+        let isOn: Bool
+        let pick: () -> Void
+    }
+
+    static func elements(player: YouTubePlayerService) -> [UIMenuElement] {
+        var elements: [UIMenuElement] = []
+        if !player.playbackRateOptions.isEmpty {
+            elements.append(self.submenu(
+                String(localized: "Playback speed"),
+                systemImage: "gauge.with.dots.needle.67percent",
+                choices: player.playbackRateOptions.map { rate in
+                    Choice(title: YouTubePlaybackRate.displayName(for: rate), isOn: rate == player.playbackRate) {
+                        player.selectPlaybackRate(rate)
+                    }
                 }
-            } label: {
-                Label(String(localized: "Playback speed"), systemImage: "gauge.with.dots.needle.67percent")
-            }
-            .pickerStyle(.menu)
+            ))
         }
-        if !self.player.qualityLevels.isEmpty {
-            Picker(selection: Binding(
-                get: { self.player.currentQuality ?? "" },
-                set: { self.player.selectQuality($0) }
-            )) {
-                ForEach(self.player.qualityLevels, id: \.self) { level in
-                    Text(YouTubeQuality.displayName(for: level)).tag(level)
+        if !player.qualityLevels.isEmpty {
+            elements.append(self.submenu(
+                String(localized: "Video quality"),
+                systemImage: "sparkles.tv",
+                choices: player.qualityLevels.map { level in
+                    Choice(title: YouTubeQuality.displayName(for: level), isOn: level == player.currentQuality) {
+                        player.selectQuality(level)
+                    }
                 }
-            } label: {
-                Label(String(localized: "Video quality"), systemImage: "sparkles.tv")
-            }
-            .pickerStyle(.menu)
+            ))
         }
-        if !self.player.captionTracks.isEmpty {
-            Picker(selection: Binding(
-                get: { self.player.activeCaptionLanguageCode ?? "" },
-                set: { self.player.selectCaptionTrack(languageCode: $0.isEmpty ? nil : $0) }
-            )) {
-                Text(String(localized: "Off")).tag("")
-                ForEach(self.player.captionTracks) { track in
-                    Text(track.displayName).tag(track.languageCode)
+        if !player.captionTracks.isEmpty {
+            let off = Choice(title: String(localized: "Off"), isOn: player.activeCaptionLanguageCode == nil) {
+                player.selectCaptionTrack(languageCode: nil)
+            }
+            elements.append(self.submenu(
+                String(localized: "Closed captions"),
+                systemImage: "captions.bubble",
+                choices: [off] + player.captionTracks.map { track in
+                    Choice(title: track.displayName, isOn: track.languageCode == player.activeCaptionLanguageCode) {
+                        player.selectCaptionTrack(languageCode: track.languageCode)
+                    }
                 }
-            } label: {
-                Label(String(localized: "Closed captions"), systemImage: "captions.bubble")
-            }
-            .pickerStyle(.menu)
+            ))
         }
-        if self.player.audioTracks.count > 1 {
-            Picker(selection: Binding(
-                get: { self.player.activeAudioTrackID ?? "" },
-                set: { self.player.selectAudioTrack(id: $0) }
-            )) {
-                ForEach(self.player.audioTracks) { track in
-                    Text(track.displayName).tag(track.id)
+        if player.audioTracks.count > 1 {
+            elements.append(self.submenu(
+                String(localized: "Audio track"),
+                systemImage: "waveform",
+                choices: player.audioTracks.map { track in
+                    Choice(title: track.displayName, isOn: track.id == player.activeAudioTrackID) {
+                        player.selectAudioTrack(id: track.id)
+                    }
                 }
-            } label: {
-                Label(String(localized: "Audio track"), systemImage: "waveform")
+            ))
+        }
+        elements.append(self.sleepTimer())
+        return elements
+    }
+
+    /// A submenu of choices of which one is in force, named under the submenu's title: what a
+    /// SwiftUI picker is in a menu.
+    private static func submenu(_ title: String, systemImage: String, choices: [Choice]) -> UIMenu {
+        let menu = UIMenu(
+            title: title,
+            image: UIImage(systemName: systemImage),
+            children: choices.map { choice in
+                UIAction(title: choice.title, state: choice.isOn ? .on : .off) { _ in
+                    choice.pick()
+                }
             }
-            .pickerStyle(.menu)
+        )
+        menu.subtitle = choices.first(where: \.isOn)?.title
+        return menu
+    }
+
+    /// The sleep timer's choices, as `SleepTimerMenuContent` has them: the one in force is
+    /// checked, and picking it again turns the timer off.
+    private static func sleepTimer() -> UIMenu {
+        let timer = SleepTimer.shared
+        let endOfItem = timer.nowPlaying?()?.isVideo == true
+            ? String(localized: "When the Current Video Ends")
+            : String(localized: "When the Current Track Ends")
+        var settings: [(title: String, setting: SleepTimer.Setting)] = SleepTimer.presets.map { minutes in
+            (title: SleepTimer.title(forMinutes: minutes), setting: SleepTimer.Setting.minutes(minutes))
         }
-        Menu {
-            SleepTimerMenuContent()
-        } label: {
-            Label(String(localized: "Sleep Timer"), systemImage: self.sleepTimer.isActive ? "moon.zzz.fill" : "moon.zzz")
+        settings.append((title: endOfItem, setting: SleepTimer.Setting.endOfItem))
+        let choices = settings.map { item in
+            UIAction(title: item.title, state: timer.setting == item.setting ? .on : .off) { _ in
+                if timer.setting == item.setting {
+                    timer.cancel()
+                } else {
+                    timer.start(item.setting)
+                }
+            }
         }
+
+        var children: [UIMenuElement] = []
+        if timer.isActive {
+            let turnOff = UIAction(title: String(localized: "Turn Off Sleep Timer")) { _ in
+                timer.cancel()
+            }
+            children.append(UIMenu(options: .displayInline, children: [turnOff]))
+        }
+        children.append(UIMenu(options: .displayInline, children: choices))
+
+        let menu = UIMenu(
+            title: String(localized: "Sleep Timer"),
+            image: UIImage(systemName: timer.isActive ? "moon.zzz.fill" : "moon.zzz"),
+            children: children
+        )
+        // What the timer is set to, under the title.
+        switch timer.setting {
+        case nil:
+            break
+        case .minutes:
+            menu.subtitle = timer.remaining.map { String(localized: "Pausing in \(SleepTimer.formatted($0))") }
+        case .endOfItem:
+            menu.subtitle = endOfItem
+        }
+        return menu
     }
 }
 

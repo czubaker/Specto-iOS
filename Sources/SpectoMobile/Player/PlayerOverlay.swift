@@ -21,6 +21,8 @@ struct PlayerOverlay: View {
     @State private var controlsVisible = true
     @State private var hideTask: Task<Void, Never>?
     @State private var scrubPosition: Double?
+    /// The gear's menu is open: the controls stay for as long as it is.
+    @State private var isChoosingOptions = false
     @State private var seekFlash: SeekFlash?
     @State private var isBoosting = false
 
@@ -144,7 +146,7 @@ struct PlayerOverlay: View {
     // MARK: State
 
     private var showsControls: Bool {
-        self.controlsVisible || self.scrubPosition != nil
+        self.controlsVisible || self.scrubPosition != nil || self.isChoosingOptions
     }
 
     private var isWaiting: Bool {
@@ -170,13 +172,25 @@ struct PlayerOverlay: View {
         self.scheduleHide()
     }
 
-    /// Hides the controls after a few seconds of a playing video left alone.
+    /// Hides the controls after a few seconds of a playing video left alone. An open menu of
+    /// the gear is not that: the count starts again when the menu closes.
     private func scheduleHide() {
         self.hideTask?.cancel()
         self.hideTask = Task {
             try? await Task.sleep(for: .seconds(3.5))
-            guard !Task.isCancelled, self.player.isPlaying, self.scrubPosition == nil else { return }
+            guard !Task.isCancelled, self.player.isPlaying, self.scrubPosition == nil, !self.isChoosingOptions
+            else { return }
             self.controlsVisible = false
+        }
+    }
+
+    private func optionsMenu(isOpen: Bool) {
+        self.isChoosingOptions = isOpen
+        if isOpen {
+            self.hideTask?.cancel()
+            self.controlsVisible = true
+        } else {
+            self.scheduleHide()
         }
     }
 
@@ -325,16 +339,10 @@ struct PlayerOverlay: View {
                     self.scheduleHide()
                 }
             }
-            Menu {
-                PlaybackOptionsMenu()
-            } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect)
+            PlaybackOptionsButton(player: self.player) { isOpen in
+                self.optionsMenu(isOpen: isOpen)
             }
-            .accessibilityLabel(String(localized: "Video Settings"))
+            .frame(width: 44, height: 44)
         }
         .padding(.horizontal, 4)
     }

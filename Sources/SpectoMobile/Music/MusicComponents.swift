@@ -219,16 +219,22 @@ struct ModeToolbarItem: ToolbarContent {
                     self.router.selectedTab = showsMusic ? .musicHome : .home
                 }
             } label: {
-                Label(
-                    self.settings.showsMusic ? String(localized: "Music") : String(localized: "YouTube"),
-                    systemImage: self.settings.showsMusic ? "music.note" : "play.rectangle.fill"
-                )
-                .labelStyle(.titleAndIcon)
+                // A symbol and a text side by side, not a `Label`: in a bar a label came out
+                // as the symbol alone, pushed into a corner of the glass (seen on an iPhone,
+                // 2026-12-10), whatever style it asked for.
+                HStack(spacing: 6) {
+                    Image(systemName: self.settings.showsMusic ? "music.note" : "play.rectangle.fill")
+                        .contentTransition(.symbolEffect(.replace))
+                    Text(self.settings.showsMusic ? String(localized: "Music") : String(localized: "YouTube"))
+                        .lineLimit(1)
+                }
                 .font(.subheadline.weight(.semibold))
-                .contentTransition(.symbolEffect(.replace))
+                .foregroundStyle(.primary)
+                .fixedSize()
                 .barControlGlass(isRound: false)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(self.settings.showsMusic ? String(localized: "Music") : String(localized: "YouTube"))
             .accessibilityHint(self.settings.showsMusic ? String(localized: "YouTube") : String(localized: "Music"))
         }
         // Drawn here, at the height of the account picture across the bar (`BarControl`).
