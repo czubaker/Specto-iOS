@@ -57,6 +57,8 @@ struct ChannelScreen: View {
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityHidden(!self.showsBarTitle)
             }
+            // No glass of the bar's under a title that is not shown.
+            .sharedBackgroundVisibility(.hidden)
         }
         .task {
             if self.viewModel == nil {
@@ -359,7 +361,7 @@ private struct ChannelContent: View {
             }
             .font(.subheadline.weight(.medium))
             .foregroundStyle(.primary)
-            .frame(height: ChannelTabMetrics.height)
+            .frame(minHeight: ChannelTabMetrics.height)
             .padding(.leading, 12)
             .padding(.trailing, 16)
             .contentShape(.rect)
@@ -442,7 +444,7 @@ private struct ChannelContent: View {
 // MARK: - ChannelTabMetrics
 
 private enum ChannelTabMetrics {
-    /// The height of the tabs' row: what a finger needs.
+    /// The least height of the tabs' row: what a finger needs. Larger text makes it higher.
     static let height: CGFloat = 44
 }
 
@@ -489,7 +491,7 @@ private struct ChannelTabBar<Trailing: View>: View {
             Text(tab.title)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(isSelected ? .primary : .secondary)
-                .frame(height: ChannelTabMetrics.height)
+                .frame(minHeight: ChannelTabMetrics.height)
                 .overlay(alignment: .bottom) {
                     if isSelected {
                         Capsule()
@@ -511,7 +513,8 @@ private struct ChannelTabBar<Trailing: View>: View {
 /// channel's own page, the page's one wide button.
 struct SubscribeButton: View {
     let isSubscribed: Bool
-    /// As wide as it is let be and as high as a bar's control: the channel's own page.
+    /// As wide as it is let be and as high as a bar's control, or as larger text needs: the
+    /// channel's own page.
     var isWide = false
     let toggle: () async -> Void
 
@@ -552,8 +555,8 @@ struct SubscribeButton: View {
         }
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(self.isSubscribed ? Color.primary : Color.white)
-        .frame(maxWidth: .infinity)
-        .frame(height: BarControl.height)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: BarControl.height)
         .glassEffect(
             self.isSubscribed ? .regular.interactive() : .regular.tint(PackageResourceLookup.brandAccent).interactive(),
             in: .capsule

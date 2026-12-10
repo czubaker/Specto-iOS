@@ -143,6 +143,8 @@ struct ChannelNotificationsMenu: View {
                 .font(.body.weight(.medium))
                 .foregroundStyle(.primary)
                 .contentTransition(.symbolEffect(.replace))
+                // The circle keeps its size, so the bell stops growing where it would leave it.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .barControlGlass(isRound: true)
         }
         .buttonStyle(.plain)
