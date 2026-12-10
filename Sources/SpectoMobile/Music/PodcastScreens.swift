@@ -172,12 +172,13 @@ struct PodcastEpisodeMenuItems: View {
         if self.showsViewPodcast, let showId = self.episode.showBrowseId, let showTitle = self.episode.showTitle {
             Section {
                 Button(String(localized: "View Podcast"), systemImage: "mic") {
+                    // Without the episode's picture: the show's page has the show's own cover.
                     self.router.open(.podcastShow(PodcastShow(
                         id: showId,
                         title: showTitle,
                         author: nil,
                         description: nil,
-                        thumbnailURL: self.episode.thumbnailURL,
+                        thumbnailURL: nil,
                         episodeCount: nil
                     )))
                 }
@@ -252,7 +253,9 @@ struct PodcastShowScreen: View {
         ScrollView {
             LazyVStack(spacing: 22) {
                 self.header(episodes: episodes)
-                VStack(alignment: .leading, spacing: 14) {
+                // Lazy, so that the end of the list asks for the next page when it is reached,
+                // not when the page opens.
+                LazyVStack(alignment: .leading, spacing: 14) {
                     if self.loader.value != nil {
                         self.episodeList(episodes)
                     } else {
