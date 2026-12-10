@@ -353,12 +353,18 @@ private struct WatchChannelRow: View {
 // MARK: - WatchChapters
 
 /// The video's chapters in a row; a tap goes to one, and the one playing is marked.
+///
+/// Each has its picture only where the pictures differ. YouTube gives every chapter of a fresh
+/// video or a stream the video's own picture, and a row of one picture three times over said
+/// nothing and took a third of the screen (seen on an iPhone, 2026-12-10): there the chapters are
+/// their time and title on a card.
 private struct WatchChapters: View {
     @Environment(YouTubePlayerService.self) private var player
 
     var body: some View {
         let chapters = self.player.chapters
         let current = chapters.last { $0.startTime <= self.player.progress }
+        let showsPictures = Set(chapters.compactMap(\.thumbnailURL)).count > 1
         VStack(alignment: .leading, spacing: 10) {
             Text(String(localized: "Chapters"))
                 .font(.headline)
@@ -366,7 +372,7 @@ private struct WatchChapters: View {
                 ScrollView(.horizontal) {
                     LazyHStack(alignment: .top, spacing: 12) {
                         ForEach(chapters) { chapter in
-                            ChapterCard(chapter: chapter, isCurrent: chapter.id == current?.id) {
+                            ChapterCard(chapter: chapter, isCurrent: chapter.id == current?.id, showsPicture: showsPictures) {
                                 self.player.seek(to: chapter.startTime)
                             }
                             .id(chapter.id)
@@ -391,32 +397,64 @@ private struct WatchChapters: View {
 private struct ChapterCard: View {
     let chapter: YouTubeChapter
     let isCurrent: Bool
+    let showsPicture: Bool
     let action: () -> Void
+
+    private static let width: CGFloat = 150
 
     var body: some View {
         Button(action: self.action) {
-            VStack(alignment: .leading, spacing: 6) {
-                RemoteImage(url: self.chapter.thumbnailURL, targetSize: CGSize(width: 150, height: 84))
-                    .frame(width: 150, height: 84)
-                    .clipShape(.rect(cornerRadius: 10))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 10)
-                            .strokeBorder(PackageResourceLookup.brandAccent, lineWidth: self.isCurrent ? 2.5 : 0)
-                    }
-                Text(self.chapter.timeText ?? PlaybackTime.text(self.chapter.startTime))
-                    .font(.caption2.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(self.isCurrent ? AnyShapeStyle(PackageResourceLookup.brandAccent) : AnyShapeStyle(.secondary))
-                Text(self.chapter.title)
-                    .font(.caption.weight(.medium))
-                    .lineLimit(2)
-                    .multilineTextAlignment(.leading)
+            if self.showsPicture {
+                VStack(alignment: .leading, spacing: 6) {
+                    RemoteImage(url: self.chapter.thumbnailURL, targetSize: CGSize(width: Self.width, height: 84))
+                        .frame(width: Self.width, height: 84)
+                        .clipShape(.rect(cornerRadius: 10))
+                        .overlay {
+                            self.mark(cornerRadius: 10)
+                        }
+                    self.time
+                    self.title
+                }
+                .frame(width: Self.width, alignment: .leading)
+                .contentShape(.rect)
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    self.time
+                    // Two lines kept for every title, so the cards of a row are one height.
+                    self.title
+                        .lineLimit(2, reservesSpace: true)
+                }
+                .padding(12)
+                .frame(width: Self.width, alignment: .leading)
+                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 14))
+                .overlay {
+                    self.mark(cornerRadius: 14)
+                }
+                .contentShape(.rect(cornerRadius: 14))
             }
-            .frame(width: 150, alignment: .leading)
-            .contentShape(.rect)
         }
         .buttonStyle(.pressable)
         .accessibilityAddTraits(self.isCurrent ? .isSelected : [])
+    }
+
+    private var time: some View {
+        Text(self.chapter.timeText ?? PlaybackTime.text(self.chapter.startTime))
+            .font(.caption2.weight(.semibold))
+            .monospacedDigit()
+            .foregroundStyle(self.isCurrent ? AnyShapeStyle(PackageResourceLookup.brandAccent) : AnyShapeStyle(.secondary))
+    }
+
+    private var title: some View {
+        Text(self.chapter.title)
+            .font(.caption.weight(.medium))
+            .lineLimit(2)
+            .multilineTextAlignment(.leading)
+    }
+
+    /// The line around the chapter that is playing.
+    private func mark(cornerRadius: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: cornerRadius)
+            .strokeBorder(PackageResourceLookup.brandAccent, lineWidth: self.isCurrent ? 2.5 : 0)
     }
 }
 
@@ -526,15 +564,14 @@ private struct ExpandableText: View {
         }
     }
 
-    /// The text as one paragraph, for the folded card to show the start of. Shown as written,
-    /// an empty line among the first three took one of the three lines and stood as a hole at
-    /// the foot of the card (seen on an iPhone, 2026-12-10). All of the text, so the card ends
-    /// in an ellipsis wherever there is more, and VoiceOver reads what it read before.
+    /// The text as one paragraph, one space between its words, for the folded card to show the
+    /// start of. Shown as written, an empty line among the first three took one of the three
+    /// lines and stood as a hole at the foot of the card (seen on an iPhone, 2026-12-10). All of
+    /// the text, so the card ends in an ellipsis wherever there is more, and VoiceOver reads
+    /// what it read before.
     private var preview: String {
         self.text
-            .split(whereSeparator: \.isNewline)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
+            .split(whereSeparator: \.isWhitespace)
             .joined(separator: " ")
     }
 

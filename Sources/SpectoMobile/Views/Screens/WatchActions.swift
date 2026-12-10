@@ -2,12 +2,13 @@ import SwiftUI
 
 // MARK: - WatchActions
 
-/// What can be done with the video, in a row of symbols on glass, without words: Like and
-/// Dislike as one control, then Share, Watch Later, Add to Playlist, Lyrics, and the music
-/// player's page. A symbol that is on is filled and takes the app's color.
+/// What can be done with the video, as symbols without words on two pieces of glass that
+/// together are as wide as the page's cards: Like and Dislike on one, and on the other Share,
+/// Watch Later, Add to Playlist, Lyrics, and the music player's page. A symbol that is on is
+/// filled and takes the app's color.
 ///
-/// The row is as wide as the page's cards where it fits: it starts under the channel's picture
-/// and ends under Subscribe. Where it does not fit, it goes sideways.
+/// A circle of glass for each symbol was tried first (2026-12-10): on the phone they stood as
+/// small dots with wide gaps between them, and the row ended short of the page's edge.
 struct WatchActions: View {
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AuthService.self) private var authService
@@ -18,16 +19,30 @@ struct WatchActions: View {
     @State private var showsPlaylists = false
     @State private var showsLyrics = false
 
+    /// A symbol's share of the glass where the glass is no wider than its symbols need.
+    fileprivate static let cell: CGFloat = 54
+    /// The least height of the glass; larger text makes it higher.
+    fileprivate static let height: CGFloat = 46
+    /// The second piece of glass fills the page's width from this many symbols; fewer would
+    /// stand too far apart on it.
+    private static let fillsFrom = 4
+    /// A symbol's widest share of glass that fills the width: a wide screen leaves the rest.
+    private static let widestCell: CGFloat = 72
+
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            self.row
-            // A screen too narrow for all of them, or larger text.
-            ScrollView(.horizontal) {
-                self.row
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 10) {
+                if self.canChangeAccount {
+                    self.rating
+                        .transition(.opacity)
+                }
+                self.others
             }
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
         }
+        // Each symbol gives under the finger; the glass under them takes no touches.
+        .buttonStyle(.pressableSymbol)
+        // Larger text makes the symbols larger, up to where seven of them still fit a phone.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .animation(.snappy(duration: 0.25), value: self.canChangeAccount)
         .sheet(isPresented: self.$showsPlaylists) {
             AddToPlaylistSheet(video: self.video)
@@ -39,76 +54,23 @@ struct WatchActions: View {
         }
     }
 
-    private var row: some View {
-        GlassEffectContainer(spacing: WatchActionRow.narrowestGap) {
-            WatchActionRow {
-                self.controls
-            }
-            .buttonStyle(.plain)
-        }
-    }
-
-    @ViewBuilder
-    private var controls: some View {
-        if self.canChangeAccount {
-            self.rating
-        }
-        if let url = self.video.shareURL {
-            ShareLink(item: url) {
-                WatchActionSymbol(systemImage: "square.and.arrow.up")
-                    .watchActionGlass()
-            }
-            .accessibilityLabel(String(localized: "Share"))
-        }
-        if self.canChangeAccount {
-            let isSaved = self.player.isInWatchLater
-            Button {
-                Task { await self.player.toggleWatchLater() }
-            } label: {
-                WatchActionSymbol(systemImage: isSaved ? "clock.badge.checkmark.fill" : "clock", isOn: isSaved)
-                    .watchActionGlass()
-            }
-            .accessibilityLabel(String(localized: "Watch Later"))
-            .accessibilityAddTraits(isSaved ? .isSelected : [])
-        }
-        if self.authService.hasPersonalAccount {
-            Button {
-                self.showsPlaylists = true
-            } label: {
-                WatchActionSymbol(systemImage: "text.badge.plus")
-                    .watchActionGlass()
-            }
-            .accessibilityLabel(String(localized: "Add to Playlist"))
-        }
-        // A live video has no lyrics to follow.
-        if self.isCurrent, !self.video.isLive {
-            Button {
-                self.showsLyrics = true
-            } label: {
-                WatchActionSymbol(systemImage: "quote.bubble")
-                    .watchActionGlass()
-            }
-            .accessibilityLabel(String(localized: "Lyrics"))
-        }
-        // The same thing on the music player's page: its cover and the big buttons.
-        Button {
-            HapticService.toggle()
-            PlayerPageChoice.shared.pick(.music)
-        } label: {
-            WatchActionSymbol(systemImage: "music.note")
-                .watchActionGlass()
-        }
-        .accessibilityLabel(String(localized: "Music"))
-    }
-
     /// The rating and Watch Later are the player's to change, and it holds this page's video.
     private var canChangeAccount: Bool {
         self.authService.hasPersonalAccount && self.isCurrent
     }
 
-    /// Like and Dislike on one piece of glass, a hairline between them: one of them at most is
-    /// on. The glass lies under the two buttons and takes no touches of its own; each symbol
-    /// gives under the finger, as a symbol on its own does elsewhere.
+    private var hasLyrics: Bool {
+        // A live video has no lyrics to follow.
+        self.isCurrent && !self.video.isLive
+    }
+
+    /// How many symbols the second piece of glass holds.
+    private var otherCount: Int {
+        [self.video.shareURL != nil, self.canChangeAccount, self.authService.hasPersonalAccount, self.hasLyrics, true]
+            .count(where: \.self)
+    }
+
+    /// Like and Dislike, a hairline between them: one of them at most is on.
     private var rating: some View {
         let rating = self.player.currentRating
         return HStack(spacing: 0) {
@@ -116,7 +78,6 @@ struct WatchActions: View {
                 Task { await self.player.toggleLike() }
             } label: {
                 WatchActionSymbol(systemImage: rating == .like ? "hand.thumbsup.fill" : "hand.thumbsup", isOn: rating == .like)
-                    .contentShape(.rect)
             }
             .accessibilityLabel(String(localized: "Like"))
             .accessibilityAddTraits(rating == .like ? .isSelected : [])
@@ -131,83 +92,91 @@ struct WatchActions: View {
                     systemImage: rating == .dislike ? "hand.thumbsdown.fill" : "hand.thumbsdown",
                     isOn: rating == .dislike
                 )
-                .contentShape(.rect)
             }
             .accessibilityLabel(String(localized: "Dislike"))
             .accessibilityAddTraits(rating == .dislike ? .isSelected : [])
         }
-        .buttonStyle(.pressableSymbol)
         .glassEffect(.regular, in: .capsule)
     }
-}
 
-// MARK: - WatchActionRow
-
-/// A video's actions in a row. Five of them or more stand across all the width the row is
-/// given, the same gap between each two, so the row ends where the page's cards end; on a wide
-/// screen the gap stops growing and the row ends sooner. Fewer than five stand together at the
-/// leading edge.
-private struct WatchActionRow: Layout {
-    /// The gap the row needs at least: what it asks for when nobody says how wide it may be.
-    static let narrowestGap: CGFloat = 8
-    private static let widestGap: CGFloat = 18
-    /// The gap between actions too few to fill a row.
-    private static let fewGap: CGFloat = 10
-    private static let fillsFrom = 5
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache _: inout ()) -> CGSize {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let content = sizes.reduce(0) { $0 + $1.width }
-        let gap = Self.gap(in: proposal.width, content: content, count: sizes.count)
-        return CGSize(
-            width: content + gap * CGFloat(max(sizes.count - 1, 0)),
-            height: sizes.map(\.height).max() ?? 0
-        )
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal _: ProposedViewSize, subviews: Subviews, cache _: inout ()) {
-        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-        let content = sizes.reduce(0) { $0 + $1.width }
-        let gap = Self.gap(in: bounds.width, content: content, count: sizes.count)
-        var x = bounds.minX
-        for (subview, size) in zip(subviews, sizes) {
-            subview.place(at: CGPoint(x: x, y: bounds.midY), anchor: .leading, proposal: ProposedViewSize(size))
-            x += size.width + gap
+    /// Everything but the rating, each symbol with the same share of the glass. With four
+    /// symbols or more the glass takes the width the rating leaves, so the row ends where the
+    /// page's cards end; with fewer (no account) it is as wide as they need.
+    private var others: some View {
+        let fills = self.otherCount >= Self.fillsFrom
+        return HStack(spacing: 0) {
+            if let url = self.video.shareURL {
+                ShareLink(item: url) {
+                    WatchActionSymbol(systemImage: "square.and.arrow.up", fills: fills)
+                }
+                .accessibilityLabel(String(localized: "Share"))
+            }
+            if self.canChangeAccount {
+                let isSaved = self.player.isInWatchLater
+                Button {
+                    Task { await self.player.toggleWatchLater() }
+                } label: {
+                    WatchActionSymbol(
+                        systemImage: isSaved ? "clock.badge.checkmark.fill" : "clock",
+                        isOn: isSaved,
+                        fills: fills
+                    )
+                }
+                .accessibilityLabel(String(localized: "Watch Later"))
+                .accessibilityAddTraits(isSaved ? .isSelected : [])
+            }
+            if self.authService.hasPersonalAccount {
+                Button {
+                    self.showsPlaylists = true
+                } label: {
+                    WatchActionSymbol(systemImage: "text.badge.plus", fills: fills)
+                }
+                .accessibilityLabel(String(localized: "Add to Playlist"))
+            }
+            if self.hasLyrics {
+                Button {
+                    self.showsLyrics = true
+                } label: {
+                    WatchActionSymbol(systemImage: "quote.bubble", fills: fills)
+                }
+                .accessibilityLabel(String(localized: "Lyrics"))
+            }
+            // The same thing on the music player's page: its cover and the big buttons.
+            Button {
+                HapticService.toggle()
+                PlayerPageChoice.shared.pick(.music)
+            } label: {
+                WatchActionSymbol(systemImage: "music.note", fills: fills)
+            }
+            .accessibilityLabel(String(localized: "Music"))
         }
-    }
-
-    private static func gap(in width: CGFloat?, content: CGFloat, count: Int) -> CGFloat {
-        guard count >= self.fillsFrom else { return self.fewGap }
-        guard let width, width.isFinite else { return self.narrowestGap }
-        return min(Self.widestGap, max(Self.narrowestGap, (width - content) / CGFloat(count - 1)))
+        .frame(maxWidth: fills ? CGFloat(self.otherCount) * Self.widestCell : nil)
+        .glassEffect(.regular, in: .capsule)
     }
 }
 
 // MARK: - WatchActionSymbol
 
-/// One action's symbol, in the square every action of the row has: 44 points at the usual text
-/// size, and larger with larger text, as the words were that stood here.
+/// One action's symbol on its share of the glass, all of which takes the touch.
 private struct WatchActionSymbol: View {
     let systemImage: String
     var isOn = false
+    /// An equal share of glass that fills the width, and not a share of its own width.
+    var fills = false
 
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 44
+    @ScaledMetric(relativeTo: .title3) private var scaledHeight = WatchActions.height
 
     var body: some View {
         Image(systemName: self.systemImage)
-            .font(.body.weight(.medium))
+            .font(.title3.weight(.medium))
             .foregroundStyle(self.isOn ? AnyShapeStyle(PackageResourceLookup.brandAccent) : AnyShapeStyle(.primary))
             .contentTransition(.symbolEffect(.replace))
-            .frame(width: self.size, height: self.size)
-    }
-}
-
-private extension View {
-    /// A circle of glass under an action's symbol, as under a symbol in a navigation bar.
-    func watchActionGlass() -> some View {
-        self
-            .glassEffect(.regular.interactive(), in: .circle)
-            .contentShape(.circle)
+            .frame(
+                minWidth: 44,
+                maxWidth: self.fills ? .infinity : WatchActions.cell,
+                minHeight: max(WatchActions.height, self.scaledHeight)
+            )
+            .contentShape(.rect)
     }
 }
 
