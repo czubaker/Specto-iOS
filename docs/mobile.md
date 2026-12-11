@@ -409,7 +409,9 @@ and down for the one before, and the short the feed stands on plays where it sta
   so the feed looks at the router and the full screen controller first (`leave`, `wasCovered`).
 - **A short's own page** is More → Watch Page: there it is a video like any other, with a mini
   player. Put away, it stays in the mini player while the feed shows its still; a tap on the
-  page brings it back into the feed.
+  page brings it back into the feed. Asked for beside the open comments (the feed stays in reach
+  there), it waits for the sheet to close: the page is a cover of the root, and a cover does not
+  go up above a sheet. That order came out of a review on 2026-12-11 and was not seen on screen.
 - **Over the video**: the channel (its avatar and name arrive with the short's watch page, since
   the feed's cards name no channel), Subscribe for an account, the title, the views, and a line
   for how far it has played; at the side Like and Dislike (for an account, on the short that

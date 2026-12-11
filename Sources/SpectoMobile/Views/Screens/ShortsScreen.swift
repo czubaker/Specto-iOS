@@ -15,6 +15,7 @@ struct ShortsScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(AuthService.self) private var authService
     @Environment(YouTubePlayerService.self) private var player
+    @Environment(AppRouter.self) private var router
 
     /// Whether this is a tab's first screen rather than a page pushed from You.
     var isTab = false
@@ -22,6 +23,9 @@ struct ShortsScreen: View {
     @State private var viewModel: YouTubeShortsViewModel?
     /// The short whose comments are open, as its page would load them.
     @State private var comments: YouTubeWatchViewModel?
+    /// The short whose own page was asked for beside its open comments. A page does not go up
+    /// above an open sheet: it opens once the comments are gone.
+    @State private var pageOwed: YouTubeVideo?
 
     var body: some View {
         ZStack {
@@ -29,12 +33,24 @@ struct ShortsScreen: View {
             Color.black
                 .ignoresSafeArea()
             if let viewModel = self.viewModel {
-                ShortsFeed(viewModel: viewModel) { short in
-                    // The feed stays in reach beside an open sheet: asked again, the comments
-                    // are another short's.
-                    self.comments?.cancel()
-                    self.comments = YouTubeWatchViewModel(video: short, client: self.services.youtubeClient)
-                }
+                ShortsFeed(
+                    viewModel: viewModel,
+                    showComments: { short in
+                        // The feed stays in reach beside an open sheet: asked again, the
+                        // comments are another short's.
+                        self.comments?.cancel()
+                        self.comments = YouTubeWatchViewModel(video: short, client: self.services.youtubeClient)
+                    },
+                    openPage: { short in
+                        guard self.comments != nil else {
+                            self.router.open(video: short)
+                            return
+                        }
+                        self.pageOwed = short
+                        self.comments?.cancel()
+                        self.comments = nil
+                    }
+                )
             }
         }
         .environment(\.colorScheme, .dark)
@@ -64,7 +80,12 @@ struct ShortsScreen: View {
                     self.comments = nil
                 }
             }
-        )) {
+        ), onDismiss: {
+            if let short = self.pageOwed {
+                self.pageOwed = nil
+                self.router.open(video: short)
+            }
+        }, content: {
             if let comments = self.comments {
                 CommentsSheet(viewModel: comments)
                     // One sheet per short: what was being written under another is not kept.
@@ -76,7 +97,7 @@ struct ShortsScreen: View {
                         await comments.load()
                     }
             }
-        }
+        })
         // The feed can be swiped above the open sheet. Once another short plays, the comments
         // are no longer those of what is on screen, and the sheet goes.
         .onChange(of: self.player.currentVideo?.videoId) { _, videoId in
@@ -106,6 +127,7 @@ private struct ShortsFeed: View {
 
     let viewModel: YouTubeShortsViewModel
     let showComments: (YouTubeVideo) -> Void
+    let openPage: (YouTubeVideo) -> Void
 
     /// The page the feed stands on, once it has moved: a short's video ID, or `endPage`.
     @State private var position: String?
@@ -173,7 +195,8 @@ private struct ShortsFeed: View {
                             layout: layout,
                             isShown: short.videoId == self.shownId,
                             start: { self.start(pageId: short.videoId, byHand: true) },
-                            showComments: { self.showComments(short) }
+                            showComments: { self.showComments(short) },
+                            openPage: { self.openPage(short) }
                         )
                         .frame(width: layout.page.width, height: layout.page.height)
                         .id(short.videoId)
@@ -414,6 +437,7 @@ private struct ShortPage: View {
     let isShown: Bool
     let start: () -> Void
     let showComments: () -> Void
+    let openPage: () -> Void
 
     @State private var controller = MobilePlaybackController.shared
     @State private var cookieChoice = CookieChoice.shared
@@ -444,10 +468,15 @@ private struct ShortPage: View {
             .frame(width: layout.video.width, height: layout.video.height)
             .clipShape(.rect(cornerRadius: layout.isNarrowerThanPage ? 20 : 0))
             .overlay(alignment: .bottomTrailing) {
-                ShortButtons(short: self.short, isPlayingHere: self.isPlayingHere, showComments: self.showComments)
-                    .padding(.trailing, ShortPageLayout.buttonsMargin)
-                    .padding(.bottom, 16 + layout.coveredBelow)
-                    .offset(x: layout.buttonsStandBeside ? ShortPageLayout.buttonSize + 2 * ShortPageLayout.buttonsMargin : 0)
+                ShortButtons(
+                    short: self.short,
+                    isPlayingHere: self.isPlayingHere,
+                    showComments: self.showComments,
+                    openPage: self.openPage
+                )
+                .padding(.trailing, ShortPageLayout.buttonsMargin)
+                .padding(.bottom, 16 + layout.coveredBelow)
+                .offset(x: layout.buttonsStandBeside ? ShortPageLayout.buttonSize + 2 * ShortPageLayout.buttonsMargin : 0)
             }
             .offset(y: layout.videoOffset)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -731,11 +760,11 @@ private struct ShortProgressLine: View {
 private struct ShortButtons: View {
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AuthService.self) private var authService
-    @Environment(AppRouter.self) private var router
 
     let short: YouTubeVideo
     let isPlayingHere: Bool
     let showComments: () -> Void
+    let openPage: () -> Void
 
     private var ratesHere: Bool {
         self.authService.hasPersonalAccount && self.isPlayingHere
@@ -778,9 +807,7 @@ private struct ShortButtons: View {
                 }
                 Menu {
                     // The short's own page: its description, Add to Playlist, what plays next.
-                    Button(String(localized: "Watch Page"), systemImage: "play.rectangle") {
-                        self.router.open(video: self.short)
-                    }
+                    Button(String(localized: "Watch Page"), systemImage: "play.rectangle", action: self.openPage)
                     if self.authService.hasPersonalAccount {
                         Button(String(localized: "Add to Watch Later"), systemImage: "clock") {
                             Task { await YouTubeVideoActions.shared.saveToWatchLater(self.short) }
