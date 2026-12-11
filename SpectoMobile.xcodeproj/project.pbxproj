@@ -50,6 +50,7 @@
 		A7DAFFB2FBD5F543F81AA409 /* NewReleasesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */; };
 		78F67A747B043A57A68790C5 /* MoodsAndGenresViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */; };
 		EE2C3433CDDBF1F170745BC8 /* MoodCategoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */; };
+		095A83A42A0FFF6DA7B803BE /* HistoryViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E9EC7A8AFC6AF757CF91F4 /* HistoryViewModel.swift */; };
 		B114E8DBAB5CB49AF4208D95 /* PodcastsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1157773D4C2D770E4109C84 /* PodcastsViewModel.swift */; };
 		9DCF15535AC9E2DE8D907934 /* PodcastsAvailabilityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41CC4569DE8580859AD576C8 /* PodcastsAvailabilityService.swift */; };
 		F9B2F9CE8E25E085C20A990D /* YouTubeWatchWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE81F7907D6287968E0F28D4 /* YouTubeWatchWebView.swift */; };
@@ -133,6 +134,7 @@
 		3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = NewReleasesViewModel.swift; path = Sources/Specto/ViewModels/NewReleasesViewModel.swift; sourceTree = SOURCE_ROOT; };
 		1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MoodsAndGenresViewModel.swift; path = Sources/Specto/ViewModels/MoodsAndGenresViewModel.swift; sourceTree = SOURCE_ROOT; };
 		1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = MoodCategoryViewModel.swift; path = Sources/Specto/ViewModels/MoodCategoryViewModel.swift; sourceTree = SOURCE_ROOT; };
+		F5E9EC7A8AFC6AF757CF91F4 /* HistoryViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HistoryViewModel.swift; path = Sources/Specto/ViewModels/HistoryViewModel.swift; sourceTree = SOURCE_ROOT; };
 		E1157773D4C2D770E4109C84 /* PodcastsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PodcastsViewModel.swift; path = Sources/Specto/ViewModels/PodcastsViewModel.swift; sourceTree = SOURCE_ROOT; };
 		41CC4569DE8580859AD576C8 /* PodcastsAvailabilityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PodcastsAvailabilityService.swift; path = Sources/Specto/Services/PodcastsAvailabilityService.swift; sourceTree = SOURCE_ROOT; };
 		DE81F7907D6287968E0F28D4 /* YouTubeWatchWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeWatchWebView.swift; path = Sources/Specto/Views/YouTube/YouTubeWatchWebView.swift; sourceTree = SOURCE_ROOT; };
@@ -400,6 +402,7 @@
 				3CC84B0DC67859BE01D891C7 /* NewReleasesViewModel.swift */,
 				1A6EC245220036F11C464F8D /* MoodsAndGenresViewModel.swift */,
 				1A85D9186BF223C58A855C82 /* MoodCategoryViewModel.swift */,
+				F5E9EC7A8AFC6AF757CF91F4 /* HistoryViewModel.swift */,
 				E1157773D4C2D770E4109C84 /* PodcastsViewModel.swift */,
 				41CC4569DE8580859AD576C8 /* PodcastsAvailabilityService.swift */,
 				DE81F7907D6287968E0F28D4 /* YouTubeWatchWebView.swift */,
@@ -596,6 +599,7 @@
 				A7DAFFB2FBD5F543F81AA409 /* NewReleasesViewModel.swift in Sources */,
 				78F67A747B043A57A68790C5 /* MoodsAndGenresViewModel.swift in Sources */,
 				EE2C3433CDDBF1F170745BC8 /* MoodCategoryViewModel.swift in Sources */,
+				095A83A42A0FFF6DA7B803BE /* HistoryViewModel.swift in Sources */,
 				B114E8DBAB5CB49AF4208D95 /* PodcastsViewModel.swift in Sources */,
 				9DCF15535AC9E2DE8D907934 /* PodcastsAvailabilityService.swift in Sources */,
 				F9B2F9CE8E25E085C20A990D /* YouTubeWatchWebView.swift in Sources */,

@@ -393,11 +393,58 @@ after it queued. Where YouTube Music has no podcasts the page is empty: the Mac 
 row there (`PodcastsAvailabilityService`), the phone keeps its button. A show added to the library
 appears in the Library when that page is next refreshed.
 
-Still on the Mac only: the first-launch tour (ADR-0067 in the Mac's repository: this branch
-left it at 1.2.0, before the tour), "Ask about this video" and summaries (Foundation Models,
-marked for macOS in `Services/AI`), a pager for Shorts, making and deleting playlists, likes in a
-song's menu, the kinds of result a music search can be narrowed to. Replies are written in the
-comments sheet only: an iPad's comments beside the video have no field.
+## Carried over from the Mac on 2026-12-11
+
+As above: these compile and were installed on the iPhone, and I have not seen them on a screen.
+
+| What | Where | Shared with the Mac |
+|------|-------|---------------------|
+| The kinds of result a music search is narrowed to | A row of glass buttons under Music's search field, All first (`MusicSearchKind`, `Music/MusicSearchScreen.swift`) | The client's calls the Mac's `SearchViewModel` makes for its filters, `getSearchContinuation` |
+| Listening history | History under Liked Music in Music's Library (`MusicHistoryScreen`) | `HistoryViewModel` |
+
+The buttons are Home's category buttons (`GlassChoiceRow`, `GlassChoiceButton`); they stand under
+the field while results or the wait for them are on the screen, and go while suggestions are.
+All is the mixed search drawn as shelves, as before. Any other kind is one list of rows, more of
+it as it is read to its end; a page that brings nothing new ends the list. The kind stays for the
+next thing searched, as on the Mac. The phone keeps its own screen in place of the Mac's
+`SearchViewModel`, which empties the results as soon as the field changes; so the mixed search
+has no fallback to the single kinds when it comes back empty, which the Mac's has.
+
+The history is songs by day, a tap playing on through that day's songs. It reads its first page
+again a few seconds after another song starts, as the Mac's does.
+
+## Still on the Mac only
+
+Found by comparing the two apps on 2026-12-11. From this branch's own base (the Mac at 1.2.0):
+
+- Music's player: repeat, shuffle as a mode, reordering the queue, undo and redo of it, saving
+  it as a playlist, keeping it between launches, Smart Shuffle. The Mac's music player is
+  `PlayerService`, which the phone does not compile: its music plays through
+  `YouTubePlayerService`.
+- Music's pages: an artist's Subscribe, Mix and "See all"; the menus of albums, playlists and
+  artists (Play Next, Add to Queue, Add to Library, Start Radio); Add to Library on an album or
+  playlist; favorites on Home; uploads in the Library; likes in a song's menu
+  (`SongLikeStatusManager` has no client on the phone); YouTube Music's own synced lyrics and
+  romanization.
+- YouTube: a pager for Shorts, making and deleting playlists, "Most replayed" and frame previews
+  on the progress bar, an audio track or captions kept for one channel, Report, disliking a
+  comment, what goes below or beside the video.
+- The app: light, dark and True Black, an accent color, the page it opens on, the What's New
+  sheet, clearing the image cache, Siri and Shortcuts, Last.fm, "Ask about this video",
+  summaries and the other Apple Intelligence features (Foundation Models, marked for macOS in
+  `Services/AI`).
+- Replies are written in the comments sheet only: an iPad's comments beside the video have no
+  field.
+
+Added to the Mac since 1.2.0, and not here until its main branch is merged into this one: the
+first-launch tour (ADR-0067 there), Guest mode with a library and feeds kept on the device,
+up to five Google accounts, Move Library, the answer to YouTube's consent page for a guest, and
+its player's memory work. A trial merge on 2026-12-11 had 32 conflicts, 22 of them the string
+catalog and its `.lproj` mirrors.
+
+Not for iOS at all: Discord Rich Presence (a local socket to the desktop app), the equalizer (a
+Core Audio process tap), AppleScript, the Dock and menu bar, Sparkle, and the Mac's windows (the
+mini player, Float on Top, the video window).
 
 ## Settings on iPhone and iPad
 

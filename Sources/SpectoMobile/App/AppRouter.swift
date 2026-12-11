@@ -23,6 +23,8 @@ enum MobileRoute: Hashable {
     case musicPlaylist(id: String, title: String?)
     case musicArtist(id: String, name: String?)
     case musicLikedSongs
+    /// What the account has listened to on YouTube Music.
+    case musicHistory
     /// One of YouTube Music's own pages of shelves: Explore, Charts and the like.
     case musicBrowse(MusicBrowsePage)
     /// A mood or genre: its playlists.

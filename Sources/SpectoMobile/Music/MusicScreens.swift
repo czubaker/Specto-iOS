@@ -189,26 +189,10 @@ struct MusicLibraryScreen: View {
 
     private func content(_ library: PlaylistParser.LibraryContent) -> some View {
         LazyVStack(alignment: .leading, spacing: 28) {
-            Button {
-                self.router.open(.musicLikedSongs)
-            } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "heart.fill")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                        .frame(width: 56, height: 56)
-                        .background(.pink.gradient, in: .rect(cornerRadius: 12))
-                    Text(String(localized: "Liked Music"))
-                        .font(.headline)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-                .padding(.horizontal, 16)
-                .contentShape(.rect)
+            VStack(spacing: 12) {
+                self.row(String(localized: "Liked Music"), systemImage: "heart.fill", color: .pink, to: .musicLikedSongs)
+                self.row(String(localized: "History"), systemImage: "clock.arrow.circlepath", color: .indigo, to: .musicHistory)
             }
-            .buttonStyle(.pressableRow)
 
             if !library.playlists.isEmpty {
                 MusicShelf(title: String(localized: "Playlists")) {
@@ -242,211 +226,36 @@ struct MusicLibraryScreen: View {
         .padding(.vertical, 12)
     }
 
+    /// The way to a list the account has without making it: what it liked, what it heard.
+    private func row(_ title: String, systemImage: String, color: Color, to route: MobileRoute) -> some View {
+        Button {
+            self.router.open(route)
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: systemImage)
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .frame(width: 56, height: 56)
+                    .background(color.gradient, in: .rect(cornerRadius: 12))
+                    .accessibilityHidden(true)
+                Text(title)
+                    .font(.headline)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.pressableRow)
+    }
+
     private func reload() async {
         guard self.authService.hasPersonalAccount else { return }
         await self.loader.reload {
             try await self.services.musicClient.getLibraryContent()
         }
-    }
-}
-
-// MARK: - MusicSearchScreen
-
-/// Search of YouTube Music: songs, albums, artists and playlists for what was typed.
-struct MusicSearchScreen: View {
-    @Environment(AppServices.self) private var services
-    @Environment(YouTubePlayerService.self) private var player
-    @Environment(AuthService.self) private var authService
-    @Environment(AppRouter.self) private var router
-
-    @State private var query = ""
-    @State private var searched = ""
-    @State private var loader = Loader<SearchResponse>()
-    /// What YouTube Music offers to finish the typing with.
-    @State private var suggestions: [SearchSuggestion] = []
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        ScrollView {
-            if self.isFocused, !self.suggestions.isEmpty {
-                self.suggestionList
-            } else if self.searched.isEmpty {
-                ContentUnavailableView(
-                    String(localized: "Search"),
-                    systemImage: "magnifyingglass",
-                    description: Text(String(localized: "Search songs, albums, artists..."))
-                )
-                .padding(.top, 60)
-            } else if let results = self.loader.value {
-                self.results(results)
-            } else {
-                PageStateView(state: self.loader.state, isEmpty: true) {
-                    await self.search()
-                } empty: {
-                    EmptyView()
-                }
-            }
-        }
-        .arrives(!self.searched.isEmpty && self.loader.value != nil)
-        .animation(.easeOut(duration: 0.2), value: self.isFocused && !self.suggestions.isEmpty)
-        .scrollDismissesKeyboard(.immediately)
-        // A second tap on Search in the tab bar: straight to typing.
-        .onChange(of: self.router.searchFocusRequests) {
-            self.isFocused = true
-        }
-        .task(id: self.query) {
-            await self.suggest()
-        }
-        .safeAreaInset(edge: .top) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-                TextField(String(localized: "Search songs, albums, artists..."), text: self.$query)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .submitLabel(.search)
-                    .focused(self.$isFocused)
-                    .onSubmit {
-                        Task { await self.search() }
-                    }
-                if !self.query.isEmpty {
-                    Button {
-                        self.query = ""
-                        self.isFocused = true
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundStyle(.secondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(String(localized: "Clear"))
-                }
-            }
-            .padding(.horizontal, 14)
-            .frame(height: 44)
-            .glassEffect(.regular.interactive(), in: .capsule)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 6)
-        }
-        .navigationTitle(String(localized: "Search"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ModeToolbarItem()
-        }
-    }
-
-    /// Asks for suggestions once the typing has paused, and not for what was just searched.
-    private func suggest() async {
-        let typed = self.query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !typed.isEmpty, typed != self.searched else {
-            self.suggestions = []
-            return
-        }
-        try? await Task.sleep(for: .milliseconds(200))
-        guard !Task.isCancelled else { return }
-        let found = await (try? self.services.musicClient.getSearchSuggestions(query: typed)) ?? []
-        // A search made while YouTube answered does not change the field, so it cancels nothing.
-        guard !Task.isCancelled, typed != self.searched else { return }
-        self.suggestions = found
-    }
-
-    private var suggestionList: some View {
-        LazyVStack(alignment: .leading, spacing: 0) {
-            ForEach(self.suggestions) { suggestion in
-                Button {
-                    self.query = suggestion.query
-                    Task { await self.search() }
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundStyle(.secondary)
-                            .accessibilityHidden(true)
-                        Text(suggestion.query)
-                            .lineLimit(1)
-                        Spacer(minLength: 8)
-                        Image(systemName: "arrow.up.left")
-                            .font(.footnote)
-                            .foregroundStyle(.tertiary)
-                            .accessibilityHidden(true)
-                    }
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.pressableRow)
-            }
-        }
-        .padding(.vertical, 4)
-        .transition(.opacity)
-    }
-
-    private func search() async {
-        let query = self.query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !query.isEmpty else { return }
-        self.searched = query
-        self.suggestions = []
-        self.isFocused = false
-        self.loader = Loader()
-        await self.loader.load {
-            try await self.services.musicClient.search(query: query)
-        }
-    }
-
-    @ViewBuilder
-    private func results(_ results: SearchResponse) -> some View {
-        let songs = results.songs + results.videos
-        LazyVStack(alignment: .leading, spacing: 26) {
-            if results.items.isEmpty {
-                ContentUnavailableView.search(text: self.searched)
-            }
-            if !songs.isEmpty {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(String(localized: "Songs"))
-                        .font(.title3.weight(.semibold))
-                    ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
-                        SongRow(song: song) {
-                            MusicPlayback.play(songs, at: index, player: self.player, auth: self.authService)
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
-            if !results.artists.isEmpty {
-                MusicShelf(title: String(localized: "Artists")) {
-                    ForEach(results.artists) { artist in
-                        MusicItemCard(item: .artist(artist))
-                    }
-                }
-            }
-            if !results.albums.isEmpty {
-                MusicShelf(title: String(localized: "Albums")) {
-                    ForEach(results.albums) { album in
-                        MusicItemCard(item: .album(album))
-                    }
-                }
-            }
-            if !results.playlists.isEmpty {
-                MusicShelf(title: String(localized: "Playlists")) {
-                    ForEach(results.playlists) { playlist in
-                        MusicItemCard(item: .playlist(playlist))
-                    }
-                }
-            }
-            if !results.podcastShows.isEmpty {
-                MusicShelf(title: String(localized: "Podcasts")) {
-                    ForEach(results.podcastShows) { show in
-                        PodcastItemCard(item: .show(show))
-                    }
-                }
-            }
-            if !results.podcastEpisodes.isEmpty {
-                MusicShelf(title: String(localized: "Episodes")) {
-                    ForEach(results.podcastEpisodes) { episode in
-                        PodcastItemCard(item: .episode(episode))
-                    }
-                }
-            }
-        }
-        .padding(.vertical, 12)
     }
 }

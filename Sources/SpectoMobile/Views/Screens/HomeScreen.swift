@@ -208,52 +208,16 @@ private struct CategoryButtons: View {
     let pick: (HomeCategory?) -> Void
 
     var body: some View {
-        ScrollView(.horizontal) {
-            GlassEffectContainer(spacing: 8) {
-                HStack(spacing: 8) {
-                    CategoryButton(title: String(localized: "All"), isPicked: self.pickedID == nil) {
-                        self.pick(nil)
-                    }
-                    ForEach(self.categories) { category in
-                        CategoryButton(title: category.title, isPicked: category.id == self.pickedID) {
-                            self.pick(category)
-                        }
-                    }
+        GlassChoiceRow(label: String(localized: "Categories")) {
+            GlassChoiceButton(title: String(localized: "All"), isPicked: self.pickedID == nil) {
+                self.pick(nil)
+            }
+            ForEach(self.categories) { category in
+                GlassChoiceButton(title: category.title, isPicked: category.id == self.pickedID) {
+                    self.pick(category)
                 }
-                .padding(.horizontal, 16)
-                // Room for the glass's own shadow, which the scroll view would cut.
-                .padding(.vertical, 6)
             }
         }
-        .scrollIndicators(.hidden)
-        .padding(.vertical, -6)
-        .accessibilityLabel(String(localized: "Categories"))
-    }
-}
-
-// MARK: - CategoryButton
-
-private struct CategoryButton: View {
-    let title: String
-    let isPicked: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: self.action) {
-            Text(self.title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(self.isPicked ? Color.white : Color.primary)
-                .padding(.horizontal, 16)
-                .frame(height: 38)
-                .glassEffect(
-                    self.isPicked ? .regular.tint(PackageResourceLookup.brandAccent).interactive() : .regular.interactive(),
-                    in: .capsule
-                )
-                .contentShape(.capsule)
-                .animation(.snappy(duration: 0.25), value: self.isPicked)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(self.isPicked ? .isSelected : [])
     }
 }
 
