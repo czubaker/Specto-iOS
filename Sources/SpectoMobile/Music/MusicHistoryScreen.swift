@@ -9,7 +9,7 @@ struct MusicHistoryScreen: View {
     @Environment(AuthService.self) private var authService
 
     @State private var model: HistoryViewModel?
-    /// The end of the list asked for more several times and got no new day.
+    /// The end of the list asked for more several times and got no new day: a button asks next.
     @State private var gaveUpOnMore = false
 
     var body: some View {
@@ -73,13 +73,23 @@ struct MusicHistoryScreen: View {
                     }
                 }
             }
-            if self.model?.hasMoreSections == true, !sections.isEmpty, !self.gaveUpOnMore {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .task(id: sections.count) {
-                        await self.loadMore(after: sections.count)
+            if self.model?.hasMoreSections == true, !sections.isEmpty {
+                if self.gaveUpOnMore {
+                    // Offline, or YouTube Music kept answering with nothing: not the list's end.
+                    Button(String(localized: "Load More")) {
+                        // The spinner comes back, and asks.
+                        self.gaveUpOnMore = false
                     }
+                    .buttonStyle(.glass)
+                    .frame(maxWidth: .infinity)
+                } else {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .task(id: sections.count) {
+                            await self.loadMore(after: sections.count)
+                        }
+                }
             }
         }
         .padding(.horizontal, 16)
