@@ -298,20 +298,25 @@ struct MusicArtistScreen: View {
     }
 
     /// What "See all" on a shelf opens: a playlist's page, or the list YouTube Music keeps
-    /// behind the shelf. Nothing where it keeps none.
+    /// behind the shelf. Nothing where it keeps none, or keeps one the phone has no list for:
+    /// only albums have the grid, and only episodes the list of episodes.
     private func seeAll(_ detail: ArtistDetail, _ kind: ArtistShelfKind, title: String) -> (() -> Void)? {
         guard let more = detail.moreEndpoints[kind] else { return nil }
-        return {
-            switch more.pageType {
-            case .playlist:
+        switch (more.pageType, kind) {
+        case (.playlist, _):
+            return {
                 self.router.open(.musicPlaylist(id: more.browseId, title: title))
-            case .artist, .discography:
+            }
+        case (.discography, .albums), (.discography, .singles), (.artist, .episodes):
+            return {
                 self.router.open(.musicArtistSeeAll(ArtistSeeAllDestination(
                     artistName: detail.name,
                     sectionTitle: title,
                     endpoint: more
                 )))
             }
+        default:
+            return nil
         }
     }
 

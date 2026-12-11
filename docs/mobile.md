@@ -438,7 +438,9 @@ The page shows five songs and "See all" (`MusicArtistSongsScreen`), then the art
 episodes, then the shelves in YouTube Music's order (`orderedSections`), then the artist's
 podcasts. A shelf has "See all" where YouTube Music keeps a page behind it
 (`ArtistDetail.moreEndpoints`): a playlist's page, a grid of every album, or a list of every
-episode (`MusicArtistSeeAllScreen`). An episode plays as a song does, as on the Mac.
+episode (`MusicArtistSeeAllScreen`). The grid is offered on the two album shelves only and the
+list on the episodes only; the Mac opens its list of episodes for any shelf whose page is an
+artist's. An episode plays as a song does, as on the Mac.
 
 The Mac puts a subscribed artist into its Library at once (`LibraryMutationActions`). The phone
 has no Library model to put one into: it counts such changes (`MusicLibraryChanges`, an artist
