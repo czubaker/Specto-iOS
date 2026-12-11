@@ -53,6 +53,8 @@ struct SettingsScreen: View {
                 }
             }
 
+            ImageCacheSection()
+
             Section(String(localized: "About")) {
                 LabeledContent(String(localized: "Version"), value: Self.versionText)
             }

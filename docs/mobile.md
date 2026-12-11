@@ -406,6 +406,8 @@ As above: these compile and were installed on the iPhone, and I have not seen th
 | An artist's Subscribe, mix and "See all" | The artist's page (`Music/MusicArtistScreen.swift`) and the lists behind it (`Music/MusicArtistListScreens.swift`) | `ArtistDetail`, `TopSongsDestination`, `ArtistSeeAllDestination`; the client's calls the Mac's artist view models make |
 | The menus of albums, playlists and artists | A long press on one, on a shelf, in a search or in an artist's grid of albums (`Music/MusicItemMenus.swift`) | `QueueSongMetadata`, the links of `ShareService` |
 | Like and Dislike in a song's menu | A long press on a song (`SongRatingItems`, `Music/SongMenu.swift`); Liked Music lets go of a song that is unliked | `SongLikeStatusManager` |
+| Disliking a comment | A thumb down after a comment's Like (`WatchComments.swift`) | `YouTubeWatchViewModel.dislikeComment` |
+| Clearing the image cache | Storage in Settings: its size and Clear Cache (`ImageCacheSection`) | `ImageCache` |
 
 The buttons are Home's category buttons (`GlassChoiceRow`, `GlassChoiceButton`); they stand under
 the field while results or the wait for them are on the screen, and go while suggestions are.
@@ -485,12 +487,11 @@ Found by comparing the two apps on 2026-12-11. From this branch's own base (the 
   already, and the phone has none); favorites on Home; uploads in the Library; YouTube
   Music's own synced lyrics and romanization.
 - YouTube: a pager for Shorts, making and deleting playlists, "Most replayed" and frame previews
-  on the progress bar, an audio track or captions kept for one channel, Report, disliking a
-  comment, what goes below or beside the video.
+  on the progress bar, an audio track or captions kept for one channel, Report, what goes below
+  or beside the video.
 - The app: light, dark and True Black, an accent color, the page it opens on, the What's New
-  sheet, clearing the image cache, Siri and Shortcuts, Last.fm, "Ask about this video",
-  summaries and the other Apple Intelligence features (Foundation Models, marked for macOS in
-  `Services/AI`).
+  sheet, Siri and Shortcuts, Last.fm, "Ask about this video", summaries and the other Apple
+  Intelligence features (Foundation Models, marked for macOS in `Services/AI`).
 - Replies are written in the comments sheet only: an iPad's comments beside the video have no
   field.
 

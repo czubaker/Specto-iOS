@@ -318,11 +318,25 @@ private struct CommentThread: View {
                     Task { await self.viewModel.likeComment(self.comment) }
                 } label: {
                     Label(self.comment.likeCountText ?? "", systemImage: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup")
+                        .contentTransition(.symbolEffect(.replace))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(String(localized: "Like"))
+                .accessibilityAddTraits(isLiked ? .isSelected : [])
             } else if let likes = self.comment.likeCountText, !likes.isEmpty {
                 Label(likes, systemImage: "hand.thumbsup")
+            }
+            if self.authService.hasPersonalAccount, self.comment.dislikeAction != nil {
+                let isDisliked = self.viewModel.dislikedComments.contains(self.comment.id)
+                Button {
+                    Task { await self.viewModel.dislikeComment(self.comment) }
+                } label: {
+                    Image(systemName: isDisliked ? "hand.thumbsdown.fill" : "hand.thumbsdown")
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(String(localized: "Dislike"))
+                .accessibilityAddTraits(isDisliked ? .isSelected : [])
             }
             if self.comment.repliesContinuation != nil, self.viewModel.repliesByComment[self.comment.id] == nil {
                 if self.viewModel.loadingReplies.contains(self.comment.id) {

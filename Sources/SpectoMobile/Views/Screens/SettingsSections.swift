@@ -51,6 +51,49 @@ struct SponsorBlockSection: View {
     }
 }
 
+// MARK: - ImageCacheSection
+
+/// Storage: how much the covers and thumbnails kept on the device take, and a button that
+/// lets go of them. The Mac's row.
+struct ImageCacheSection: View {
+    @State private var size: String = .init(localized: "Calculating...")
+    @State private var isClearing = false
+
+    var body: some View {
+        Section(String(localized: "Storage")) {
+            LabeledContent {
+                Button(self.isClearing ? String(localized: "Clearing...") : String(localized: "Clear Cache")) {
+                    Task { await self.clear() }
+                }
+                .buttonStyle(.borderless)
+                .disabled(self.isClearing)
+            } label: {
+                Text(String(localized: "Image Cache"))
+                Text(self.size)
+                    .contentTransition(.numericText())
+            }
+        }
+        .task {
+            await self.measure()
+        }
+    }
+
+    private func measure() async {
+        let bytes = await ImageCache.shared.diskCacheSize()
+        withAnimation(.smooth(duration: 0.3)) {
+            self.size = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+        }
+    }
+
+    private func clear() async {
+        guard !self.isClearing else { return }
+        self.isClearing = true
+        defer { self.isClearing = false }
+        await ImageCache.shared.clearAllCaches()
+        await self.measure()
+    }
+}
+
 // MARK: - DockSection
 
 /// What the tab bar's two places between Home and Search hold.
