@@ -451,6 +451,9 @@ Play asks for the songs first and is dropped if something else is started meanwh
 played or queued is the first page YouTube Music gives, which is all of nearly every album and
 the first hundred or so songs of a long playlist. An album's songs carry the album's artists
 and cover, as the Mac queues them (`QueueSongMetadata.albumSongs`). A failure is a toast.
+These are the Mac's menus without favorites and without a playlist's Add to Library
+(`ItemContextMenus.swift`): the Mac's playlist menu has no Play Next or Add to Queue either,
+and Start Radio is in a song's menu on both.
 
 The Mac puts a subscribed artist into its Library at once (`LibraryMutationActions`). The phone
 has no Library model to put one into: it counts such changes (`MusicLibraryChanges`, an artist
