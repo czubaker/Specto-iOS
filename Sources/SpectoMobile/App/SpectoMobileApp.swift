@@ -55,7 +55,7 @@ struct SpectoMobileApp: App {
     ///
     /// - `-SpectoOpenVideo <videoId>` opens a video's page, `-SpectoOpenDelay <seconds>` that much
     ///   later than usual. `-SpectoOpenSong <videoId>` plays it as a song instead, as a tap in
-    ///   one of YouTube Music's lists does.
+    ///   one of YouTube Music's lists does. `-SpectoOpenShorts YES` opens the Shorts feed.
     /// - `-SpectoPictureInPicture <seconds>` asks for Picture in Picture that long after the
     ///   video starts playing.
     /// - `-SpectoQuality <level>` asks the player for a picture quality ("medium" is 360p), and
@@ -99,7 +99,9 @@ struct SpectoMobileApp: App {
         private static func tracePlayer(_ player: YouTubePlayerService) async {
             let controller = MobilePlaybackController.shared
             guard controller.engine == .web, let webView = YouTubeWatchWebView.shared.webView else {
-                DiagnosticsLogger.player.info("Trace: own player; playing \(player.isPlaying), at \(Int(player.progress)) s")
+                DiagnosticsLogger.player.info(
+                    "Trace: own player; playing \(player.isPlaying) loading \(player.isPlaybackLoading), at \(Int(player.progress)) s"
+                )
                 return
             }
             let page = await (try? webView.evaluateJavaScript(self.traceScript)) as? String ?? "no answer"
@@ -230,11 +232,17 @@ struct SpectoMobileApp: App {
             self.startHooks(defaults, player: player)
             let songId = defaults.string(forKey: "SpectoOpenSong") ?? ""
             let videoId = defaults.string(forKey: "SpectoOpenVideo") ?? ""
-            guard !songId.isEmpty || !videoId.isEmpty else { return }
+            let opensShorts = defaults.bool(forKey: "SpectoOpenShorts")
+            guard !songId.isEmpty || !videoId.isEmpty || opensShorts else { return }
             try? await Task.sleep(for: .seconds(2 + defaults.double(forKey: "SpectoOpenDelay")))
             // Which store the player's page gets depends on whether anyone is signed in.
             for _ in 0 ..< 20 where auth.state == .initializing {
                 try? await Task.sleep(for: .milliseconds(500))
+            }
+            guard !opensShorts else {
+                // As the Shorts row under You.
+                router.open(.shorts)
+                return
             }
             guard songId.isEmpty else {
                 // As a tap on the song in one of YouTube Music's lists.

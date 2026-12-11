@@ -102,3 +102,4 @@ What becomes easier or more difficult because of this change?
 | [0065](0065-fast-pull-request-checks.md) | Fast pull request checks, the full matrix on main | Accepted |
 | [0066](0066-iphone-ipad-and-apple-watch.md) | Specto on iPhone, iPad and Apple Watch | Accepted; the iPhone app runs on a device, iPad and Watch in simulators only |
 | [0073](0073-home-layout-on-iphone.md) | Home on iPhone and iPad is laid out by its user | Accepted; installed on a device, not seen |
+| [0074](0074-shorts-play-signed-out-on-iphone.md) | A signed-in viewer's shorts play without the account on iPhone and iPad | Accepted; the first short seen playing on a device |

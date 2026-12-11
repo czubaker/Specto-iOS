@@ -426,11 +426,64 @@ and down for the one before, and the short the feed stands on plays where it sta
 - **Layout** (`ShortPageLayout`): a phone held upright shows the short as wide as the screen,
   under the bars; a wider page (an iPad, a phone on its side) shows it as high as the bars leave
   room for, with round corners and the buttons beside it.
+- **No navigation bar** on the feed pushed from You (asked for on 2026-12-11: the bar with Back
+  and "Shorts" lay over the video and said nothing). A swipe from the screen's left edge goes
+  back. UIKit lets that swipe begin only while the bar is there: without it the swipe did
+  nothing in the simulator, so the page answers for the navigation controller's recognizer
+  while it is on screen and gives it back when it leaves (`keepsBackSwipe`,
+  `Views/Components/BackSwipe.swift`). As a tab the feed keeps the two controls every tab's
+  first screen has (the mode and the account), with no title and nothing behind them.
+- **A signed-in viewer's shorts play signed out** (`ShortsPageRedirect`, next paragraph).
 - **After the last short** comes a page with Refresh: YouTube's Shorts come with Home's bundle,
   which has no next page.
 - **The comments sheet** says "No comments yet." when there are none and shows a spinner while
   the video's page, which says where they start, is on its way: opened from the feed it stood
   empty for as long as that took.
+
+### Why a signed-in viewer's shorts play without the account
+
+The first build on an iPhone (2026-12-11, signed in) showed every short standing still under a
+play mark that did nothing. Measured on that phone with a temporary trace and a probe:
+
+- The app's own player never has a stream for a short (`noStream`: YouTube's `IOS` client gives
+  no HLS manifest for them; the same in the simulator, nine shorts out of nine), so a short plays
+  in YouTube's web player.
+- With the account's cookies YouTube answers the watch address of a short with
+  `303 → http://www.youtube.com/shorts/<id>`, keeping the other parameters. Every form of the
+  address does it (`/watch?v=`, `/watch/<id>`, `/v/<id>`, `/live/<id>`; with or without
+  `app=desktop`, `feature`, `t`, `autoplay`, `list`; a Safari 17 or a Safari 26 name), for every
+  short tried. The sign-in cookies alone are enough; without them, or with only the other
+  cookies, the answer is `200` and the watch page. A guest's request from a Mac got `200` for the
+  same short, which is why the simulator never showed it.
+- The web player's navigation rules let in the watch page of the expected video and nothing else
+  (`WebPlaybackDocumentGeneration`), so the redirect was cancelled (WebKit's error 102), the load
+  was reported as failed, and the video was left paused with a reload waiting for the next Play.
+  Play loaded the same address and met the same redirect.
+
+The Shorts page is another page with another player (`#shorts-player`, a feed of its own), and
+about thirty places in the page scripts and their styles reach for the watch page's
+`#movie_player`. So the app does not follow YouTube there. The navigation rules recognise the
+redirect (`isShortsPage`, on iOS only; the Mac's rules are as they were), refuse it as before, and
+tell `ShortsPageRedirect`, which starts the same video again in the store that keeps no cookies,
+as a signed-out viewer's videos play. `ShortsFeedPlayback.playsSignedOut` remembers it until the
+account changes, so the feed's next shorts do not each fail first; a short opened anywhere else
+(a search result, a channel) goes the same way through the redirect.
+
+What that costs: YouTube counts nothing the account watched in Shorts, so they leave no history
+and teach the feed nothing, and a short YouTube shows only to a signed-in viewer does not start.
+Likes, comments, Subscribe, Watch Later and the feed itself are the account's as before: they go
+through the API, not the page. Playing on the Shorts page itself, with the account, is the way
+to get the history back, and is not built.
+
+To see it again on a phone: `xcrun devicectl device process launch --console
+--terminate-existing --environment-variables '{"OS_ACTIVITY_DT_MODE": "enable"}' --device
+<device> -- <bundle id> -SpectoOpenShorts YES` mirrors the app's log to the Mac while the phone
+is unlocked; the player's lines say "YouTube sent the watch page to its Shorts page".
+
+On the iPhone after the fix: the redirect was recognised 170 ms after the load began, the page
+without cookies answered `200` 0.8 s later, the short played 2 s after the feed opened and
+started over at its end. The Mac's Shorts go through the same rules with the same cookies and
+were not looked at.
 
 Seen in the simulator on 2026-12-11 (an iPhone 18 Pro, a guest, YouTube's web player, since the
 app's own player found no stream for these shorts): the feed opening on its first short, the
@@ -442,12 +495,18 @@ feed (nothing plays on, no mini player), and YouTube's captions above the short'
 Once, on the first launch after an install and with another build loading the Mac, the first
 short did not start: two loads in a row ran out the player's 15 s and the short stood paused on
 black. The next short played, and so did the first one on the next two launches. Why was not
-found; the still stays in that state since.
+found; the still stays in that state since. It is not the redirect above: a guest gets none.
+
+Seen there the same evening without the bar: the feed opened from You and by
+`-SpectoOpenShorts YES`, the short playing, a swipe up to the next one, the swipe from the left
+edge back to You with nothing playing on, and the same swipe on You (a page with its bar) back
+to Home.
 
 Not seen: the page after the last short and its Refresh, Next and Previous from the lock screen,
-YouTube's cookie question and an ad in the feed, Shorts as a tab of the tab bar, an iPad or a
-phone on its side, anything that needs an account (Like, Dislike, Subscribe, Add to Watch
-Later), the app's own player in the feed, and a real iPhone.
+YouTube's cookie question and an ad in the feed, Shorts as a tab of the tab bar (and so its bar
+without a title), an iPad or a phone on its side, anything that needs an account (Like, Dislike,
+Subscribe, Add to Watch Later), the app's own player in the feed, and, on the real iPhone,
+anything but the first short starting and playing round: no swipe, no tap, no swipe back.
 
 ## Carried over from the Mac on 2026-12-10
 
@@ -701,6 +760,7 @@ Debug builds read these launch arguments (`MobileDebugLaunch`), for runs where n
 | `-SpectoVolume 0.01` | Almost silent instead, for checking the background and the lock screen. Turn the simulator's own volume down too. |
 | `-SpectoOpenVideo <videoId>` | Opens the video's page. |
 | `-SpectoOpenSong <videoId>` | Plays it as a song, the way a tap in YouTube Music does. |
+| `-SpectoOpenShorts YES` | Opens the Shorts feed, as the Shorts row under You does. |
 | `-SpectoOpenDelay <seconds>` | Opens it that much later, for what only settles a while after launch. |
 | `-SpectoPictureInPicture <seconds>` | Asks for Picture in Picture that long after the video starts. |
 | `-SpectoTracePlayer YES` | Logs every four seconds what the player and, for the web player, its page are doing. |

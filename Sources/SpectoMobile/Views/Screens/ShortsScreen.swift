@@ -38,8 +38,16 @@ struct ShortsScreen: View {
             }
         }
         .environment(\.colorScheme, .dark)
+        // The page is the short, from edge to edge. Pushed from You it has no bar: a swipe from
+        // the screen's left edge goes back (`keepsBackSwipe`: UIKit drops it with the bar), and a
+        // bar with a title only lay over the video. As a tab it keeps the two controls every
+        // tab's first screen has, and nothing behind them.
         .navigationTitle(String(localized: "Shorts"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(self.isTab ? .visible : .hidden, for: .navigationBar)
+        .keepsBackSwipe(!self.isTab)
+        .toolbar(removing: self.isTab ? .title : nil)
+        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             if self.isTab {
@@ -279,7 +287,12 @@ private struct ShortsFeed: View {
             }
             return
         }
-        self.player.play(video: short, usesCookieFreeDataStore: self.authService.shouldUseCookieFreePlaybackDataStore)
+        self.player.play(
+            video: short,
+            usesCookieFreeDataStore: self.authService.shouldUseCookieFreePlaybackDataStore
+                // No need for each short to be sent to YouTube's Shorts page first (`ShortsPageRedirect`).
+                || ShortsFeedPlayback.shared.playsSignedOut
+        )
         self.player.activeInlineVideoId = short.videoId
     }
 
@@ -346,6 +359,9 @@ private struct ShortPageLayout: Equatable {
     let isNarrowerThanPage: Bool
     /// There is room beside the video for the buttons, which otherwise stand on it.
     let buttonsStandBeside: Bool
+    /// How far down the video what is drawn at its top starts: below the status bar and, where
+    /// there is one, the bar's controls.
+    let topClearance: CGFloat
 
     static let buttonSize: CGFloat = 46
     static let buttonsMargin: CGFloat = 12
@@ -362,6 +378,7 @@ private struct ShortPageLayout: Equatable {
             self.videoOffset = (insets.top - insets.bottom) / 2
             self.coveredBelow = 0
             self.isNarrowerThanPage = true
+            self.topClearance = 4
         } else {
             // A phone held upright: the short is as wide as the screen, and the bars lie over
             // its ends, which a screen this tall leaves black or nearly so.
@@ -370,6 +387,7 @@ private struct ShortPageLayout: Equatable {
             self.videoOffset = 0
             self.coveredBelow = max(0, (page.height + width * 16 / 9) / 2 - (page.height - insets.bottom))
             self.isNarrowerThanPage = false
+            self.topClearance = max(0, insets.top - (page.height - width * 16 / 9) / 2) + 4
         }
         self.page = page
         self.buttonsStandBeside = (page.width - self.video.width) / 2 >= Self.buttonSize + 2 * Self.buttonsMargin
@@ -517,8 +535,7 @@ private struct ShortPage: View {
                     .transition(.opacity)
             } else if self.isShowingPageAd {
                 AdBadge()
-                    // Under the navigation bar's buttons on a phone, where the video's top is.
-                    .padding(.top, self.layout.isNarrowerThanPage ? 4 : 64)
+                    .padding(.top, self.layout.topClearance)
             }
         }
     }

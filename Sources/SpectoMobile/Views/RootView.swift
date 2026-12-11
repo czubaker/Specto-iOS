@@ -247,11 +247,14 @@ struct RootView: View {
                 self.player.stop()
                 self.accountService.clearAccounts()
                 self.services.resetForAccountChange()
+                ShortsFeedPlayback.shared.playsSignedOut = false
             }
         case .loggedIn:
             self.showLoginSheet = false
             if oldState == .loggingIn || oldState == .loggedOut {
                 self.services.resetForAccountChange()
+                // What YouTube did with the last account's shorts says nothing about this one's.
+                ShortsFeedPlayback.shared.playsSignedOut = false
                 self.player.reloadCurrentVideoForAuthDataStoreChange(usesCookieFreeDataStore: false)
             }
         }
