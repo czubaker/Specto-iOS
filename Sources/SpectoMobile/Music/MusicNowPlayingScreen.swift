@@ -234,7 +234,13 @@ struct MusicNowPlayingScreen: View {
                 let isLiked = self.player.currentRating == .like
                 Button {
                     HapticService.toggle()
-                    Task { await self.player.toggleLike() }
+                    let videoId = self.song.videoId
+                    Task {
+                        await self.player.toggleLike()
+                        // What the lists know of the song: its menu, Liked Music.
+                        guard self.player.currentVideo?.videoId == videoId else { return }
+                        SongLikeStatusManager.shared.setCachedStatus(LikeStatus(self.player.currentRating), for: videoId)
+                    }
                 } label: {
                     Image(systemName: isLiked ? "hand.thumbsup.fill" : "hand.thumbsup")
                         .font(.title3)

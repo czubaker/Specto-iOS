@@ -101,11 +101,11 @@ struct MusicLikedSongsScreen: View {
     @Environment(YouTubePlayerService.self) private var player
     @Environment(AuthService.self) private var authService
 
-    @State private var loader = Loader<LikedSongsResponse>()
+    @State private var loader = Loader<[Song]>()
 
     var body: some View {
         ScrollView {
-            if let songs = self.loader.value?.songs {
+            if let songs = self.likedSongs {
                 LazyVStack(spacing: 18) {
                     MusicHeader(title: String(localized: "Liked Music"), subtitle: "", imageURL: nil, songs: songs)
                     LazyVStack(alignment: .leading, spacing: 14) {
@@ -120,17 +120,38 @@ struct MusicLikedSongsScreen: View {
                 .padding(.vertical, 12)
             } else {
                 PageStateView(state: self.loader.state, isEmpty: true) {
-                    await self.loader.reload { try await self.services.musicClient.getLikedSongs() }
+                    await self.loader.reload(self.fetch)
                 } empty: {
                     EmptyView()
                 }
             }
         }
         .arrives(self.loader.value != nil)
+        .animation(.smooth(duration: 0.3), value: self.likedSongs?.count)
         .navigationTitle(String(localized: "Liked Music"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            await self.loader.load { try await self.services.musicClient.getLikedSongs() }
+            await self.loader.load(self.fetch)
+        }
+    }
+
+    /// The list as YouTube Music has it, set against what was rated here while it was on its
+    /// way (`SongLikeStatusManager`, as the Mac's Liked Music does): a song just unliked is
+    /// left out, one just liked is put first, and the rest are known as liked from here on.
+    private func fetch() async throws -> [Song] {
+        let likes = SongLikeStatusManager.shared
+        let request = likes.beginLikedMusicRequest()
+        defer { likes.finishLikedMusicRequest(request) }
+        let songs = try await self.services.musicClient.getLikedSongs().songs
+        return likes.reconcileLikedMusicTracks(songs, snapshot: request, deduplicating: true)?.tracks ?? songs
+    }
+
+    /// The songs that were listed, without those whose like was taken back since: a song
+    /// leaves the list when it is unliked, as on the Mac.
+    private var likedSongs: [Song]? {
+        let likes = SongLikeStatusManager.shared
+        return self.loader.value?.filter { song in
+            (likes.status(for: song.videoId) ?? .like) == .like
         }
     }
 }

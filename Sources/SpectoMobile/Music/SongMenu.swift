@@ -37,6 +37,7 @@ struct SongMenuItems: View {
             }
         }
         if self.authService.hasPersonalAccount {
+            SongRatingItems(song: self.song)
             Button(String(localized: "Add to Playlist"), systemImage: "text.badge.plus", action: self.addToPlaylist)
         }
         Section {
@@ -55,6 +56,90 @@ struct SongMenuItems: View {
             Section {
                 MusicLinkItems(url: url)
             }
+        }
+    }
+}
+
+// MARK: - SongRatingItems
+
+/// Like and Dislike in a song's menu, in the Mac's words for them.
+///
+/// The song that plays is rated through the player, which keeps the rating the button on its
+/// page shows; any other song through YouTube Music's own call (`SongLikeStatusManager`), which
+/// keeps what the lists know. The lists are told of the first kind too.
+private struct SongRatingItems: View {
+    @Environment(AppServices.self) private var services
+    @Environment(YouTubePlayerService.self) private var player
+
+    let song: Song
+
+    private var isCurrent: Bool {
+        self.player.currentVideo?.videoId == self.song.videoId
+    }
+
+    private var status: LikeStatus? {
+        guard self.isCurrent else { return SongLikeStatusManager.shared.status(for: self.song) }
+        return LikeStatus(self.player.currentRating)
+    }
+
+    var body: some View {
+        let status = self.status
+        if status == .like {
+            Button(String(localized: "Unlike"), systemImage: "hand.thumbsup.fill") {
+                self.rate(.indifferent)
+            }
+        } else {
+            Button(String(localized: "Like"), systemImage: "hand.thumbsup") {
+                self.rate(.like)
+            }
+            if status == .dislike {
+                Button(String(localized: "Remove Dislike"), systemImage: "hand.thumbsdown.fill") {
+                    self.rate(.indifferent)
+                }
+            } else {
+                Button(String(localized: "Dislike"), systemImage: "hand.thumbsdown") {
+                    self.rate(.dislike)
+                }
+            }
+        }
+    }
+
+    private func rate(_ status: LikeStatus) {
+        let song = self.song
+        let likes = SongLikeStatusManager.shared
+        guard self.isCurrent else {
+            // Registered now, so that two taps keep their order; the answer comes later.
+            let rating = likes.enqueueRating(song, status: status, client: self.services.musicClient)
+            Task {
+                guard await rating.value != status else { return }
+                YouTubeVideoActions.shared.showToast(message: String(localized: "Couldn't rate “\(song.title)”."), isError: true)
+            }
+            return
+        }
+        let player = self.player
+        Task {
+            // The player's two buttons toggle: each is pressed only if it gets there.
+            switch (status, player.currentRating) {
+            case (.like, .dislike), (.like, .none), (.indifferent, .like):
+                await player.toggleLike()
+            case (.dislike, .like), (.dislike, .none), (.indifferent, .dislike):
+                await player.toggleDislike()
+            default:
+                break
+            }
+            guard player.currentVideo?.videoId == song.videoId else { return }
+            likes.setCachedStatus(LikeStatus(player.currentRating), for: song.videoId)
+        }
+    }
+}
+
+extension LikeStatus {
+    /// A video's rating on YouTube as the same rating of a song on YouTube Music.
+    init(_ rating: YouTubeRating) {
+        self = switch rating {
+        case .like: .like
+        case .dislike: .dislike
+        case .none: .indifferent
         }
     }
 }

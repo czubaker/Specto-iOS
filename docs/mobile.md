@@ -405,6 +405,7 @@ As above: these compile and were installed on the iPhone, and I have not seen th
 | The queue in another order | Up Next: a long press drags a song, Shuffle in the bar shuffles what is queued | `moveInQueue` |
 | An artist's Subscribe, mix and "See all" | The artist's page (`Music/MusicArtistScreen.swift`) and the lists behind it (`Music/MusicArtistListScreens.swift`) | `ArtistDetail`, `TopSongsDestination`, `ArtistSeeAllDestination`; the client's calls the Mac's artist view models make |
 | The menus of albums, playlists and artists | A long press on one, on a shelf, in a search or in an artist's grid of albums (`Music/MusicItemMenus.swift`) | `QueueSongMetadata`, the links of `ShareService` |
+| Like and Dislike in a song's menu | A long press on a song (`SongRatingItems`, `Music/SongMenu.swift`); Liked Music lets go of a song that is unliked | `SongLikeStatusManager` |
 
 The buttons are Home's category buttons (`GlassChoiceRow`, `GlassChoiceButton`); they stand under
 the field while results or the wait for them are on the screen, and go while suggestions are.
@@ -455,6 +456,16 @@ These are the Mac's menus without favorites and without a playlist's Add to Libr
 (`ItemContextMenus.swift`): the Mac's playlist menu has no Play Next or Add to Queue either,
 and Start Radio is in a song's menu on both.
 
+A song's menu rates it in the Mac's words: Like, or Unlike once it is liked; Dislike, or
+Remove Dislike. The song that plays is rated through the player (`toggleLike`,
+`toggleDislike`), so the button on its page and the menu agree; any other song through
+`SongLikeStatusManager` with the music client, which also keeps what the lists know. The
+player's own Like tells the manager too. What a list shows for a song it has no rating of is
+Like, as on the Mac. Liked Music reads its list through the manager
+(`beginLikedMusicRequest`, `reconcileLikedMusicTracks`) and leaves out a song whose like was
+taken back since. A rating YouTube Music refuses is a toast. None of this was tried against a
+live account: the calls are the Mac's.
+
 The Mac puts a subscribed artist into its Library at once (`LibraryMutationActions`). The phone
 has no Library model to put one into: it counts such changes (`MusicLibraryChanges`, an artist
 subscribed to or a podcast added), and Music's Library reads its page again the next time it
@@ -471,10 +482,8 @@ Found by comparing the two apps on 2026-12-11. From this branch's own base (the 
   `YouTubePlayerService`.
 - Music's pages: a mix that goes on past its first batch; Add to Library for an album or a
   playlist, on its page and in its menu (the Mac asks its Library model whether it is there
-  already, and the phone has none); favorites on Home; uploads in the Library; likes in a
-  song's menu
-  (`SongLikeStatusManager` has no client on the phone); YouTube Music's own synced lyrics and
-  romanization.
+  already, and the phone has none); favorites on Home; uploads in the Library; YouTube
+  Music's own synced lyrics and romanization.
 - YouTube: a pager for Shorts, making and deleting playlists, "Most replayed" and frame previews
   on the progress bar, an audio track or captions kept for one channel, Report, disliking a
   comment, what goes below or beside the video.
