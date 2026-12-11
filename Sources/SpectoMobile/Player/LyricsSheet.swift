@@ -19,7 +19,9 @@ struct LyricsSheet: View {
     var body: some View {
         let playing = self.player.currentVideo ?? self.video
         NavigationStack {
-            Group {
+            // A view of its own, and not a `Group`: with no model yet a group holds nothing, and
+            // the task that makes the model, the title and Done were all put on that nothing.
+            ZStack {
                 if let model = self.model {
                     LyricsPage(model: model)
                         .id(model.videoId)

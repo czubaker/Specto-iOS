@@ -133,8 +133,9 @@ struct MusicArtistScreen: View {
             }
             self.actions(detail)
                 .padding(.top, 4)
+                .padding(.horizontal, MusicLayout.headerButtonOutset)
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, MusicLayout.headerMargin)
         .frame(maxWidth: 520)
         .frame(maxWidth: .infinity)
     }

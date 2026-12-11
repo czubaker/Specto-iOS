@@ -53,8 +53,9 @@ Debug builds take a few launch arguments for test runs:
 The Watch has the last three because a script can't tap the simulator's Watch.
 
 A simulator signs in like a device does: with your own Google account, in the app's sign-in sheet.
-Signed out, Home shows YouTube's public shelves, Search works, and videos play (in Europe, after
-YouTube's cookie question).
+Signed out, Home shows YouTube's public shelves, Search works, and videos and songs play: a
+signed-out player carries the answer "Reject all" to YouTube's cookie question, as on the Mac
+(`PlaybackConsentCookie`).
 
 To run on your iPhone and Watch, put your Apple developer team in `Config/Local.xcconfig` (git
 ignores it):
@@ -284,6 +285,16 @@ members can watch, while Hide Members-Only Videos is on. Use it where a list is 
 suggestion (Home, Subscriptions, Explore, search, Up Next), not where it is the account's own or
 a channel's own (Continue Watching, History, playlists, a channel's page).
 
+A list of videos (`VideoGrid`) asks for its next page when one of its last four cards comes into
+sight, in a task of its own (`loadNextPage`). Asked in the card's task, the request went with the
+card: a fast flick took the card off the screen while the page was on its way, and the list stood
+at its end until a card came back into sight. Found on a channel's page in the simulator on
+2026-12-11; Home, Subscriptions, History and search read through the same grid.
+
+In a row of videos (`VideoShelf`) every card keeps room for two lines of title and two of details
+(`VideoCaption(keepsHeight:)`). The row is as high as its first card, and a card after it with
+more lines was pressed into that height: its picture came out smaller than its neighbours'.
+
 ## What the app draws in a navigation bar
 
 The switch between YouTube and YouTube Music, the bell and the account picture are drawn by the
@@ -337,10 +348,19 @@ its own form now, and there are two rows where there were three:
   channel's name on a video's page it stays the small capsule.
 - **The tabs** are words in a row over a hairline (`ChannelTabBar`), with a line of the app's
   color under the one in use; the line slides to the next one picked. The row goes sideways for a
-  channel with many tabs.
+  channel with many tabs, and fades out where the order stands at its end. The page opens on
+  Videos (`ChannelScreen.openVideosTab`): Home is not listed, since it repeats the start of
+  Videos, and with no tab picked none was marked, the list had no order to pick, and it ended
+  with the channel's first page. Until the tab's own first page is in, the list is what the
+  channel's first page gave.
 - **The order** (Latest, Popular, Oldest) is the one in use, in words, at the end of the tabs'
   row; a tap opens the others in a menu. A channel's filters, where it offers them, stay chips
   under the row.
+
+A tab with more to it ends in a spinner that asks for the next page when it comes into sight
+(`ChannelContent.nextPage`), once per page token, as the Mac's does, and in Try Again after a
+page that failed. Before, a page that failed ended the list for good, and a channel's playlists
+stopped at their first page: only the videos asked for more.
 
 The navigation bar names the channel only while the page does not: before the page has loaded,
 and once the page's own name has gone up under the bar. With both, the name stood twice within a
@@ -416,6 +436,24 @@ it as it is read to its end; a page that brings nothing new ends the list. The k
 next thing searched, as on the Mac. The phone keeps its own screen in place of the Mac's
 `SearchViewModel`, which empties the results as soon as the field changes; so the mixed search
 has no fallback to the single kinds when it comes back empty, which the Mac's has.
+
+The field and the kinds are a bar (`safeAreaBar`), on YouTube's search as well: the list fades
+out under the whole of it. As an inset (`safeAreaInset`) the bar let rows and covers show through
+between the field and the kinds. Every new search and every kind picked starts at the top of its
+list; the list before it may have been read far down, and the new one used to appear scrolled.
+
+A shelf (`MusicShelf`) is at least a cover high. Its row is as high as the cards it has made,
+and a shelf reached by a fast flick had made none: it stood with no height, so none of its cards
+were on screen to be made, and it stayed a title with nothing under it.
+
+Play and Shuffle on a page (an album's, a playlist's, an artist's, a podcast's) stand on the
+rows' margin (`MusicLayout`): the header keeps its wider margin for the words, and the buttons
+reach out of it by the difference. On an artist's page an album has no artist to name under its
+title, and shows its year there.
+
+The lyrics sheet (`LyricsSheet`) keeps its task, its title and Done on a view of its own. They
+were on a `Group` that held only `if let model`: with no model yet the group is nothing, so
+SwiftUI put them on nothing, the task that makes the model never ran, and the sheet opened blank.
 
 The history is songs by day, a tap playing on through that day's songs. It reads its first page
 again a few seconds after another song starts, as the Mac's does.
@@ -497,8 +535,9 @@ Found by comparing the two apps on 2026-12-11. From this branch's own base (the 
 
 Added to the Mac since 1.2.0, and not here until its main branch is merged into this one: the
 first-launch tour (ADR-0067 there), Guest mode with a library and feeds kept on the device,
-up to five Google accounts, Move Library, the answer to YouTube's consent page for a guest, and
-its player's memory work. A trial merge on 2026-12-11 had 32 conflicts, 22 of them the string
+up to five Google accounts, Move Library, and its player's memory work. (The answer to
+YouTube's consent page for a guest is here: `PlaybackConsentCookie` and its tests were brought
+over as they are on the Mac's main branch.) A trial merge on 2026-12-11 had 32 conflicts, 22 of them the string
 catalog and its `.lproj` mirrors.
 
 Not for iOS at all: Discord Rich Presence (a local socket to the desktop app), the equalizer (a
@@ -519,8 +558,10 @@ shows `AddonsSection` (`View.adBlockerSetup`), so the two stay on the same scree
   string `navigator.platform` stays "iPhone" and YouTube stops the stream about a minute in.
 - `YouTubeWatchWebView.inlinePlaybackScript` gives every `<video>` the `playsinline` attribute an
   iPhone needs to play inside the page.
-- Signed out in Europe, YouTube's cookie question pauses the page's player until it is answered
-  (`CookieChoice`), after every launch.
+- Signed out in Europe, YouTube's cookie question used to pause the page's player until it was
+  answered, and again for every player made: a signed-out player's store keeps nothing. That
+  store now starts with the answer "Reject all" in it (`PlaybackConsentCookie`, the Mac's), so
+  the question does not come. `CookieChoice` stays for a page that asks all the same.
 - The watch page's address carries `app=desktop` (`YouTubeWatchWebView.watchURL`). In desktop mode
   an iPhone looks like a Mac with a touch screen, which is how YouTube recognizes an iPad, and some
   sessions get a script at the top of the page that sends such a device to m.youtube.com. The
@@ -604,6 +645,9 @@ What the simulators can't show:
   volume. `xcrun simctl erase <device>` gives it back, some minutes later.
 - A tap lands seconds late while the Mac is busy, and a launch can take over a minute: take the
   screenshot again before deciding a tap was ignored.
+- An app opened by a tap takes no launch arguments. `xcrun simctl spawn <device> defaults write
+  <bundle id> SpectoMuted -bool YES` keeps it silent all the same; the setting stays through a
+  reinstall.
 
 Test clips with parts SponsorBlock marks as not music (`music_offtopic`): `KlyXNRrsk4A` (the
 first 49 s), `QcIy9NiNbmo` (the first 37 s).

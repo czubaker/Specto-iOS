@@ -9,6 +9,8 @@ struct VideoCard: View {
     let video: YouTubeVideo
     /// Sends "Not interested" and the like for this card, on the pages that can take it away.
     var sendFeedback: ((YouTubeFeedbackAction) -> Void)?
+    /// In a row that scrolls sideways: every card is as high as the next (`VideoCaption`).
+    var keepsCaptionHeight = false
 
     var body: some View {
         Button {
@@ -16,7 +18,7 @@ struct VideoCard: View {
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 VideoThumbnail(video: self.video)
-                VideoCaption(video: self.video)
+                VideoCaption(video: self.video, keepsHeight: self.keepsCaptionHeight)
                     .padding(.horizontal, 2)
             }
             .contentShape(.rect)
@@ -164,8 +166,24 @@ private struct WatchedBar: View {
 struct VideoCaption: View {
     let video: YouTubeVideo
     var titleFont: Font = .body.weight(.medium)
+    /// Takes the height of two lines of title and two of details, however short the video's
+    /// own are. A row that scrolls sideways is as high as its first card; a card after it with
+    /// more lines was pressed into that height, and its picture came out smaller than the rest.
+    var keepsHeight = false
 
     var body: some View {
+        if self.keepsHeight {
+            // The room under the lines and not between them: the details stay under the title.
+            ZStack(alignment: .topLeading) {
+                self.room
+                self.lines
+            }
+        } else {
+            self.lines
+        }
+    }
+
+    private var lines: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(self.video.title)
                 .font(self.titleFont)
@@ -179,6 +197,19 @@ struct VideoCaption: View {
                     .multilineTextAlignment(.leading)
             }
         }
+    }
+
+    /// Two lines of title and two of details with nothing in them: as high as a caption gets.
+    private var room: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(verbatim: " ")
+                .font(self.titleFont)
+                .lineLimit(2, reservesSpace: true)
+            Text(verbatim: " ")
+                .font(.footnote)
+                .lineLimit(2, reservesSpace: true)
+        }
+        .hidden()
     }
 
     private var details: String {

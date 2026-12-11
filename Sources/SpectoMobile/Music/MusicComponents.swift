@@ -125,7 +125,9 @@ struct MusicItemCard: View {
             }
             .songMenu(song)
         case let .album(album):
-            MusicCard(title: album.title, subtitle: album.artistsDisplay, imageURL: album.thumbnailURL) {
+            // On its artist's own page an album names no artist: its year stands there.
+            let byline = album.artistsDisplay.isEmpty ? album.year : album.artistsDisplay
+            MusicCard(title: album.title, subtitle: byline, imageURL: album.thumbnailURL) {
                 self.router.open(.musicPlaylist(id: album.id, title: album.title))
             }
             .contextMenu {
@@ -195,6 +197,11 @@ struct MusicShelf<Content: View>: View {
     var seeAll: (() -> Void)?
     @ViewBuilder let content: () -> Content
 
+    /// The side of a card's cover (`MusicCard.size`).
+    private static var leastHeight: CGFloat {
+        150
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             MusicSectionTitle(title: self.title, seeAll: self.seeAll)
@@ -203,6 +210,10 @@ struct MusicShelf<Content: View>: View {
                 LazyHStack(alignment: .top, spacing: 14) {
                     self.content()
                 }
+                // A cover's height at the least. The row is as high as the cards it has made,
+                // and a shelf reached by a fast flick had made none: it stood there with no
+                // height, so none of its cards were on screen to be made, and it stayed empty.
+                .frame(minHeight: Self.leastHeight, alignment: .top)
                 .padding(.horizontal, 16)
             }
             .scrollIndicators(.hidden)
@@ -237,6 +248,19 @@ struct MusicSectionTitle: View {
             }
         }
     }
+}
+
+// MARK: - MusicLayout
+
+/// The margins of a music page.
+enum MusicLayout {
+    /// How far a page's rows stand from the screen's sides.
+    static let margin: CGFloat = 16
+    /// How far the centered text of a page's header stands from them.
+    static let headerMargin: CGFloat = 24
+    /// What brings a header's buttons out from the text's margin to the rows': the buttons are
+    /// as wide as the page, and stand over rows.
+    static let headerButtonOutset = margin - headerMargin
 }
 
 // MARK: - MusicPlayButtons

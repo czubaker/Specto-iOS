@@ -75,6 +75,8 @@ struct MusicSearchScreen: View {
     @State private var searchCount = 0
     /// What YouTube Music offers to finish the typing with.
     @State private var suggestions: [SearchSuggestion] = []
+    /// Where the results are scrolled to: back to their top for every new search and kind.
+    @State private var position = ScrollPosition(edge: .top)
     @FocusState private var isFocused: Bool
 
     private var showsSuggestions: Bool {
@@ -111,6 +113,7 @@ struct MusicSearchScreen: View {
                 }
             }
         }
+        .scrollPosition(self.$position)
         .arrives(!self.searched.isEmpty && self.loader.value != nil)
         .animation(.easeOut(duration: 0.2), value: self.showsSuggestions)
         .scrollDismissesKeyboard(.immediately)
@@ -121,7 +124,9 @@ struct MusicSearchScreen: View {
         .task(id: self.query) {
             await self.suggest()
         }
-        .safeAreaInset(edge: .top) {
+        // A bar, and not an inset: the list fades out under the whole of it, the gap between
+        // the field and the kinds included, where rows used to show through.
+        .safeAreaBar(edge: .top, spacing: 0) {
             VStack(spacing: 10) {
                 self.field
                 if self.showsKinds {
@@ -129,7 +134,7 @@ struct MusicSearchScreen: View {
                         .transition(.opacity)
                 }
             }
-            .padding(.bottom, 6)
+            .padding(.vertical, 8)
             .animation(.snappy(duration: 0.25), value: self.showsKinds)
         }
         .navigationTitle(String(localized: "Search"))
@@ -256,6 +261,8 @@ struct MusicSearchScreen: View {
         self.laterItems = []
         self.continuation = nil
         self.pagingFailed = false
+        // The list before this one may have been read far down: this one starts at its top.
+        self.position.scrollTo(edge: .top)
         let loader = Loader<SearchResponse>()
         self.loader = loader
         await loader.load {

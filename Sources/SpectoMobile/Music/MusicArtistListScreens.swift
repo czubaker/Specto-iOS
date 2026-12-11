@@ -24,7 +24,6 @@ struct MusicArtistSongsScreen: View {
             LazyVStack(alignment: .leading, spacing: 14) {
                 if !songs.isEmpty {
                     MusicPlayButtons(songs: songs)
-                        .padding(.horizontal, 8)
                         .padding(.bottom, 6)
                         .frame(maxWidth: 520)
                         .frame(maxWidth: .infinity)

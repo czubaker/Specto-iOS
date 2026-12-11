@@ -344,10 +344,11 @@ struct PodcastShowScreen: View {
             }
             if self.loader.value != nil {
                 self.actions(episodes: episodes)
+                    .padding(.horizontal, MusicLayout.headerButtonOutset)
                     .transition(.opacity)
             }
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, MusicLayout.headerMargin)
         .frame(maxWidth: 520)
         .frame(maxWidth: .infinity)
         .animation(.smooth(duration: 0.3), value: self.loader.value != nil)

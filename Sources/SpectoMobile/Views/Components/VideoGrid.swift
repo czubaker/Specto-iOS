@@ -20,12 +20,20 @@ struct VideoGrid: View {
                 VideoCard(video: video, sendFeedback: self.sendFeedback.map { send in { send($0, video) } })
                     .task {
                         if index >= self.videos.count - Self.prefetchDistance {
-                            await self.loadMore?()
+                            self.loadNextPage()
                         }
                     }
             }
         }
         .padding(.horizontal, 16)
+    }
+
+    /// Asks for the next page in a task of its own, and not in the card's. A fast flick takes
+    /// the card that asked off the screen while the page is still on its way; the request went
+    /// with the card, and the list stood at its end until a card came back into sight.
+    private func loadNextPage() {
+        guard let loadMore = self.loadMore else { return }
+        Task { await loadMore() }
     }
 
     private static let columns = [GridItem(.adaptive(minimum: 300, maximum: 520), spacing: 16, alignment: .top)]
@@ -47,8 +55,12 @@ struct VideoShelf: View {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 12) {
                     ForEach(self.videos) { video in
-                        VideoCard(video: video, sendFeedback: self.sendFeedback.map { send in { send($0, video) } })
-                            .frame(width: 250)
+                        VideoCard(
+                            video: video,
+                            sendFeedback: self.sendFeedback.map { send in { send($0, video) } },
+                            keepsCaptionHeight: true
+                        )
+                        .frame(width: 250)
                     }
                 }
                 .padding(.horizontal, 16)

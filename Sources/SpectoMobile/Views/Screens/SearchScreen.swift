@@ -66,7 +66,8 @@ private struct SearchContent: View {
         .onChange(of: self.router.searchFocusRequests) {
             self.isFieldFocused = true
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
+        // A bar, and not an inset: the results fade out under the whole of it.
+        .safeAreaBar(edge: .top, spacing: 0) {
             VStack(spacing: 8) {
                 SearchField(text: self.$viewModel.query, isFocused: self.$isFieldFocused) {
                     self.isFieldFocused = false

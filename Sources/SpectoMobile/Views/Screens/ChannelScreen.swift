@@ -69,6 +69,11 @@ struct ChannelScreen: View {
                 await self.viewModel?.load()
             }
         }
+        .onChange(of: self.viewModel?.detail != nil, initial: true) { _, isIn in
+            if isIn {
+                self.openVideosTab()
+            }
+        }
         // Whether the account follows the channel, and its bell: read once the page is in, and
         // again after any change to the subscription, made here or on a video's page. YouTube
         // starts a channel subscribed to anew at its own bell.
@@ -85,6 +90,17 @@ struct ChannelScreen: View {
 
     private var title: String {
         self.viewModel?.detail?.channel.name ?? self.name ?? String(localized: "Channel")
+    }
+
+    /// The page opens on Videos. Home is not listed, since it repeats the start of Videos, and
+    /// with no tab picked none was marked in the row, and the list under it had no order to
+    /// pick and ended with the channel's first page.
+    private func openVideosTab() {
+        guard let viewModel = self.viewModel, viewModel.selectedTab == nil,
+              let videos = viewModel.detail?.tabs.first(where: { $0.kind == .videos })
+        else { return }
+        // Not the view's own task: leaving for a video must not cut the tab's first page short.
+        Task { await viewModel.select(videos) }
     }
 
     /// Before the page has loaded, and once its name has gone up under the bar.
@@ -407,6 +423,7 @@ private struct ChannelContent: View {
                             await self.viewModel.loadMore()
                         }
                     }
+                    self.nextPage(after: page.continuation)
                 }
                 .allowsHitTesting(!isApplyingPick)
                 // Only the dimming and the spinner are animated: the videos change at once.
@@ -430,6 +447,10 @@ private struct ChannelContent: View {
                 } empty: {
                     EmptyView()
                 }
+            } else if tab.kind == .videos, !self.detail.videos.isEmpty {
+                // The tab the page opens on, until its own first page is in: what the channel's
+                // first page lists, and no spinner on a page that has just arrived.
+                VideoGrid(videos: self.detail.videos)
             } else {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 160)
@@ -437,6 +458,33 @@ private struct ChannelContent: View {
         } else {
             // Before a tab is picked: what the channel's own first page lists.
             VideoGrid(videos: self.detail.videos)
+        }
+    }
+}
+
+// MARK: - Next Page
+
+private extension ChannelContent {
+    /// The end of a tab that has more to it: a spinner that asks for the next page when it
+    /// comes into sight, once per page token, and Try Again after a page that failed. The
+    /// videos ask too, a few before the end; playlists have only this.
+    @ViewBuilder
+    func nextPage(after token: String?) -> some View {
+        if let token {
+            if self.viewModel.hasLoadMoreFailed {
+                Button(String(localized: "Try Again")) {
+                    Task { await self.viewModel.retryLoadMore() }
+                }
+                .buttonStyle(.glass)
+                .frame(maxWidth: .infinity)
+            } else {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .task(id: token) {
+                        await self.viewModel.loadMore()
+                    }
+            }
         }
     }
 }
@@ -476,6 +524,14 @@ private struct ChannelTabBar<Trailing: View>: View {
                 .animation(.snappy(duration: 0.3), value: self.selectedID)
             }
             .scrollIndicators(.hidden)
+            // A tab that goes on under what stands at the row's end fades out before it.
+            .mask {
+                HStack(spacing: 0) {
+                    Rectangle()
+                    LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing)
+                        .frame(width: 16)
+                }
+            }
             self.trailing
         }
         .background(alignment: .bottom) {
