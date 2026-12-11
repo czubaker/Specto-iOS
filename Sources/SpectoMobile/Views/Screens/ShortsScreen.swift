@@ -14,6 +14,7 @@ import UIKit
 struct ShortsScreen: View {
     @Environment(AppServices.self) private var services
     @Environment(AuthService.self) private var authService
+    @Environment(YouTubePlayerService.self) private var player
 
     /// Whether this is a tab's first screen rather than a page pushed from You.
     var isTab = false
@@ -29,6 +30,9 @@ struct ShortsScreen: View {
                 .ignoresSafeArea()
             if let viewModel = self.viewModel {
                 ShortsFeed(viewModel: viewModel) { short in
+                    // The feed stays in reach beside an open sheet: asked again, the comments
+                    // are another short's.
+                    self.comments?.cancel()
                     self.comments = YouTubeWatchViewModel(video: short, client: self.services.youtubeClient)
                 }
             }
@@ -55,12 +59,22 @@ struct ShortsScreen: View {
         )) {
             if let comments = self.comments {
                 CommentsSheet(viewModel: comments)
+                    // One sheet per short: what was being written under another is not kept.
+                    .id(ObjectIdentifier(comments))
                     .presentationDetents([.medium, .large])
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
-                    .task {
+                    .task(id: ObjectIdentifier(comments)) {
                         // The comments hang on the video's page, which names where they start.
                         await comments.load()
                     }
+            }
+        }
+        // The feed can be swiped above the open sheet. Once another short plays, the comments
+        // are no longer those of what is on screen, and the sheet goes.
+        .onChange(of: self.player.currentVideo?.videoId) { _, videoId in
+            if let comments = self.comments, comments.video.videoId != videoId {
+                comments.cancel()
+                self.comments = nil
             }
         }
         .task(id: self.authService.state.isInitializing) {
@@ -179,6 +193,13 @@ private struct ShortsFeed: View {
         }
         .onChange(of: self.shownId) {
             self.scheduleStart(after: Self.startDelay)
+        }
+        .onChange(of: self.viewModel.shorts.map(\.videoId)) {
+            // A feed that changes where it stands: today a new feed takes the pager down and
+            // builds it again, which says so in `arrive`, but the player must not depend on it.
+            if self.isOnScreen {
+                ShortsFeedPlayback.shared.show(self.viewModel.shorts, of: self.feedID)
+            }
         }
         .onChange(of: self.player.currentVideo?.videoId) { _, videoId in
             self.follow(videoId)
