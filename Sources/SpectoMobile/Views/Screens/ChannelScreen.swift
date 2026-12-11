@@ -40,7 +40,10 @@ struct ChannelScreen: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { proxy in
-            proxy.frame(in: .global).minY + proxy.safeAreaInsets.top
+            // The scroll view's own frame starts where the bar ends: it is the page in it that
+            // goes up under the bar. With the bar's height added to it the line stood a bar
+            // lower, the name was above it from the start, and the bar named the channel always.
+            proxy.frame(in: .global).minY
         } action: { bottom in
             self.barBottom = bottom
         }
@@ -465,9 +468,9 @@ private struct ChannelContent: View {
 // MARK: - Next Page
 
 private extension ChannelContent {
-    /// The end of a tab that has more to it: a spinner that asks for the next page when it
-    /// comes into sight, once per page token, and Try Again after a page that failed. The
-    /// videos ask too, a few before the end; playlists have only this.
+    /// The end of a tab that has more to it: a spinner that asks for the next page while it
+    /// is in sight, once per page token, and Try Again after a page that failed. The videos
+    /// ask too, a few before the end; playlists have only this.
     @ViewBuilder
     func nextPage(after token: String?) -> some View {
         if let token {
@@ -478,14 +481,47 @@ private extension ChannelContent {
                 .buttonStyle(.glass)
                 .frame(maxWidth: .infinity)
             } else {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
-                    .task(id: token) {
-                        await self.viewModel.loadMore()
-                    }
+                NextPageSpinner(token: token) {
+                    await self.viewModel.loadMore()
+                }
             }
         }
+    }
+}
+
+// MARK: - NextPageSpinner
+
+/// The spinner at a tab's end. It asks only while it is in sight: the block it stands in is
+/// not lazy, so its task alone started with the tab's first page, far below the screen, and
+/// each page's token asked for the next, to the channel's last video.
+private struct NextPageSpinner: View {
+    /// The page to ask for. A new one asks again if the spinner is still in sight.
+    let token: String
+    let load: () async -> Void
+
+    @State private var isInSight = false
+
+    var body: some View {
+        ProgressView()
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .onScrollVisibilityChange(threshold: 0.1) { isInSight in
+                self.isInSight = isInSight
+            }
+            .task(id: Request(token: self.token, isInSight: self.isInSight)) {
+                guard self.isInSight else { return }
+                // A page that has just come pushes the spinner down the list, and word that it
+                // is out of sight comes a moment after the page's token: wait for that word, so
+                // the page that came does not ask for the next.
+                try? await Task.sleep(for: .milliseconds(150))
+                guard !Task.isCancelled else { return }
+                await self.load()
+            }
+    }
+
+    private struct Request: Equatable {
+        let token: String
+        let isInSight: Bool
     }
 }
 

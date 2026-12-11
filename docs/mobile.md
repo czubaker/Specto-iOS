@@ -286,10 +286,12 @@ suggestion (Home, Subscriptions, Explore, search, Up Next), not where it is the 
 a channel's own (Continue Watching, History, playlists, a channel's page).
 
 A list of videos (`VideoGrid`) asks for its next page when one of its last four cards comes into
-sight, in a task of its own (`loadNextPage`). Asked in the card's task, the request went with the
-card: a fast flick took the card off the screen while the page was on its way, and the list stood
-at its end until a card came back into sight. Found on a channel's page in the simulator on
-2026-12-11; Home, Subscriptions, History and search read through the same grid.
+sight, in the grid's task and not the card's: the card only marks where the list ended
+(`askedAfter`). Asked in the card's task, the request went with the card: a fast flick took the
+card off the screen while the page was on its way, and the list stood at its end until a card
+came back into sight. The grid's task goes only with the grid, so a list that is put away takes
+no late page. Found on a channel's page in the simulator on 2026-12-11; Home, Subscriptions,
+History and search read through the same grid.
 
 In a row of videos (`VideoShelf`) every card keeps room for two lines of title and two of details
 (`VideoCaption(keepsHeight:)`). The row is as high as its first card, and a card after it with
@@ -357,15 +359,21 @@ its own form now, and there are two rows where there were three:
   row; a tap opens the others in a menu. A channel's filters, where it offers them, stay chips
   under the row.
 
-A tab with more to it ends in a spinner that asks for the next page when it comes into sight
-(`ChannelContent.nextPage`), once per page token, as the Mac's does, and in Try Again after a
-page that failed. Before, a page that failed ended the list for good, and a channel's playlists
-stopped at their first page: only the videos asked for more.
+A tab with more to it ends in a spinner that asks for the next page while it is in sight
+(`NextPageSpinner`, `onScrollVisibilityChange`), once per page token, and in Try Again after a
+page that failed, as the Mac's does. Before, a page that failed ended the list for good, and a
+channel's playlists stopped at their first page: only the videos asked for more. The spinner
+must look for itself whether it is in sight: the tab's content is not a lazy stack, so a task on
+the spinner starts with the tab's first page, and with each page's token asking for the next it
+read a channel to its last video unasked.
 
 The navigation bar names the channel only while the page does not: before the page has loaded,
 and once the page's own name has gone up under the bar. With both, the name stood twice within a
 hand's width. The name reports whether it is above the bar's lower edge (`onGeometryChange`,
-measured down the screen), and the bar's title fades in and out on that.
+measured down the screen), and the bar's title fades in and out on that. The bar's lower edge is
+where the scroll view's own frame starts. Until 2026-12-11 the bar's height was added to that, so
+the edge stood a bar lower, just under the name, and the bar named the channel all the time: seen
+only once the page was looked at in a simulator.
 
 The handle stands on a line of its own and the counts on the next; "more" stands at the end of the
 description's last line.
