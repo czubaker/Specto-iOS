@@ -137,3 +137,18 @@ extension YouTubeWatchWebView {
         )
     }
 }
+
+extension YouTubeWatchWebView {
+    /// Raises the page's captions to `fraction` of the video's height from its lower edge, clear
+    /// of what Specto draws there (the Shorts feed's caption), or puts them back where a video's
+    /// page has them (`nil`). The page's style sheet reads the place from a variable; a page
+    /// loaded anew starts at the usual place.
+    func liftCaptions(_ fraction: Double?) {
+        let script = if let fraction {
+            "document.documentElement.style.setProperty('--specto-caption-bottom', '\(Int((fraction * 100).rounded()))%');"
+        } else {
+            "document.documentElement.style.removeProperty('--specto-caption-bottom');"
+        }
+        self.webView?.evaluateJavaScript(script, completionHandler: nil)
+    }
+}

@@ -82,6 +82,11 @@ struct CommentsSheet: View {
                 )
                 .padding(16)
             }
+            .overlay(alignment: .top) {
+                // Near the top: the sheet opens half high, and its middle is below that.
+                self.standIn
+                    .padding(.top, 64)
+            }
             .navigationTitle(String(localized: "Comments"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -95,6 +100,25 @@ struct CommentsSheet: View {
                 if self.viewModel.canComment || self.replyTarget != nil {
                     self.composer
                 }
+            }
+        }
+    }
+
+    /// What stands where the comments would while there are none: the wait for the video's
+    /// page, which says where they start, and then that nobody wrote one.
+    @ViewBuilder
+    private var standIn: some View {
+        if self.viewModel.comments.isEmpty, !self.viewModel.isLoadingComments, !self.viewModel.canLoadMoreComments {
+            switch self.viewModel.loadingState {
+            case .idle, .loading:
+                ProgressView()
+                    .controlSize(.large)
+            case .loaded, .loadingMore:
+                Text(String(localized: "No comments yet."))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            case .error:
+                EmptyView()
             }
         }
     }

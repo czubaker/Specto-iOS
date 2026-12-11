@@ -140,6 +140,10 @@ struct RootView: View {
                 self.router.selectedTab = .home
             }
         }
+        .onChange(of: self.router.isWatchPagePresented, initial: true) { _, isUp in
+            // A short on a video's page is a video like any other (`ShortsFeedPlayback`).
+            ShortsFeedPlayback.shared.isCovered = isUp
+        }
         .onChange(of: self.player.popInRequest) { _, video in
             guard let video else { return }
             // The page comes up without the system's slide, which holds only if nothing else
@@ -148,9 +152,12 @@ struct RootView: View {
             self.router.open(video: video, fromMiniPlayer: true)
         }
         .onChange(of: self.player.skipNavigationRequest) { _, video in
-            // Next or Previous while the watch page is up: the page follows the player.
+            // Next or Previous while the watch page is up: the page follows the player. From
+            // short to short in the Shorts feed it is the feed that follows, where it stands.
             guard let video else { return }
-            if self.player.surfaceLocation == .inline {
+            let staysInFeed = !self.router.isWatchPagePresented
+                && ShortsFeedPlayback.shared.plays(video.videoId, in: self.player)
+            if self.player.surfaceLocation == .inline, !staysInFeed {
                 self.router.open(video: video, followsPlayer: true)
             }
             self.player.consumeSkipNavigationRequest()

@@ -139,7 +139,7 @@ struct VideoPlayerView: View {
 
 /// While YouTube's web player shows an ad of its own: a mark that says so, and the way out of
 /// the page. Everything else is the page's, so its Skip button works.
-private struct AdBadge: View {
+struct AdBadge: View {
     var onBack: (() -> Void)?
 
     @State private var offer = AdBlockingOffer.shared
@@ -214,7 +214,7 @@ private struct PictureInPictureNote: View {
 /// Over the video's still when YouTube told the page it won't play the video: that it won't,
 /// YouTube's own reason, and a way to ask again (the reason may be gone by then: the viewer
 /// joined the channel, the premiere began).
-private struct RefusedVideoNotice: View {
+struct RefusedVideoNotice: View {
     let reason: String?
     var onBack: (() -> Void)?
 
@@ -260,7 +260,7 @@ private struct RefusedVideoNotice: View {
 // MARK: - CookieQuestionNotice
 
 /// Over the paused video while YouTube waits for an answer to its cookie question.
-private struct CookieQuestionNotice: View {
+struct CookieQuestionNotice: View {
     @Environment(YouTubePlayerService.self) private var player
 
     var body: some View {

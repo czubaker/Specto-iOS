@@ -419,17 +419,20 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         }
     }
 
-    /// The music player goes round, if asked to, before the queue or Autoplay follow a song.
+    /// A short plays again in its feed, and the music player goes round, if asked to, before the
+    /// queue or Autoplay follow what ended.
     func takesOverAfterFinish(of videoId: String) -> Bool {
         guard let service = self.service else { return false }
-        return MusicPlayback.repeatAfterFinish(of: videoId, player: service)
+        return ShortsFeedPlayback.shared.repeatAfterFinish(of: videoId, player: service)
+            || MusicPlayback.repeatAfterFinish(of: videoId, player: service)
     }
 
-    /// Next at the end of a list that repeats is the list's first song, wherever Next was
-    /// pressed: on the page, on the lock screen, on headphones.
+    /// Next in the Shorts feed is the feed's next short, and at the end of a list that repeats
+    /// it is the list's first song, wherever Next was pressed: on the page, on the lock screen,
+    /// on headphones.
     func takesOverSkipForward() -> Bool {
         guard let service = self.service else { return false }
-        return MusicPlayback.skipToListStart(service)
+        return ShortsFeedPlayback.shared.skipForward(service) || MusicPlayback.skipToListStart(service)
     }
 
     func pause() {

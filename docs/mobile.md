@@ -388,6 +388,67 @@ only once the page was looked at in a simulator.
 The handle stands on a line of its own and the counts on the next; "more" stands at the end of the
 description's last line.
 
+## Shorts on iPhone and iPad
+
+Shorts were a grid of tall cards that opened as videos until 2026-12-11. They are a pager now, as
+on the Mac (`ShortsScreen`): one short to a page that fills the screen, a swipe up for the next
+and down for the one before, and the short the feed stands on plays where it stands.
+
+- **One player.** A short plays in `YouTubePlayerService`, inline, like a video on its page; the
+  feed's page takes the video's view (`YouTubeWatchSurfaceView`) while the player has that short
+  and nothing lies over the feed. There is no second player and no mini player for it. A page a
+  finger only drags past is not started: the feed starts what it has stood on for 150 ms.
+- **The end of a short** plays it again (`ShortsFeedPlayback.repeatAfterFinish`, asked through
+  `MobilePlaybackController.takesOverAfterFinish` before the queue and Autoplay), unless the
+  sleep timer waits for the end of what plays. **Next** on the lock screen or on headphones is
+  the next short (`takesOverSkipForward`), and the feed follows the player there (`follow`);
+  Previous goes back through the player's history the same way. `RootView` does not open a
+  video's page for a short that plays in the feed.
+- **Leaving the feed** (back, another tab) stops the short. A video's page or the full screen
+  player lying over the feed is not leaving: SwiftUI calls `onDisappear` for what a cover hides,
+  so the feed looks at the router and the full screen controller first (`leave`, `wasCovered`).
+- **A short's own page** is More → Watch Page: there it is a video like any other, with a mini
+  player. Put away, it stays in the mini player while the feed shows its still; a tap on the
+  page brings it back into the feed.
+- **Over the video**: the channel (its avatar and name arrive with the short's watch page, since
+  the feed's cards name no channel), Subscribe for an account, the title, the views, and a line
+  for how far it has played; at the side Like and Dislike (for an account, on the short that
+  plays), Comments (`CommentsSheet`, half high over the playing short), Share and More. The
+  symbols are white whatever the app's color: a button gives its label the tint, and they came
+  out blue.
+- **The still** stands in until the short shows a picture of its own (`hasStarted`). A short
+  whose page the player gave up waiting for (15 s) stands paused under its still and the play
+  mark, and a tap loads it again.
+- **YouTube's captions** would stand where the short's own caption does. The feed raises them
+  (`YouTubeWatchWebView.liftCaptions`, the page's `--specto-caption-bottom`) and puts them back
+  when the short leaves for its own page. The Mac's page reads the same variable and falls back
+  to the 4 % it had.
+- **Layout** (`ShortPageLayout`): a phone held upright shows the short as wide as the screen,
+  under the bars; a wider page (an iPad, a phone on its side) shows it as high as the bars leave
+  room for, with round corners and the buttons beside it.
+- **After the last short** comes a page with Refresh: YouTube's Shorts come with Home's bundle,
+  which has no next page.
+- **The comments sheet** says "No comments yet." when there are none and shows a spinner while
+  the video's page, which says where they start, is on its way: opened from the feed it stood
+  empty for as long as that took.
+
+Seen in the simulator on 2026-12-11 (an iPhone 18 Pro, a guest, YouTube's web player, since the
+app's own player found no stream for these shorts): the feed opening on its first short, the
+still and then the video, a swipe up and a swipe down, several pages passed in quick swipes, a
+tap pausing and starting again, a short of about a minute starting over at its end, the comments
+sheet, the More menu, Watch Page and the way back through the mini player, going back out of the
+feed (nothing plays on, no mini player), and YouTube's captions above the short's caption.
+
+Once, on the first launch after an install and with another build loading the Mac, the first
+short did not start: two loads in a row ran out the player's 15 s and the short stood paused on
+black. The next short played, and so did the first one on the next two launches. Why was not
+found; the still stays in that state since.
+
+Not seen: the page after the last short and its Refresh, Next and Previous from the lock screen,
+YouTube's cookie question and an ad in the feed, Shorts as a tab of the tab bar, an iPad or a
+phone on its side, anything that needs an account (Like, Dislike, Subscribe, Add to Watch
+Later), the app's own player in the feed, and a real iPhone.
+
 ## Carried over from the Mac on 2026-12-10
 
 Each of these uses the Mac's own model or view where it compiles on the phone, and none has been
@@ -399,7 +460,7 @@ seen on a screen by me: they compile, and the build was installed on the iPhone.
 | Lyrics from LRCLib | A sheet from the music player's page and from a video's actions (`LyricsSheet`) | `YouTubeLyricsViewModel`, `SyncedLyricsDisplayView` |
 | Notifications | A bell on Home with a red dot, the inbox in a sheet (`NotificationsScreen.swift`) | `YouTubeNotificationsViewModel` |
 | Explore | A page under You, and a choice for the tab bar (`ExploreScreen`) | `YouTubeExploreViewModel` |
-| Shorts | The same two places (`ShortsScreen`): a grid of tall cards that open as videos, not a pager | `YouTubeShortsViewModel` |
+| Shorts | The same two places (`ShortsScreen`): a grid of tall cards at first, a pager since 2026-12-11 ("Shorts on iPhone and iPad") | `YouTubeShortsViewModel` |
 | Not interested, Don't recommend channel | A long press on a video on Home, with Undo (`FeedbackToastOverlay`) | `YouTubeHomeViewModel.sendFeedback` |
 | Copy Link | A long press on any video | |
 | A channel's About panel | The description and "and 7 more links" on a channel's page open it (`ChannelAboutSheet`) | `YouTubeChannelViewModel.loadAbout` |
@@ -542,7 +603,7 @@ Found by comparing the two apps on 2026-12-11. From this branch's own base (the 
   playlist, on its page and in its menu (the Mac asks its Library model whether it is there
   already, and the phone has none); favorites on Home; uploads in the Library; YouTube
   Music's own synced lyrics and romanization.
-- YouTube: a pager for Shorts, making and deleting playlists, "Most replayed" and frame previews
+- YouTube: making and deleting playlists, "Most replayed" and frame previews
   on the progress bar, an audio track or captions kept for one channel, Report, what goes below
   or beside the video.
 - The app: light, dark and True Black, an accent color, the page it opens on, the What's New
