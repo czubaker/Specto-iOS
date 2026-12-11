@@ -80,6 +80,24 @@ struct YouTubeVideoQueueTests {
         #expect(self.sut.autoplayPendingVideo == nil)
     }
 
+    @Test("A controller that takes over after a finish with nothing queued keeps Autoplay from starting")
+    func controllerTakesOverAfterFinishBeforeAutoplay() {
+        let settings = SettingsManager.shared
+        let previous = settings.youtubeAutoplayEnabled
+        defer { settings.youtubeAutoplayEnabled = previous }
+        settings.youtubeAutoplayEnabled = true
+        let occurrence = YouTubePlaybackOccurrence(documentGeneration: 1, mediaGeneration: 1)
+        self.controller.takesOverAfterFinishResult = true
+        self.sut.play(video: Self.video("now"))
+        self.sut.updatePlaybackState(.init(isPlaying: true, progress: 59, duration: 60, videoId: "now", playbackOccurrence: occurrence))
+        self.sut.setUpNext([Self.video("related")])
+
+        self.sut.handleVideoEnded(videoId: "now", playbackOccurrence: occurrence)
+        #expect(self.controller.finishedVideoIds == ["now"])
+        #expect(self.sut.autoplayPendingVideo == nil)
+        #expect(self.sut.currentVideo?.videoId == "now")
+    }
+
     @Test("Next with nothing queued asks the controller before it plays a related video")
     func controllerTakesOverNext() async {
         self.sut.play(video: Self.video("now"))
