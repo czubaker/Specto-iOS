@@ -304,7 +304,7 @@ struct MusicNowPlayingScreen: View {
             .accessibilityLabel(self.player.isPlaying ? String(localized: "Pause") : String(localized: "Play"))
             Spacer()
             self.transportButton("forward.fill", label: String(localized: "Next"), size: 28) {
-                Task { await MusicPlayback.skipForward(self.player) }
+                Task { await self.player.skipForward() }
             }
         }
         .padding(.horizontal, 12)

@@ -421,9 +421,9 @@ whether it takes over what follows (`takesOverAfterFinish`, false on the Mac); t
 answers for songs (`MusicPlayback.repeatAfterFinish`). The one song starts over: Play after the
 end does that in both of the phone's players. The list starts over when the queue has run out:
 its first song plays and the rest is queued again (`MusicPlayback.list`, which a radio's songs
-join). Next on the music player's page does the same at the end of a list that repeats; Next on
-the lock screen is the player's own, which goes on to a related video there. The sleep timer's
-"when this ends" comes before a repeat. The mode is kept between launches
+join). Next does the same at the end of a list that repeats, wherever it is pressed: the
+player asks the controller before it looks for a related video (`takesOverSkipForward`). The
+sleep timer's "when this ends" comes before a repeat. The mode is kept between launches
 (`settings.mobile.music.repeat`).
 
 ## Still on the Mac only

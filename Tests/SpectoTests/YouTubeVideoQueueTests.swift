@@ -80,6 +80,27 @@ struct YouTubeVideoQueueTests {
         #expect(self.sut.autoplayPendingVideo == nil)
     }
 
+    @Test("Next with nothing queued asks the controller before it plays a related video")
+    func controllerTakesOverNext() async {
+        self.sut.play(video: Self.video("now"))
+        self.sut.setUpNext([Self.video("related")])
+        self.sut.addToQueue(Self.video("queued"))
+
+        // The queue comes first, and the controller is not asked.
+        await self.sut.skipForward()
+        #expect(self.sut.currentVideo?.videoId == "queued")
+        #expect(self.controller.skipForwardQuestionCount == 0)
+
+        self.controller.takesOverSkipForwardResult = true
+        await self.sut.skipForward()
+        #expect(self.controller.skipForwardQuestionCount == 1)
+        #expect(self.sut.currentVideo?.videoId == "queued")
+
+        self.controller.takesOverSkipForwardResult = false
+        await self.sut.skipForward()
+        #expect(self.sut.currentVideo?.videoId == "related")
+    }
+
     @Test("Playing a queued video directly takes it off the queue")
     func playingQueuedVideoDequeues() {
         self.sut.play(video: Self.video("now"))

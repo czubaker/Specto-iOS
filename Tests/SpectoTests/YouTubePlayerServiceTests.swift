@@ -36,6 +36,15 @@ final class MockYouTubeWatchPlaybackController: YouTubeWatchPlaybackControlling 
         return self.takesOverAfterFinishResult
     }
 
+    /// What `takesOverSkipForward()` answers, and how often it was asked.
+    var takesOverSkipForwardResult = false
+    private(set) var skipForwardQuestionCount = 0
+
+    func takesOverSkipForward() -> Bool {
+        self.skipForwardQuestionCount += 1
+        return self.takesOverSkipForwardResult
+    }
+
     func prepare(webKitManager _: WebKitManager, playerService _: YouTubePlayerService, usesCookieFreeDataStore _: Bool) {
         self.prepareCount += 1
     }

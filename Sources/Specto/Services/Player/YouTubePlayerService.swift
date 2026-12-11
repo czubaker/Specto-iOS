@@ -50,10 +50,18 @@ protocol YouTubeWatchPlaybackControlling: AnyObject {
     /// follows (`playQueueAfterFinish`); returns whether it has taken that over. The iPhone's
     /// music player repeats a song or a list with it.
     func takesOverAfterFinish(of videoId: String) -> Bool
+    /// Asked on Next when nothing is queued, before a related video is looked for
+    /// (`advanceToQueuedVideo`); returns whether it has played something. At the end of a
+    /// list that repeats, the iPhone's music player plays the list's first song.
+    func takesOverSkipForward() -> Bool
 }
 
 extension YouTubeWatchPlaybackControlling {
     func takesOverAfterFinish(of _: String) -> Bool {
+        false
+    }
+
+    func takesOverSkipForward() -> Bool {
         false
     }
 }

@@ -41,9 +41,13 @@ extension YouTubePlayerService {
         self.advance(to: video)
     }
 
-    /// Plays the queue's first video now (Next). Returns whether there was one.
+    /// Plays the queue's first video now (Next). Returns whether there was one,
+    /// or whether the playback controller played something in its place
+    /// (`takesOverSkipForward`).
     func advanceToQueuedVideo() -> Bool {
-        guard let next = self.videoQueue.first else { return false }
+        guard let next = self.videoQueue.first else {
+            return self.playbackController.takesOverSkipForward()
+        }
         self.advance(to: next)
         return true
     }

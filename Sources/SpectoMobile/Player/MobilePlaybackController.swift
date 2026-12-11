@@ -425,6 +425,13 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         return MusicPlayback.repeatAfterFinish(of: videoId, player: service)
     }
 
+    /// Next at the end of a list that repeats is the list's first song, wherever Next was
+    /// pressed: on the page, on the lock screen, on headphones.
+    func takesOverSkipForward() -> Bool {
+        guard let service = self.service else { return false }
+        return MusicPlayback.skipToListStart(service)
+    }
+
     func pause() {
         self.wantsPlayback = false
         guard self.engine == .own else {

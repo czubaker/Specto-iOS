@@ -101,18 +101,15 @@ enum MusicPlayback {
         return true
     }
 
-    /// Next on the music player's page: at the end of a list that repeats, the list's first
-    /// song; anywhere else the player's own Next.
-    static func skipForward(_ player: YouTubePlayerService) async {
+    /// Next with nothing queued: at the end of a list that repeats it is the list's first
+    /// song. Returns whether it was; otherwise the player looks for a related video.
+    static func skipToListStart(_ player: YouTubePlayerService) -> Bool {
         guard MusicRepeat.shared.mode == .all, player.videoQueue.isEmpty,
               self.isSong(player.currentVideo?.videoId),
               let first = self.list.first, first.videoId != player.currentVideo?.videoId
-        else {
-            await player.skipForward()
-            return
-        }
-        player.beginYouTubePlaybackIntent()
+        else { return false }
         self.goRound(.all, player: player)
+        return true
     }
 
     private static func goRound(_ mode: MusicRepeat.Mode, player: YouTubePlayerService) {
