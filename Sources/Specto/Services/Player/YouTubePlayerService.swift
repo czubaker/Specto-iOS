@@ -46,6 +46,16 @@ protocol YouTubeWatchPlaybackControlling: AnyObject {
     func setPlaybackRate(_ rate: Double)
     func storyboardSpec(expectedVideoId: String?) async -> String?
     func tearDown()
+    /// Asked when a video has played to its end, before the queue or Autoplay say what
+    /// follows (`playQueueAfterFinish`); returns whether it has taken that over. The iPhone's
+    /// music player repeats a song or a list with it.
+    func takesOverAfterFinish(of videoId: String) -> Bool
+}
+
+extension YouTubeWatchPlaybackControlling {
+    func takesOverAfterFinish(of _: String) -> Bool {
+        false
+    }
 }
 
 // MARK: - YouTubeWatchWebView + YouTubeWatchPlaybackControlling

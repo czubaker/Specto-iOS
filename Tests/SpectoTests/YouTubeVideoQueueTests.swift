@@ -63,6 +63,23 @@ struct YouTubeVideoQueueTests {
         #expect(self.sut.currentVideo?.videoId == "queued")
     }
 
+    @Test("A controller that takes over after a finish keeps the queue and Autoplay from following")
+    func controllerTakesOverAfterFinish() async throws {
+        let occurrence = YouTubePlaybackOccurrence(documentGeneration: 1, mediaGeneration: 1)
+        self.controller.takesOverAfterFinishResult = true
+        self.sut.play(video: Self.video("now"))
+        self.sut.updatePlaybackState(.init(isPlaying: true, progress: 59, duration: 60, videoId: "now", playbackOccurrence: occurrence))
+        self.sut.setUpNext([Self.video("related")])
+        self.sut.addToQueue(Self.video("queued"))
+
+        self.sut.handleVideoEnded(videoId: "now", playbackOccurrence: occurrence)
+        try await Task.sleep(for: .milliseconds(900))
+        #expect(self.controller.finishedVideoIds == ["now"])
+        #expect(self.sut.currentVideo?.videoId == "now")
+        #expect(self.sut.videoQueue.map(\.videoId) == ["queued"])
+        #expect(self.sut.autoplayPendingVideo == nil)
+    }
+
     @Test("Playing a queued video directly takes it off the queue")
     func playingQueuedVideoDequeues() {
         self.sut.play(video: Self.video("now"))

@@ -419,6 +419,12 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
         }
     }
 
+    /// The music player goes round, if asked to, before the queue or Autoplay follow a song.
+    func takesOverAfterFinish(of videoId: String) -> Bool {
+        guard let service = self.service else { return false }
+        return MusicPlayback.repeatAfterFinish(of: videoId, player: service)
+    }
+
     func pause() {
         self.wantsPlayback = false
         guard self.engine == .own else {

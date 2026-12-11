@@ -27,6 +27,14 @@ final class MockYouTubeWatchPlaybackController: YouTubeWatchPlaybackControlling 
     var onCancelPendingLoad: (() -> Void)?
     var onLoadVideo: ((String) -> Void)?
     var onSeek: ((Double) -> Void)?
+    /// What `takesOverAfterFinish(of:)` answers, and the videos it was asked about.
+    var takesOverAfterFinishResult = false
+    private(set) var finishedVideoIds: [String] = []
+
+    func takesOverAfterFinish(of videoId: String) -> Bool {
+        self.finishedVideoIds.append(videoId)
+        return self.takesOverAfterFinishResult
+    }
 
     func prepare(webKitManager _: WebKitManager, playerService _: YouTubePlayerService, usesCookieFreeDataStore _: Bool) {
         self.prepareCount += 1

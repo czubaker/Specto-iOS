@@ -304,7 +304,7 @@ struct MusicNowPlayingScreen: View {
             .accessibilityLabel(self.player.isPlaying ? String(localized: "Pause") : String(localized: "Play"))
             Spacer()
             self.transportButton("forward.fill", label: String(localized: "Next"), size: 28) {
-                Task { await self.player.skipForward() }
+                Task { await MusicPlayback.skipForward(self.player) }
             }
         }
         .padding(.horizontal, 12)
@@ -336,6 +336,8 @@ struct MusicNowPlayingScreen: View {
             }
             .buttonStyle(.pressableSymbol)
             .accessibilityLabel(String(localized: "Lyrics"))
+            Spacer()
+            MusicRepeatButton()
             Spacer()
             SleepTimerButton()
             Spacer()
@@ -398,7 +400,8 @@ enum MusicArtwork {
 
 // MARK: - MusicQueueSheet
 
-/// The songs that play next.
+/// The songs that play next: a tap plays one now, a swipe takes it out, a long press drags it
+/// to another place, and the bar shuffles or empties them.
 private struct MusicQueueSheet: View {
     @Environment(YouTubePlayerService.self) private var player
     @Environment(\.dismiss) private var dismiss
@@ -434,6 +437,9 @@ private struct MusicQueueSheet: View {
                 .onDelete { offsets in
                     self.player.removeFromQueue(atOffsets: offsets)
                 }
+                .onMove { source, destination in
+                    self.player.moveInQueue(fromOffsets: source, toOffset: destination)
+                }
             }
             .overlay {
                 if self.player.videoQueue.isEmpty {
@@ -443,9 +449,17 @@ private struct MusicQueueSheet: View {
             .navigationTitle(String(localized: "Up Next"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItemGroup(placement: .topBarLeading) {
+                    if self.player.videoQueue.count > 1 {
+                        Button(String(localized: "Shuffle"), systemImage: "shuffle") {
+                            HapticService.toggle()
+                            withAnimation(.snappy(duration: 0.3)) {
+                                self.player.videoQueue.shuffle()
+                            }
+                        }
+                    }
                     if !self.player.videoQueue.isEmpty {
-                        Button(String(localized: "Clear Queue")) {
+                        Button(String(localized: "Clear Queue"), systemImage: "trash") {
                             self.player.clearQueue()
                         }
                     }

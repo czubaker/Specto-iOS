@@ -401,6 +401,8 @@ As above: these compile and were installed on the iPhone, and I have not seen th
 |------|-------|---------------------|
 | The kinds of result a music search is narrowed to | A row of glass buttons under Music's search field, All first (`MusicSearchKind`, `Music/MusicSearchScreen.swift`) | The client's calls the Mac's `SearchViewModel` makes for its filters, `getSearchContinuation` |
 | Listening history | History under Liked Music in Music's Library (`MusicHistoryScreen`) | `HistoryViewModel` |
+| Repeat: off, the list, the one song | A button on the music player's page, between Lyrics and the sleep timer (`MusicRepeat`, `MusicRepeatButton`) | The Mac's three modes in its order; `YouTubeWatchPlaybackControlling.takesOverAfterFinish` |
+| The queue in another order | Up Next: a long press drags a song, Shuffle in the bar shuffles what is queued | `moveInQueue` |
 
 The buttons are Home's category buttons (`GlassChoiceRow`, `GlassChoiceButton`); they stand under
 the field while results or the wait for them are on the screen, and go while suggestions are.
@@ -413,13 +415,24 @@ has no fallback to the single kinds when it comes back empty, which the Mac's ha
 The history is songs by day, a tap playing on through that day's songs. It reads its first page
 again a few seconds after another song starts, as the Mac's does.
 
+Repeat is the phone's own, since the Mac's lives in `PlayerService`, which the phone does not
+compile. The shared player asks its playback controller, when a video has played to its end,
+whether it takes over what follows (`takesOverAfterFinish`, false on the Mac); the phone's
+answers for songs (`MusicPlayback.repeatAfterFinish`). The one song starts over: Play after the
+end does that in both of the phone's players. The list starts over when the queue has run out:
+its first song plays and the rest is queued again (`MusicPlayback.list`, which a radio's songs
+join). Next on the music player's page does the same at the end of a list that repeats; Next on
+the lock screen is the player's own, which goes on to a related video there. The sleep timer's
+"when this ends" comes before a repeat. The mode is kept between launches
+(`settings.mobile.music.repeat`).
+
 ## Still on the Mac only
 
 Found by comparing the two apps on 2026-12-11. From this branch's own base (the Mac at 1.2.0):
 
-- Music's player: repeat, shuffle as a mode, reordering the queue, undo and redo of it, saving
-  it as a playlist, keeping it between launches, Smart Shuffle. The Mac's music player is
-  `PlayerService`, which the phone does not compile: its music plays through
+- Music's player: shuffle as a mode that can be turned back off, undo and redo of the queue,
+  saving it as a playlist, keeping it between launches, Smart Shuffle. The Mac's music player
+  is `PlayerService`, which the phone does not compile: its music plays through
   `YouTubePlayerService`.
 - Music's pages: an artist's Subscribe, Mix and "See all"; the menus of albums, playlists and
   artists (Play Next, Add to Queue, Add to Library, Start Radio); Add to Library on an album or

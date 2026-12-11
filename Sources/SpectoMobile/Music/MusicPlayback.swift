@@ -15,6 +15,9 @@ enum MusicPlayback {
     /// player's page and a square cover; anything else is a video.
     private(set) static var songIDs: Set<String> = []
 
+    /// The list that is playing, whole and in its order: what Repeat All starts again.
+    private(set) static var list: [YouTubeVideo] = []
+
     static func isSong(_ videoId: String?) -> Bool {
         videoId.map(self.songIDs.contains) ?? false
     }
@@ -25,6 +28,7 @@ enum MusicPlayback {
         guard let start = playable.firstIndex(where: { $0.offset == index }) else { return }
         let videos = playable.map { YouTubeVideo(song: $0.element) }
         self.songIDs = Set(videos.map(\.videoId))
+        self.list = videos
         PlayerPageChoice.shared.start(on: .music)
 
         player.clearQueue()
@@ -63,8 +67,65 @@ enum MusicPlayback {
             for next in radio where next.videoId != song.videoId && next.isPlayable {
                 let video = YouTubeVideo(song: next)
                 self.noteQueued(video)
+                // The radio is the list here: Repeat All plays it again, not the one song.
+                self.list.append(video)
                 player.addToQueue(video)
             }
+        }
+    }
+
+    /// Says what follows a song that has played to its end while the player repeats, and
+    /// returns whether it did. Otherwise the queue goes on as always.
+    static func repeatAfterFinish(of videoId: String, player: YouTubePlayerService) -> Bool {
+        guard self.isSong(videoId) else { return false }
+        // "When this song ends" is the sleep timer's end, not a turn of the list.
+        guard SleepTimer.shared.setting != .endOfItem else { return false }
+        let mode = MusicRepeat.shared.mode
+        switch mode {
+        case .off:
+            return false
+        case .one:
+            break
+        case .all:
+            // More of the list is queued, and plays on by itself.
+            guard player.videoQueue.isEmpty, !self.list.isEmpty else { return false }
+        }
+        let delay = player.queueAdvanceDelay
+        Task { @MainActor in
+            // A moment later, as the queue's own next song comes: the finish settles first.
+            try? await Task.sleep(for: delay)
+            // Left alone if something else was started meanwhile, or Play was pressed.
+            guard player.currentVideo?.videoId == videoId, !player.isPlaying else { return }
+            self.goRound(mode, player: player)
+        }
+        return true
+    }
+
+    /// Next on the music player's page: at the end of a list that repeats, the list's first
+    /// song; anywhere else the player's own Next.
+    static func skipForward(_ player: YouTubePlayerService) async {
+        guard MusicRepeat.shared.mode == .all, player.videoQueue.isEmpty,
+              self.isSong(player.currentVideo?.videoId),
+              let first = self.list.first, first.videoId != player.currentVideo?.videoId
+        else {
+            await player.skipForward()
+            return
+        }
+        player.beginYouTubePlaybackIntent()
+        self.goRound(.all, player: player)
+    }
+
+    private static func goRound(_ mode: MusicRepeat.Mode, player: YouTubePlayerService) {
+        if mode == .all, let first = self.list.first, first.videoId != player.currentVideo?.videoId {
+            player.advance(to: first)
+        } else {
+            // The one song again. Play after the end starts it over.
+            player.resume()
+        }
+        guard mode == .all else { return }
+        // The queue leaves out what plays and what it already holds.
+        for video in self.list {
+            player.addToQueue(video)
         }
     }
 
