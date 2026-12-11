@@ -299,6 +299,11 @@ private struct ShortsFeed: View {
     /// The player moved on to another of the feed's shorts by itself (Next or Previous on the
     /// lock screen or on headphones): the feed goes there.
     private func follow(_ videoId: String?) {
+        // A video that is not the feed's (Previous went back past the feed) can take the web
+        // page the short played in: its captions go back where a video's page has them.
+        if let videoId, !self.viewModel.shorts.contains(where: { $0.videoId == videoId }) {
+            YouTubeWatchWebView.shared.liftCaptions(nil)
+        }
         guard self.isOnScreen, !self.router.isWatchPagePresented, let videoId, videoId != self.shownId,
               let target = self.viewModel.shorts.firstIndex(where: { $0.videoId == videoId })
         else { return }
