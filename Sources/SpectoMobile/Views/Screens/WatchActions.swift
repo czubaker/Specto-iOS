@@ -41,7 +41,7 @@ struct WatchActions: View {
         }
         // Each symbol gives under the finger; the glass under them takes no touches.
         .buttonStyle(.pressableSymbol)
-        // Larger text makes the symbols larger, up to where seven of them still fit a phone.
+        // Larger text makes the symbols larger, up to where seven of them still fit a small phone.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .animation(.snappy(duration: 0.25), value: self.canChangeAccount)
         .sheet(isPresented: self.$showsPlaylists) {
@@ -171,8 +171,10 @@ private struct WatchActionSymbol: View {
             .font(.title3.weight(.medium))
             .foregroundStyle(self.isOn ? AnyShapeStyle(PackageResourceLookup.brandAccent) : AnyShapeStyle(.primary))
             .contentTransition(.symbolEffect(.replace))
+            // Seven symbols at a finger's 44 points each are wider than the narrowest screen
+            // (320 points, a small iPhone zoomed in): there each gives up a few points.
             .frame(
-                minWidth: 44,
+                minWidth: 32,
                 maxWidth: self.fills ? .infinity : WatchActions.cell,
                 minHeight: max(WatchActions.height, self.scaledHeight)
             )
