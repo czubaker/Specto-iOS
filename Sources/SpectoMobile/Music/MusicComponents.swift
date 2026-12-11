@@ -128,6 +128,9 @@ struct MusicItemCard: View {
             MusicCard(title: album.title, subtitle: album.artistsDisplay, imageURL: album.thumbnailURL) {
                 self.router.open(.musicPlaylist(id: album.id, title: album.title))
             }
+            .contextMenu {
+                AlbumMenuItems(album: album)
+            }
         case let .playlist(playlist):
             if let mood = playlist.resolvedMoodCategoryEndpoint {
                 // The parser keeps a mood's color where a playlist has its description.
@@ -138,10 +141,16 @@ struct MusicItemCard: View {
                 MusicCard(title: playlist.title, subtitle: playlist.author?.name, imageURL: playlist.thumbnailURL) {
                     self.router.open(.musicPlaylist(id: playlist.id, title: playlist.title))
                 }
+                .contextMenu {
+                    PlaylistMenuItems(playlist: playlist)
+                }
             }
         case let .artist(artist):
             MusicCard(title: artist.name, subtitle: artist.subtitle, imageURL: artist.thumbnailURL, isRound: true) {
                 self.router.open(.musicArtist(id: artist.id, name: artist.name))
+            }
+            .contextMenu {
+                ArtistMenuItems(artist: artist)
             }
         }
     }

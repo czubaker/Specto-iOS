@@ -42,6 +42,8 @@
 		6965FA0FCFC846628285F836 /* WebPlaybackNavigationMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B3C7CF08E8382EC7E2A4A9 /* WebPlaybackNavigationMap.swift */; };
 		9BC737B6C66ADAF5D2B4EA27 /* WebVideoBackgroundKeeper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77DF034F799D1930584E3177 /* WebVideoBackgroundKeeper.swift */; };
 		A42304D3AF83079D48B3B40B /* SleepTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C28DB68DE0869D549EEF6616 /* SleepTimer.swift */; };
+		CE43214CDD45F9955D5EE734 /* QueueSongMetadata.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30E0CD7238AB645836282419 /* QueueSongMetadata.swift */; };
+		36E50D40EF4C1FA39977E34F /* ShareService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C23C51227AC6E5FEE0AAB5B /* ShareService.swift */; };
 		CF259490BF6B016CBF695AF3 /* SleepTimerMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */; };
 		B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */; };
 		CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */; };
@@ -126,6 +128,8 @@
 		46B3C7CF08E8382EC7E2A4A9 /* WebPlaybackNavigationMap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebPlaybackNavigationMap.swift; path = Sources/Specto/Services/Player/WebPlaybackNavigationMap.swift; sourceTree = SOURCE_ROOT; };
 		77DF034F799D1930584E3177 /* WebVideoBackgroundKeeper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = WebVideoBackgroundKeeper.swift; path = Sources/Specto/Services/Player/WebVideoBackgroundKeeper.swift; sourceTree = SOURCE_ROOT; };
 		C28DB68DE0869D549EEF6616 /* SleepTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SleepTimer.swift; path = Sources/Specto/Services/Player/SleepTimer.swift; sourceTree = SOURCE_ROOT; };
+		30E0CD7238AB645836282419 /* QueueSongMetadata.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = QueueSongMetadata.swift; path = Sources/Specto/Services/Player/QueueSongMetadata.swift; sourceTree = SOURCE_ROOT; };
+		2C23C51227AC6E5FEE0AAB5B /* ShareService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ShareService.swift; path = Sources/Specto/Services/ShareService.swift; sourceTree = SOURCE_ROOT; };
 		AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SleepTimerMenu.swift; path = Sources/Specto/Views/SharedViews/SleepTimerMenu.swift; sourceTree = SOURCE_ROOT; };
 		40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SyncedLyricsDisplayView.swift; path = Sources/Specto/Views/SyncedLyricsDisplayView.swift; sourceTree = SOURCE_ROOT; };
 		411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = YouTubeChannelPlaybackPreferences.swift; path = Sources/Specto/Services/YouTubeChannelPlaybackPreferences.swift; sourceTree = SOURCE_ROOT; };
@@ -394,6 +398,8 @@
 				46B3C7CF08E8382EC7E2A4A9 /* WebPlaybackNavigationMap.swift */,
 				77DF034F799D1930584E3177 /* WebVideoBackgroundKeeper.swift */,
 				C28DB68DE0869D549EEF6616 /* SleepTimer.swift */,
+				30E0CD7238AB645836282419 /* QueueSongMetadata.swift */,
+				2C23C51227AC6E5FEE0AAB5B /* ShareService.swift */,
 				AF8A175C0A9D76500A680E7F /* SleepTimerMenu.swift */,
 				40C08C1FE99FA4B0D52BC5E6 /* SyncedLyricsDisplayView.swift */,
 				411FB8650145569E1A9EEB21 /* YouTubeChannelPlaybackPreferences.swift */,
@@ -591,6 +597,8 @@
 				6965FA0FCFC846628285F836 /* WebPlaybackNavigationMap.swift in Sources */,
 				9BC737B6C66ADAF5D2B4EA27 /* WebVideoBackgroundKeeper.swift in Sources */,
 				A42304D3AF83079D48B3B40B /* SleepTimer.swift in Sources */,
+				CE43214CDD45F9955D5EE734 /* QueueSongMetadata.swift in Sources */,
+				36E50D40EF4C1FA39977E34F /* ShareService.swift in Sources */,
 				CF259490BF6B016CBF695AF3 /* SleepTimerMenu.swift in Sources */,
 				B017222EB9A78C30F014D9E4 /* SyncedLyricsDisplayView.swift in Sources */,
 				CCCC6DAEF2AA22A8D67A1616 /* YouTubeChannelPlaybackPreferences.swift in Sources */,

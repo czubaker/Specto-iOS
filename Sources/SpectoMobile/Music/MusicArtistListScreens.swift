@@ -142,6 +142,9 @@ private struct MusicArtistAlbumsScreen: View {
                 MusicCard(title: album.title, subtitle: album.artistsDisplay, imageURL: album.thumbnailURL, size: size) {
                     self.router.open(.musicPlaylist(id: album.id, title: album.title))
                 }
+                .contextMenu {
+                    AlbumMenuItems(album: album)
+                }
             }
         }
         .padding(.horizontal, Self.inset)

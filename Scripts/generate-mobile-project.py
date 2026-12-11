@@ -173,6 +173,10 @@ LOOSE: list[Loose] = [
     Loose(f"{PLAYER}/WebPlaybackNavigationMap.swift", (IOS,)),
     Loose(f"{PLAYER}/WebVideoBackgroundKeeper.swift", (IOS,)),
     Loose(f"{PLAYER}/SleepTimer.swift", (IOS,)),
+    # What the menus of albums, playlists and artists lean on: an album's songs made ready for
+    # the queue (its artists and cover on each), and the links that are shared.
+    Loose(f"{PLAYER}/QueueSongMetadata.swift", (IOS,)),
+    Loose(f"{SERVICES}/ShareService.swift", (IOS,)),
     # The sleep timer's choices and the lines of a song's lyrics, drawn as on the Mac.
     Loose("Sources/Specto/Views/SharedViews/SleepTimerMenu.swift", (IOS,)),
     Loose("Sources/Specto/Views/SyncedLyricsDisplayView.swift", (IOS,)),

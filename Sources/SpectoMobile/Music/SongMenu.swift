@@ -53,13 +53,7 @@ struct SongMenuItems: View {
         }
         if let url = video.shareURL {
             Section {
-                ShareLink(item: url) {
-                    Label(String(localized: "Share"), systemImage: "square.and.arrow.up")
-                }
-                Button(String(localized: "Copy Link"), systemImage: "link") {
-                    UIPasteboard.general.url = url
-                    HapticService.toggle()
-                }
+                MusicLinkItems(url: url)
             }
         }
     }

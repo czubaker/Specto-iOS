@@ -131,6 +131,70 @@ enum MusicPlayback {
         guard !songs.isEmpty else { return }
         self.play(songs.shuffled(), at: 0, player: player, auth: auth)
     }
+
+    // MARK: Whole albums and playlists
+
+    /// Plays an album or a playlist from where it is listed, without its page: its songs are
+    /// asked for first. Dropped if something else is started while they are on their way.
+    static func play(
+        collection id: String,
+        named title: String,
+        album: Album? = nil,
+        client: any YTMusicClientProtocol,
+        player: YouTubePlayerService,
+        auth: AuthService
+    ) {
+        let intent = player.beginYouTubePlaybackIntent()
+        Task {
+            let songs = await self.songs(of: id, album: album, client: client)
+            guard player.youtubePlaybackIntentGeneration == intent else { return }
+            guard let first = songs.firstIndex(where: \.isPlayable) else {
+                self.reportFailure(title)
+                return
+            }
+            self.play(songs, at: first, player: player, auth: auth)
+        }
+    }
+
+    /// Puts an album's songs into the queue in their order: next, or at its end.
+    static func queue(
+        _ album: Album,
+        next: Bool,
+        client: any YTMusicClientProtocol,
+        player: YouTubePlayerService
+    ) {
+        Task {
+            let songs = await self.songs(of: album.id, album: album, client: client).filter(\.isPlayable)
+            guard !songs.isEmpty else {
+                self.reportFailure(album.title)
+                return
+            }
+            // Nothing plays any more: there is nothing to queue them behind.
+            guard player.currentVideo != nil else { return }
+            let videos = songs.map { YouTubeVideo(song: $0) }
+            // Each "next" goes before the last, so the last song goes in first.
+            for video in next ? videos.reversed() : videos {
+                self.noteQueued(video)
+                if next {
+                    player.playNext(video)
+                } else {
+                    player.addToQueue(video)
+                }
+            }
+        }
+    }
+
+    /// The songs of an album or a playlist: its first page, which is all of nearly every
+    /// album. An album's songs get the album's artists and cover, as the Mac queues them.
+    private static func songs(of id: String, album: Album?, client: any YTMusicClientProtocol) async -> [Song] {
+        guard let response = try? await client.getPlaylist(id: id) else { return [] }
+        guard let album else { return response.detail.tracks }
+        return QueueSongMetadata.albumSongs(response.detail.tracks, album: album, purpose: .queue)
+    }
+
+    private static func reportFailure(_ title: String) {
+        YouTubeVideoActions.shared.showToast(message: String(localized: "Couldn't play “\(title)”."), isError: true)
+    }
 }
 
 extension YouTubeVideo {

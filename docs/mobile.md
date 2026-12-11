@@ -404,6 +404,7 @@ As above: these compile and were installed on the iPhone, and I have not seen th
 | Repeat: off, the list, the one song | A button on the music player's page, between Lyrics and the sleep timer (`MusicRepeat`, `MusicRepeatButton`) | The Mac's three modes in its order; `YouTubeWatchPlaybackControlling.takesOverAfterFinish` |
 | The queue in another order | Up Next: a long press drags a song, Shuffle in the bar shuffles what is queued | `moveInQueue` |
 | An artist's Subscribe, mix and "See all" | The artist's page (`Music/MusicArtistScreen.swift`) and the lists behind it (`Music/MusicArtistListScreens.swift`) | `ArtistDetail`, `TopSongsDestination`, `ArtistSeeAllDestination`; the client's calls the Mac's artist view models make |
+| The menus of albums, playlists and artists | A long press on one, on a shelf, in a search or in an artist's grid of albums (`Music/MusicItemMenus.swift`) | `QueueSongMetadata`, the links of `ShareService` |
 
 The buttons are Home's category buttons (`GlassChoiceRow`, `GlassChoiceButton`); they stand under
 the field while results or the wait for them are on the screen, and go while suggestions are.
@@ -444,6 +445,13 @@ artist's. An episode plays as a song does, as on the Mac. The parser keeps one s
 kind of shelf, not per shelf, and tells Albums from Singles by the shelf's English name: an
 artist with two playlist shelves gets the same "See all" on both, here as on the Mac.
 
+An album's menu is Play, Play Next and Add to Queue (the last two while something plays), Go
+to Artist, Share and Copy Link; a playlist's is Play and its link; an artist's is the link.
+Play asks for the songs first and is dropped if something else is started meanwhile; what is
+played or queued is the first page YouTube Music gives, which is all of nearly every album and
+the first hundred or so songs of a long playlist. An album's songs carry the album's artists
+and cover, as the Mac queues them (`QueueSongMetadata.albumSongs`). A failure is a toast.
+
 The Mac puts a subscribed artist into its Library at once (`LibraryMutationActions`). The phone
 has no Library model to put one into: it counts such changes (`MusicLibraryChanges`, an artist
 subscribed to or a podcast added), and Music's Library reads its page again the next time it
@@ -458,9 +466,10 @@ Found by comparing the two apps on 2026-12-11. From this branch's own base (the 
   saving it as a playlist, keeping it between launches, Smart Shuffle. The Mac's music player
   is `PlayerService`, which the phone does not compile: its music plays through
   `YouTubePlayerService`.
-- Music's pages: a mix that goes on past its first batch; the menus of albums, playlists and
-  artists (Play Next, Add to Queue, Add to Library, Start Radio); Add to Library on an album or
-  playlist; favorites on Home; uploads in the Library; likes in a song's menu
+- Music's pages: a mix that goes on past its first batch; Add to Library for an album or a
+  playlist, on its page and in its menu (the Mac asks its Library model whether it is there
+  already, and the phone has none); favorites on Home; uploads in the Library; likes in a
+  song's menu
   (`SongLikeStatusManager` has no client on the phone); YouTube Music's own synced lyrics and
   romanization.
 - YouTube: a pager for Shorts, making and deleting playlists, "Most replayed" and frame previews

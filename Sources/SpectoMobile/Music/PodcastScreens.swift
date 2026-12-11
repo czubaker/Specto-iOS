@@ -206,13 +206,7 @@ struct PodcastShowLinkItems: View {
 
     var body: some View {
         if let url = self.show.link {
-            ShareLink(item: url) {
-                Label(String(localized: "Share"), systemImage: "square.and.arrow.up")
-            }
-            Button(String(localized: "Copy Link"), systemImage: "link") {
-                UIPasteboard.general.url = url
-                HapticService.toggle()
-            }
+            MusicLinkItems(url: url)
         }
     }
 }

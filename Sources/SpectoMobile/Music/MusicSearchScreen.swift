@@ -415,13 +415,22 @@ private struct MusicSearchRow: View {
             self.page {
                 self.router.open(.musicPlaylist(id: album.id, title: album.title))
             }
+            .contextMenu {
+                AlbumMenuItems(album: album)
+            }
         case let .artist(artist), let .profile(artist):
             self.page(isRound: true) {
                 self.router.open(.musicArtist(id: artist.id, name: artist.name))
             }
+            .contextMenu {
+                ArtistMenuItems(artist: artist)
+            }
         case let .playlist(playlist):
             self.page {
                 self.router.open(.musicPlaylist(id: playlist.id, title: playlist.title))
+            }
+            .contextMenu {
+                PlaylistMenuItems(playlist: playlist)
             }
         case let .podcastShow(show):
             self.page {
