@@ -48,8 +48,14 @@ enum YouTubeItemParser {
             return nil
         }
 
+        // A `videoCardRenderer` (the shelves of the Gaming destination) names its
+        // channel in `bylineText` and gives its numbers as one line in
+        // `metadataText`, "196M views · 1 year ago"; it has none of the fields
+        // the other renderers use for them. Verified with api-explorer on
+        // `FEgaming_destination`, December 2026.
         let ownerRun = (renderer["ownerText"] as? [String: Any])?["runs"] as? [[String: Any]]
             ?? (renderer["shortBylineText"] as? [String: Any])?["runs"] as? [[String: Any]]
+            ?? (renderer["bylineText"] as? [String: Any])?["runs"] as? [[String: Any]]
         let channelName = ownerRun?.first?["text"] as? String
         let channelId = (
             ((ownerRun?.first?["navigationEndpoint"] as? [String: Any])?["browseEndpoint"]
@@ -58,6 +64,7 @@ enum YouTubeItemParser {
 
         let lengthText = self.text(from: renderer["lengthText"])
         let isLive = self.hasLiveBadge(renderer["badges"]) || lengthText == nil && self.hasLiveOverlay(renderer)
+        let cardStats = Self.viewsAndDate(in: Self.parts(ofStatsLine: self.text(from: renderer["metadataText"])))
 
         return YouTubeVideo(
             videoId: videoId,
@@ -66,8 +73,9 @@ enum YouTubeItemParser {
             channelId: channelId,
             lengthText: lengthText,
             viewCountText: self.text(from: renderer["shortViewCountText"])
-                ?? self.text(from: renderer["viewCountText"]),
-            publishedText: self.text(from: renderer["publishedTimeText"]),
+                ?? self.text(from: renderer["viewCountText"])
+                ?? cardStats.views,
+            publishedText: self.text(from: renderer["publishedTimeText"]) ?? cardStats.published,
             thumbnailURL: self.thumbnailURL(fromThumbnail: renderer["thumbnail"]),
             isLive: isLive,
             isShort: self.isShort(navigationContainer: renderer["navigationEndpoint"]),
@@ -198,13 +206,7 @@ enum YouTubeItemParser {
         // the second row. Verified with api-explorer, December 2026.
         let statsIndex = rows.firstIndex(where: \.isLabelled) ?? 1
         let channelName = statsIndex > 0 ? rows.first?.texts.first : nil
-        let statsRow = rows.indices.contains(statsIndex) ? rows[statsIndex].texts : []
-        // Views, then the date. A part that stands alone is the date when it
-        // reads like one, and otherwise a count ("2.6K watching").
-        let publishedText = statsRow.count > 1
-            ? statsRow.last
-            : statsRow.first { $0.localizedCaseInsensitiveContains("ago") }
-        let viewCountText = statsRow.first { $0 != publishedText }
+        let stats = Self.viewsAndDate(in: rows.indices.contains(statsIndex) ? rows[statsIndex].texts : [])
 
         let badgeText = self.thumbnailBadgeText(of: lockup)
         let isShort = self.isShort(navigationContainer: self.onTapCommand(of: lockup))
@@ -216,8 +218,8 @@ enum YouTubeItemParser {
             channelName: channelName,
             channelId: self.channelBrowseId(of: metadata),
             lengthText: badgeText.flatMap { $0.contains(":") ? $0 : nil },
-            viewCountText: viewCountText,
-            publishedText: publishedText,
+            viewCountText: stats.views,
+            publishedText: stats.published,
             thumbnailURL: self.thumbnailURL(fromLockup: lockup),
             isLive: badgeText?.localizedCaseInsensitiveCompare("live") == .orderedSame,
             isShort: isShort,
@@ -225,6 +227,24 @@ enum YouTubeItemParser {
             feedbackActions: YouTubeFeedbackParser.actions(fromLockup: lockup),
             isMembersOnly: Self.containsMembersOnlyBadge(metadata)
         )
+    }
+
+    /// Views and date from the parts of one line of numbers: views, then the
+    /// date. A part that stands alone is the date when it reads like one, and
+    /// otherwise a count ("2.6K watching").
+    private static func viewsAndDate(in parts: [String]) -> (views: String?, published: String?) {
+        let published = parts.count > 1
+            ? parts.last
+            : parts.first { $0.localizedCaseInsensitiveContains("ago") }
+        return (parts.first { $0 != published }, published)
+    }
+
+    /// The parts of a line of numbers that comes as one text, split at its dots.
+    private static func parts(ofStatsLine line: String?) -> [String] {
+        (line ?? "")
+            .split(whereSeparator: { $0 == "·" || $0 == "•" })
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
     }
 
     /// Portrait (taller-than-wide) lockup thumbnails indicate Shorts.

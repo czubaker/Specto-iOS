@@ -595,6 +595,15 @@ let body = ["query": "never gonna give you up"]
 }
 ```
 
+**Rows on an artist's card** (guest session, five queries, 2026-12-11): the card's `contents` list
+that artist's songs and releases without the artist's name. A song's second column is
+`["Song", " • ", "5:38"]` and its third `["1.2B plays"]`; a release reads `["EP", " • ", "2026"]`.
+The plain rows below the card are the other way round: `["Song", " • ", <artist run>]` and a plays
+column, with no duration anywhere in the row. `SearchResponseParser` gives the card's artist to a
+card row that names none. That artist is one of a song's artists and not always the only one: the
+same song among the plain rows can name two. A card that is a song, video or album has rows with
+their own artist runs.
+
 **Observed mixed result types (guest session, 2026-07-19)**:
 
 - `Song` — usually `MUSIC_VIDEO_TYPE_ATV`

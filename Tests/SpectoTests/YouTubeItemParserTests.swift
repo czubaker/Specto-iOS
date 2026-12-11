@@ -64,6 +64,80 @@ struct YouTubeItemParserTests {
         #expect(video.lengthText == "4:56")
     }
 
+    /// The shape of the Gaming destination's shelves, taken from a signed-out
+    /// `FEgaming_destination` response (api-explorer, December 2026).
+    private func makeVideoCard(metadataText: String?) -> [String: Any] {
+        var card: [String: Any] = [
+            "videoId": "card123",
+            "title": ["runs": [["text": "Card Video"]]],
+            "bylineText": [
+                "runs": [[
+                    "text": "Card Channel",
+                    "navigationEndpoint": ["browseEndpoint": ["browseId": "UCcard"]],
+                ]],
+            ],
+            "lengthText": ["simpleText": "2:47"],
+        ]
+        if let metadataText {
+            card["metadataText"] = ["simpleText": metadataText]
+        }
+        return ["videoCardRenderer": card]
+    }
+
+    @Test("A video card names its channel in bylineText and gives views and date as one line")
+    func parsesVideoCardRenderer() throws {
+        let item = self.makeVideoCard(metadataText: "196M views · 1 year ago")
+
+        let video = try #require(YouTubeItemParser.video(fromAnyItem: item))
+        #expect(video.videoId == "card123")
+        #expect(video.channelName == "Card Channel")
+        #expect(video.channelId == "UCcard")
+        #expect(video.lengthText == "2:47")
+        #expect(video.viewCountText == "196M views")
+        #expect(video.publishedText == "1 year ago")
+    }
+
+    private struct CardLine {
+        let text: String?
+        let views: String?
+        let published: String?
+    }
+
+    @Test("A video card's line of numbers is read by its parts")
+    func parsesVideoCardStatsLine() throws {
+        let lines = [
+            CardLine(
+                text: "1.3M views · Streamed 5 months ago",
+                views: "1.3M views",
+                published: "Streamed 5 months ago"
+            ),
+            CardLine(text: "2.6K watching", views: "2.6K watching", published: nil),
+            CardLine(text: "3 days ago", views: nil, published: "3 days ago"),
+            CardLine(text: nil, views: nil, published: nil),
+        ]
+        for line in lines {
+            let item = self.makeVideoCard(metadataText: line.text)
+            let video = try #require(YouTubeItemParser.video(fromAnyItem: item))
+            #expect(video.viewCountText == line.views, "views of \(line.text ?? "no line")")
+            #expect(video.publishedText == line.published, "date of \(line.text ?? "no line")")
+        }
+    }
+
+    @Test("A renderer's own fields for views and date win over a line of numbers")
+    func videoRendererFieldsWinOverStatsLine() throws {
+        let renderer: [String: Any] = [
+            "videoId": "both123",
+            "title": ["runs": [["text": "Both"]]],
+            "shortViewCountText": ["simpleText": "1.2K views"],
+            "publishedTimeText": ["simpleText": "3 days ago"],
+            "metadataText": ["simpleText": "9M views · 9 years ago"],
+        ]
+
+        let video = try #require(YouTubeItemParser.video(fromVideoRenderer: renderer))
+        #expect(video.viewCountText == "1.2K views")
+        #expect(video.publishedText == "3 days ago")
+    }
+
     @Test("Rejects a videoRenderer without a videoId")
     func rejectsVideoRendererWithoutId() {
         let renderer: [String: Any] = [
