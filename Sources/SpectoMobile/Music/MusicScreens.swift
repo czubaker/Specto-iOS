@@ -156,6 +156,9 @@ struct MusicLibraryScreen: View {
     @Environment(AppRouter.self) private var router
 
     @State private var loader = Loader<PlaylistParser.LibraryContent>()
+    /// The library's changes made in the app (`MusicLibraryChanges`) that the page on screen
+    /// was read after.
+    @State private var readRevision = 0
 
     var body: some View {
         RefreshableScrollView {
@@ -181,9 +184,18 @@ struct MusicLibraryScreen: View {
         }
         .task(id: self.authService.hasPersonalAccount) {
             guard self.authService.hasPersonalAccount else { return }
-            await self.loader.load {
-                try await self.services.musicClient.getLibraryContent()
+            // Each time the Library comes on screen. Read again if an artist was subscribed
+            // to or a podcast added since, somewhere else in the app.
+            let revision = MusicLibraryChanges.shared.revision
+            if self.loader.value != nil, revision != self.readRevision {
+                await self.reload()
+            } else {
+                await self.loader.load {
+                    try await self.services.musicClient.getLibraryContent()
+                }
             }
+            guard !Task.isCancelled else { return }
+            self.readRevision = revision
         }
     }
 

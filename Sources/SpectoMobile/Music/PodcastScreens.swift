@@ -470,6 +470,7 @@ struct PodcastShowScreen: View {
             withAnimation(.snappy) {
                 self.subscribedOverride = subscribe
             }
+            MusicLibraryChanges.shared.note()
         } catch is CancellationError {
             return
         } catch {

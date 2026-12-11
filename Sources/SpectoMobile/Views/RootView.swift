@@ -361,6 +361,10 @@ struct TabStack<Root: View>: View {
                         MusicPlaylistScreen(playlistId: id, title: title)
                     case let .musicArtist(id, name):
                         MusicArtistScreen(artistId: id, name: name)
+                    case let .musicArtistSongs(destination):
+                        MusicArtistSongsScreen(destination: destination)
+                    case let .musicArtistSeeAll(destination):
+                        MusicArtistSeeAllScreen(destination: destination)
                     case .musicLikedSongs:
                         MusicLikedSongsScreen()
                     case .musicHistory:

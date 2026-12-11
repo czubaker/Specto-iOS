@@ -403,6 +403,7 @@ As above: these compile and were installed on the iPhone, and I have not seen th
 | Listening history | History under Liked Music in Music's Library (`MusicHistoryScreen`) | `HistoryViewModel` |
 | Repeat: off, the list, the one song | A button on the music player's page, between Lyrics and the sleep timer (`MusicRepeat`, `MusicRepeatButton`) | The Mac's three modes in its order; `YouTubeWatchPlaybackControlling.takesOverAfterFinish` |
 | The queue in another order | Up Next: a long press drags a song, Shuffle in the bar shuffles what is queued | `moveInQueue` |
+| An artist's Subscribe, mix and "See all" | The artist's page (`Music/MusicArtistScreen.swift`) and the lists behind it (`Music/MusicArtistListScreens.swift`) | `ArtistDetail`, `TopSongsDestination`, `ArtistSeeAllDestination`; the client's calls the Mac's artist view models make |
 
 The buttons are Home's category buttons (`GlassChoiceRow`, `GlassChoiceButton`); they stand under
 the field while results or the wait for them are on the screen, and go while suggestions are.
@@ -426,6 +427,25 @@ player asks the controller before it looks for a related video (`takesOverSkipFo
 sleep timer's "when this ends" comes before a repeat. The mode is kept between launches
 (`settings.mobile.music.repeat`).
 
+An artist's page has two rows of buttons the same size under the name: Play and Shuffle, then
+Mix and Subscribe, as far as the artist has them (Subscribe for a signed-in account). Shuffle
+asks for all of the artist's songs first, as on the Mac, and shuffles the page's own if they do
+not come. Mix plays the artist's mix in a new order each time; it is the first batch YouTube
+Music names and does not go on for ever, since the Mac's continuation lives in `PlayerService`.
+Either is dropped if something else is started while its songs are on their way
+(`youtubePlaybackIntentGeneration`). Subscribe carries YouTube Music's own words and count.
+The page shows five songs and "See all" (`MusicArtistSongsScreen`), then the artist's latest
+episodes, then the shelves in YouTube Music's order (`orderedSections`), then the artist's
+podcasts. A shelf has "See all" where YouTube Music keeps a page behind it
+(`ArtistDetail.moreEndpoints`): a playlist's page, a grid of every album, or a list of every
+episode (`MusicArtistSeeAllScreen`). An episode plays as a song does, as on the Mac.
+
+The Mac puts a subscribed artist into its Library at once (`LibraryMutationActions`). The phone
+has no Library model to put one into: it counts such changes (`MusicLibraryChanges`, an artist
+subscribed to or a podcast added), and Music's Library reads its page again the next time it
+comes on screen after one. Whether YouTube Music's page has the change by then is not
+verified.
+
 ## Still on the Mac only
 
 Found by comparing the two apps on 2026-12-11. From this branch's own base (the Mac at 1.2.0):
@@ -434,7 +454,7 @@ Found by comparing the two apps on 2026-12-11. From this branch's own base (the 
   saving it as a playlist, keeping it between launches, Smart Shuffle. The Mac's music player
   is `PlayerService`, which the phone does not compile: its music plays through
   `YouTubePlayerService`.
-- Music's pages: an artist's Subscribe, Mix and "See all"; the menus of albums, playlists and
+- Music's pages: a mix that goes on past its first batch; the menus of albums, playlists and
   artists (Play Next, Add to Queue, Add to Library, Start Radio); Add to Library on an album or
   playlist; favorites on Home; uploads in the Library; likes in a song's menu
   (`SongLikeStatusManager` has no client on the phone); YouTube Music's own synced lyrics and

@@ -22,6 +22,9 @@ enum MobileRoute: Hashable {
     case you
     case musicPlaylist(id: String, title: String?)
     case musicArtist(id: String, name: String?)
+    /// All of an artist's songs, and all of one of the artist's shelves: albums, episodes.
+    case musicArtistSongs(TopSongsDestination)
+    case musicArtistSeeAll(ArtistSeeAllDestination)
     case musicLikedSongs
     /// What the account has listened to on YouTube Music.
     case musicHistory

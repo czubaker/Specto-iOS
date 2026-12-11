@@ -198,6 +198,22 @@ final class PlayerPageChoice {
     }
 }
 
+// MARK: - MusicLibraryChanges
+
+/// Counts what the app has changed in the account's YouTube Music library (an artist subscribed
+/// to, a podcast added), so that the Library reads its page again when it is next on screen.
+@MainActor
+@Observable
+final class MusicLibraryChanges {
+    static let shared = MusicLibraryChanges()
+
+    private(set) var revision = 0
+
+    func note() {
+        self.revision += 1
+    }
+}
+
 // MARK: - Loader
 
 /// Loads one page's worth of something and says how that is going.

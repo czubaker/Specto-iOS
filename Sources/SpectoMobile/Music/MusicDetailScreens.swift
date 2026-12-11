@@ -56,7 +56,6 @@ struct MusicPlaylistScreen: View {
                 title: detail.title,
                 subtitle: [detail.author?.name, detail.duration].compactMap(\.self).joined(separator: " · "),
                 imageURL: detail.thumbnailURL,
-                isRound: false,
                 songs: songs
             )
             LazyVStack(alignment: .leading, spacing: 14) {
@@ -108,7 +107,7 @@ struct MusicLikedSongsScreen: View {
         ScrollView {
             if let songs = self.loader.value?.songs {
                 LazyVStack(spacing: 18) {
-                    MusicHeader(title: String(localized: "Liked Music"), subtitle: "", imageURL: nil, isRound: false, songs: songs)
+                    MusicHeader(title: String(localized: "Liked Music"), subtitle: "", imageURL: nil, songs: songs)
                     LazyVStack(alignment: .leading, spacing: 14) {
                         ForEach(Array(songs.enumerated()), id: \.offset) { index, song in
                             SongRow(song: song) {
@@ -136,104 +135,13 @@ struct MusicLikedSongsScreen: View {
     }
 }
 
-// MARK: - MusicArtistScreen
-
-/// An artist on YouTube Music: top songs, albums, singles, and similar artists.
-struct MusicArtistScreen: View {
-    @Environment(AppServices.self) private var services
-    @Environment(YouTubePlayerService.self) private var player
-    @Environment(AuthService.self) private var authService
-
-    let artistId: String
-    let name: String?
-
-    @State private var loader = Loader<ArtistDetail>()
-
-    var body: some View {
-        ScrollView {
-            if let detail = self.loader.value {
-                self.content(detail)
-            } else {
-                PageStateView(state: self.loader.state, isEmpty: true) {
-                    await self.loader.reload { try await self.services.musicClient.getArtist(id: self.artistId) }
-                } empty: {
-                    EmptyView()
-                }
-            }
-        }
-        .arrives(self.loader.value != nil)
-        .navigationTitle(self.loader.value?.artist.name ?? self.name ?? "")
-        .navigationBarTitleDisplayMode(.inline)
-        .task {
-            await self.loader.load { try await self.services.musicClient.getArtist(id: self.artistId) }
-        }
-    }
-
-    private func content(_ detail: ArtistDetail) -> some View {
-        LazyVStack(alignment: .leading, spacing: 26) {
-            MusicHeader(
-                title: detail.artist.name,
-                subtitle: detail.artist.subtitle ?? "",
-                imageURL: detail.thumbnailURL ?? detail.artist.thumbnailURL,
-                isRound: true,
-                songs: detail.songs
-            )
-            if !detail.songs.isEmpty {
-                VStack(alignment: .leading, spacing: 14) {
-                    Text(detail.songsSectionTitle ?? String(localized: "Top songs"))
-                        .font(.title3.weight(.semibold))
-                    ForEach(Array(detail.songs.enumerated()), id: \.offset) { index, song in
-                        SongRow(song: song) {
-                            MusicPlayback.play(detail.songs, at: index, player: self.player, auth: self.authService)
-                        }
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
-            if !detail.albums.isEmpty {
-                MusicShelf(title: String(localized: "Albums")) {
-                    ForEach(detail.albums) { album in
-                        MusicItemCard(item: .album(album))
-                    }
-                }
-            }
-            if !detail.singles.isEmpty {
-                MusicShelf(title: String(localized: "Singles & EPs")) {
-                    ForEach(detail.singles) { album in
-                        MusicItemCard(item: .album(album))
-                    }
-                }
-            }
-            if !detail.playlistsByArtist.isEmpty {
-                MusicShelf(title: String(localized: "Playlists")) {
-                    ForEach(detail.playlistsByArtist) { playlist in
-                        MusicItemCard(item: .playlist(playlist))
-                    }
-                }
-            }
-            if !detail.relatedArtists.isEmpty {
-                MusicShelf(title: String(localized: "Fans might also like")) {
-                    ForEach(detail.relatedArtists) { artist in
-                        MusicItemCard(item: .artist(artist))
-                    }
-                }
-            }
-        }
-        .padding(.vertical, 12)
-    }
-}
-
 // MARK: - MusicHeader
 
-/// The top of an album, playlist or artist page: the cover, the name, and Play and Shuffle.
+/// The top of an album's or a playlist's page: the cover, the name, and Play and Shuffle.
 private struct MusicHeader: View {
-    @Environment(YouTubePlayerService.self) private var player
-    @Environment(AuthService.self) private var authService
-
     let title: String
     let subtitle: String
     let imageURL: URL?
-    let isRound: Bool
     let songs: [Song]
 
     var body: some View {
@@ -241,7 +149,7 @@ private struct MusicHeader: View {
             if let imageURL = self.imageURL {
                 RemoteImage(url: imageURL, targetSize: CGSize(width: 220, height: 220))
                     .frame(width: 220, height: 220)
-                    .clipShape(self.isRound ? AnyShape(.circle) : AnyShape(.rect(cornerRadius: 16)))
+                    .clipShape(.rect(cornerRadius: 16))
                     .shadow(color: .black.opacity(0.25), radius: 18, y: 8)
             }
             Text(self.title)
@@ -254,25 +162,8 @@ private struct MusicHeader: View {
                     .multilineTextAlignment(.center)
             }
             if !self.songs.isEmpty {
-                HStack(spacing: 12) {
-                    Button {
-                        MusicPlayback.play(self.songs, at: 0, player: self.player, auth: self.authService)
-                    } label: {
-                        Label(String(localized: "Play"), systemImage: "play.fill")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.glassProminent)
-                    Button {
-                        MusicPlayback.shuffle(self.songs, player: self.player, auth: self.authService)
-                    } label: {
-                        Label(String(localized: "Shuffle"), systemImage: "shuffle")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.glass)
-                }
-                .font(.headline)
-                .controlSize(.large)
-                .padding(.top, 4)
+                MusicPlayButtons(songs: self.songs)
+                    .padding(.top, 4)
             }
         }
         .padding(.horizontal, 24)

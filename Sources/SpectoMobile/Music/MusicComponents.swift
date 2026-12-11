@@ -182,12 +182,13 @@ struct MoodCard: View {
 /// A titled row of cards that scrolls sideways.
 struct MusicShelf<Content: View>: View {
     let title: String
+    /// Opens the whole of what the shelf shows the start of, where YouTube Music has that page.
+    var seeAll: (() -> Void)?
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(self.title)
-                .font(.title3.weight(.semibold))
+            MusicSectionTitle(title: self.title, seeAll: self.seeAll)
                 .padding(.horizontal, 16)
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 14) {
@@ -197,6 +198,66 @@ struct MusicShelf<Content: View>: View {
             }
             .scrollIndicators(.hidden)
         }
+    }
+}
+
+// MARK: - MusicSectionTitle
+
+/// A section's name, with "See all" at its end where there is more than the section shows.
+struct MusicSectionTitle: View {
+    let title: String
+    var seeAll: (() -> Void)?
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(self.title)
+                .font(.title3.weight(.semibold))
+            Spacer(minLength: 0)
+            if let seeAll = self.seeAll {
+                Button(action: seeAll) {
+                    Text(String(localized: "See all"))
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.tint)
+                        // A finger's worth to tap, in a line no higher than its title.
+                        .padding(.vertical, 12)
+                        .padding(.leading, 12)
+                        .contentShape(.rect)
+                        .padding(.vertical, -12)
+                }
+                .buttonStyle(.pressable)
+            }
+        }
+    }
+}
+
+// MARK: - MusicPlayButtons
+
+/// Play and Shuffle side by side, under a list's header: the songs in their order, or mixed.
+struct MusicPlayButtons: View {
+    @Environment(YouTubePlayerService.self) private var player
+    @Environment(AuthService.self) private var authService
+
+    let songs: [Song]
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Button {
+                MusicPlayback.play(self.songs, at: 0, player: self.player, auth: self.authService)
+            } label: {
+                Label(String(localized: "Play"), systemImage: "play.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glassProminent)
+            Button {
+                MusicPlayback.shuffle(self.songs, player: self.player, auth: self.authService)
+            } label: {
+                Label(String(localized: "Shuffle"), systemImage: "shuffle")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.glass)
+        }
+        .font(.headline)
+        .controlSize(.large)
     }
 }
 
