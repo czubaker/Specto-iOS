@@ -293,6 +293,16 @@ came back into sight. The grid's task goes only with the grid, so a list that is
 no late page. Found on a channel's page in the simulator on 2026-12-11; Home, Subscriptions,
 History and search read through the same grid.
 
+A picture (`RemoteImage`, shared with the Watch) keeps what it shows in its own state. Its task
+takes a picture that is already in `ImageCache`'s memory into that state at once, and asks again
+after 2 and then 6 seconds for one that did not come, for as long as the card is on screen: the
+cache keeps no record of a failure, so one lost request left a card grey until it went off screen
+and came back. Before 2026-12-11 the task returned as soon as it found the picture in memory and
+left the drawing to the body's own lookup, which the body does only when something makes it draw
+again. Grey cards were seen twice on Home's last row in the simulator, in the first two launches
+of a fresh install, and five tries with an emptied cache did not bring them back, so the cause is
+not known; these two changes close the two ways the code could leave a card grey.
+
 In a row of videos (`VideoShelf`) every card keeps room for two lines of title and two of details
 (`VideoCaption(keepsHeight:)`). The row is as high as its first card, and a card after it with
 more lines was pressed into that height: its picture came out smaller than its neighbours'.
