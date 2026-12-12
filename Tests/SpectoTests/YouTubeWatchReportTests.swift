@@ -86,6 +86,20 @@ struct YouTubeWatchReportTests {
         #expect(parameters["ver"] == ["2"])
     }
 
+    @Test("A live stream's addresses say it has no length, and its watch time is not cut to one")
+    func liveStream() throws {
+        // As YouTube gives them for a stream that is live (2026-12-12): `live` beside `len=0`.
+        let live = WatchReportFixture.query.replacingOccurrences(of: "len=46", with: "live=dvr&len=0")
+        let player = WatchReportFixture.player(
+            playback: "https://s.youtube.com/api/stats/playback?\(live)",
+            watchtime: "https://s.youtube.com/api/stats/watchtime?\(live)"
+        )
+        let report = try #require(WatchReportFixture.report(player: player))
+        #expect(report.length == nil)
+        let parameters = WatchReportFixture.parameters(of: report.watchtimeRequestURL(seconds: 754.5))
+        #expect(parameters["et"] == ["754.500"])
+    }
+
     @Test("No watch-time request without a number or without its address")
     func noWatchtimeRequest() throws {
         #expect(WatchReportFixture.report()?.watchtimeRequestURL(seconds: .nan) == nil)

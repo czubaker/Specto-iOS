@@ -74,13 +74,18 @@ watch-time address answers `204` as well.
   holds what one report needs and decides where the cookies may go (that host, those two paths,
   the video asked about).
 - `SignedOutWatchReporter` in the iPhone app watches the player: a video in the web player's
-  cookie-free store, with an account signed in, is reported once it has played for a second,
-  and how far it got is reported when it is left.
+  cookie-free store or in the app's own player, with an account signed in, is reported once it
+  has played for a second, and how long it played is reported when it is left.
 - A brand account reports nothing: the cookies name the primary account.
 - The Mac app plays signed in and needs none of this; its client has the two calls and does not
   use them.
-- The app's own player also plays without the account. What it plays is not reported: it was
-  not asked for.
+- The app's own player also plays without the account (`YouTubeStreamResolver` asks as the
+  signed-out `IOS` client), so what it plays was missing from the history too. The user asked
+  for it as well (2026-12-12), and it is reported the same way. The web player with the
+  account's cookies is not: YouTube's page reports for itself there.
+- The seconds reported are the ones the video really played, by the clock, not its position: a
+  short goes round, a live stream's position is its place in the part that can be wound back,
+  and a live stream's addresses say `len=0`.
 - This is a request that changes the account's data, made without a tap. The user asked for it
   in those words; there is no setting for it. YouTube's own "pause watch history" still decides
   whether anything is kept.

@@ -533,12 +533,15 @@ cookies for `api-explorer`):
 
 What the app does (`YouTubeClient.beginWatchReport`, `finishWatchReport`, `YouTubeWatchReport`):
 
-- Once a video has played for a second in the web player's cookie-free store while an account is
-  signed in, it asks `player` for the addresses and then the playback address. A short that only
-  flashed by is not reported.
+- Once a video has played for a second without the account while an account is signed in, it
+  asks `player` for the addresses and then the playback address. That is the web player in its
+  cookie-free store (a short) and Specto's own player, whatever it plays: `YouTubeStreamResolver`
+  asks YouTube signed out (added 2026-12-12, asked for that day). A short that only flashed by is
+  not reported. The web player with the account's cookies reports for itself.
 - When the video is left (another one starts, the feed is left, the account changes), it asks
-  the watch-time address with the furthest second the video reached, no more than its length. A
-  short that went round has played whole.
+  the watch-time address with the seconds the video really played, by the clock, no more than
+  its length. A short that went round has played whole. A live stream's addresses say `len=0`
+  and its position is its place in the part that can be wound back, so neither is used for it.
 - The account's cookies go only to `https://s.youtube.com`, to one of the two paths, for the
   video that was asked about (`docid`). Anything else in the answer makes no report.
 - A redirect in answer to a report is not followed: the cookies ride on the request by hand
@@ -554,9 +557,15 @@ report: playback reported"; when it was left, "Watch report: 20 s watched report
 failed. The history itself was looked at only with the probe of the day before; what the watch
 time changes in YouTube was not looked at.
 
-Not done: the app's own player also plays without the account (a live stream, mostly), and what
-it plays is not reported. An app that is closed while a short plays has said that it began and
-not how far it got.
+Seen on the iPhone with the own player included (2026-12-12): a public video YouTube's `IOS`
+client gives an HLS stream for played in the own player, and the log said "Watch report:
+playback reported". Not seen: its watch time (the video was not left), a live stream in the own
+player (four streams that were live that day had no HLS stream and play in the web player).
+
+Not done: an app that is closed while a video plays has said that it began and not how long it
+played (YouTube's own player says it every few seconds; how YouTube counts repeated watch-time
+requests of one playback was not measured). The Apple Watch also plays signed out, and reports
+nothing.
 
 `swift run api-explorer --youtube watch-report <videoId>` prints the shape of the addresses (no
 values) for the signed-out `IOS` client and, with cookies, for the signed-in `WEB` client. It

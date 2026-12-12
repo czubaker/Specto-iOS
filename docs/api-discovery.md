@@ -985,8 +985,14 @@ The signed-out `IOS` client's answer (from this Mac, 2026-12-12) names the same 
 the same host and paths, without `uga`, with an `engageUrl` (`/api/stats/engage`) and with a
 `headers` list beside each `baseUrl`.
 
-Not measured: a brand account (the app reports nothing for one), and whether the signed-out
-`IOS` client's addresses count for an account when asked with its cookies.
+For a stream that is live (signed-out `IOS` client, 2026-12-12): the same addresses with a
+`live` parameter beside the others, and `len=0`. `YouTubeWatchReport` then has no length and
+does not cut the watch time to one. Four streams that were live that day had no
+`hlsManifestUrl`, so Specto's own player had none of them.
+
+Not measured: a brand account (the app reports nothing for one), whether the signed-out
+`IOS` client's addresses count for an account when asked with its cookies, and a live stream's
+addresses for a signed-in account.
 
 ### Additional action response details
 

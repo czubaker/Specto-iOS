@@ -12,7 +12,8 @@ import os
 ///
 /// The request is signed out on purpose: the `IOS` client takes no web cookies. A video that needs
 /// an account (age-restricted, private, members only) therefore comes back as not playable, and
-/// what is played this way does not reach the account's watch history.
+/// what is played this way reaches the account's watch history only as the iPhone and iPad apps
+/// report it (`SignedOutWatchReporter`, ADR-0074). The Apple Watch reports nothing.
 struct YouTubeStreamResolver: Sendable {
     /// The identity of YouTube's iPhone app that the request presents.
     enum Profile {

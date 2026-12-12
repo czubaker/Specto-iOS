@@ -19,7 +19,8 @@ struct YouTubeWatchReport: Sendable, Equatable {
     let playbackURL: URL
     /// The address that says how much was watched, where the answer names one.
     let watchtimeURL: URL?
-    /// The video's length in seconds, as the addresses give it.
+    /// The video's length in seconds, as the addresses give it. A live stream's say `len=0`
+    /// (2026-12-12): it has none, and what is watched of it is not cut to one.
     let length: Double?
     /// The name of this one playback (`cpn`), the same in everything said about it.
     let playbackNonce: String
@@ -47,6 +48,7 @@ struct YouTubeWatchReport: Sendable, Equatable {
         self.watchtimeURL = Self.address(tracking?["videostatsWatchtimeUrl"], path: Self.watchtimePath, videoId: videoId)
         self.length = URLComponents(url: playbackURL, resolvingAgainstBaseURL: false)?
             .queryItems?.first { $0.name == "len" }?.value.flatMap(Double.init)
+            .flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
         self.playbackNonce = playbackNonce
         self.accountGeneration = accountGeneration
     }
