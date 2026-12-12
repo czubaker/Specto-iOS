@@ -471,11 +471,10 @@ as a signed-out viewer's videos play. `ShortsFeedPlayback.playsSignedOut` rememb
 account changes, so the feed's next shorts do not each fail first; a short opened anywhere else
 (a search result, a channel) goes the same way through the redirect.
 
-What that costs: YouTube counts nothing the account watched in Shorts, so they leave no history
-and teach the feed nothing, and a short YouTube shows only to a signed-in viewer does not start.
-Likes, comments, Subscribe, Watch Later and the feed itself are the account's as before: they go
-through the API, not the page. Playing on the Shorts page itself, with the account, is the way
-to get the history back, and is not built.
+What that costs: a short YouTube shows only to a signed-in viewer does not start, and the page
+counts what it plays for nobody. Likes, comments, Subscribe, Watch Later and the feed itself are
+the account's as before: they go through the API, not the page. The account's watch history is
+told through the API too (next section).
 
 To see it again on a phone: `xcrun devicectl device process launch --console
 --terminate-existing --environment-variables '{"OS_ACTIVITY_DT_MODE": "enable"}' --device
@@ -509,6 +508,50 @@ YouTube's cookie question and an ad in the feed, Shorts as a tab of the tab bar 
 without a title), an iPad or a phone on its side, anything that needs an account (Like, Dislike,
 Subscribe, Add to Watch Later), the app's own player in the feed, and, on the real iPhone,
 anything but the first short starting and playing round: no swipe, no tap, no swipe back.
+
+### The account's history for what plays without it
+
+A page without the account's cookies reports its watching for nobody, so a signed-in viewer's
+shorts were missing from the account's history. The app reports them itself
+(`SignedOutWatchReporter`, asked for on 2026-12-11), the way YouTube's own player does.
+
+Measured on an iPhone, signed in (2026-12-11, a temporary probe in the app, since this Mac has no
+cookies for `api-explorer`):
+
+- The `player` answer the app's `WEB` client gets for the account names the addresses in
+  `playbackTracking`: `videostatsPlaybackUrl` and `videostatsWatchtimeUrl`, both on
+  `s.youtube.com` (`/api/stats/playback`, `/api/stats/watchtime`) with the parameters `cl`,
+  `docid`, `ei`, `fexp`, `ns`, `plid`, `el` (`detailpage`), `len`, `of`, `uga`, `vm`. Beside them:
+  `atrUrl`, `ptrackingUrl`, `qoeUrl`, `videostatsDelayplayUrl`, `youtubeRemarketingUrl`, unused.
+- A `GET` of the playback address with `ver=2`, a `cpn` (sixteen characters naming the playback)
+  and `cmt=0`, carrying the account's cookies and no other sign-in header, answers `204`. The
+  short was not in `FEhistory` before and was there four seconds later.
+- A `GET` of the watch-time address with the same `ver` and `cpn` and `st=0`, `et` and `cmt` (the
+  seconds watched) answers `204` too. What YouTube makes of it was not seen.
+- A signed-out `WEB` `player` request from the Mac is refused ("The page needs to be reloaded"),
+  so there is nothing to compare a guest's addresses with.
+
+What the app does (`YouTubeClient.beginWatchReport`, `finishWatchReport`, `YouTubeWatchReport`):
+
+- Once a video has played for a second in the web player's cookie-free store while an account is
+  signed in, it asks `player` for the addresses and then the playback address. A short that only
+  flashed by is not reported.
+- When the video is left (another one starts, the feed is left, the account changes), it asks
+  the watch-time address with the furthest second the video reached, no more than its length. A
+  short that went round has played whole.
+- The account's cookies go only to `https://s.youtube.com`, to one of the two paths, for the
+  video that was asked about (`docid`). Anything else in the answer makes no report.
+- Nothing is reported for a brand account: the cookies name the primary account, and how
+  YouTube tells a brand account's watching apart was not measured.
+- What was begun for one account is not finished for another.
+
+Not done: the app's own player also plays without the account (a live stream, mostly), and what
+it plays is not reported. An app that is closed while a short plays has said that it began and
+not how far it got.
+
+`swift run api-explorer --youtube watch-report <videoId>` prints the shape of the addresses (no
+values) for the signed-out `IOS` client and, with cookies, for the signed-in `WEB` client. It
+reports nothing.
 
 ## Carried over from the Mac on 2026-12-10
 

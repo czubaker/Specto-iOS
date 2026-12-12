@@ -53,7 +53,7 @@ final class MobilePlaybackController: YouTubeWatchPlaybackControlling {
     @ObservationIgnored private let resolver = YouTubeStreamResolver()
     @ObservationIgnored private weak var service: YouTubePlayerService?
     @ObservationIgnored private var webKitManager: WebKitManager?
-    @ObservationIgnored private var usesCookieFreeDataStore = false
+    private(set) var usesCookieFreeDataStore = false
     @ObservationIgnored private var videoId: String?
     @ObservationIgnored private var loadTask: Task<Void, Never>?
     @ObservationIgnored private var refusalWatch: Task<Void, Never>?

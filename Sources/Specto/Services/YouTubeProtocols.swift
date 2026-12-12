@@ -207,6 +207,19 @@ protocol YouTubeClientProtocol: Sendable {
 
     /// Removes one query from the signed-in account's YouTube search history.
     func removeSearchHistoryEntry(query: String) async throws
+
+    // MARK: Watch reports
+
+    /// Tells YouTube that the signed-in account began to watch a video, the way YouTube's own
+    /// player does: the video is in the account's watch history from then on. For a video that
+    /// plays where the account's cookies are not (ADR-0074). Returns what `finishWatchReport`
+    /// needs, or `nil` where nothing was reported: a brand account is active, or YouTube's
+    /// answer names no address for it.
+    func beginWatchReport(videoId: String) async throws -> YouTubeWatchReport?
+
+    /// Tells YouTube that the video of a report that was begun was watched from its start for
+    /// `seconds`.
+    func finishWatchReport(_ report: YouTubeWatchReport, seconds: Double) async throws
 }
 
 // MARK: - YouTubeClientProtocol Convenience
@@ -220,4 +233,11 @@ extension YouTubeClientProtocol {
     func getHistory() async throws -> YouTubeFeed {
         try await self.getHistory(forceRefresh: false)
     }
+
+    /// A client that reports nothing: the stand-ins for tests and previews.
+    func beginWatchReport(videoId _: String) async throws -> YouTubeWatchReport? {
+        nil
+    }
+
+    func finishWatchReport(_: YouTubeWatchReport, seconds _: Double) async throws {}
 }

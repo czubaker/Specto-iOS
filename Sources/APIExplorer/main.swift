@@ -13,6 +13,7 @@
 //    browse <browseId> [params]    - Explore a browse endpoint
 //    captions <videoId>            - List caption tracks and read one as json3
 //    streams <videoId> [client]    - Check for a stream AVPlayer can open (ios or android_vr, signed out)
+//    watch-report <videoId>        - Show the shape of the addresses a watch is reported to (read-only)
 //    sponsorblock <videoId>        - Ask SponsorBlock for a video's marked parts (by hash prefix)
 //    channel-header <channelId>    - Summarize a channel page's header, About panel and subscription (--youtube)
 //    action <endpoint> <body>      - Explore a JSON action endpoint (body as JSON)
@@ -3936,6 +3937,7 @@ func showHelp() {
           browse <browseId> [params]     Explore a browse endpoint
           captions <videoId>             List caption tracks and read one as json3
           streams <videoId> [client]     Check for a stream AVPlayer can open (ios or android_vr, signed out)
+          watch-report <videoId>         Show the shape of the addresses a watch is reported to (read-only)
           sponsorblock <videoId>         Ask SponsorBlock for a video's marked parts (by hash prefix)
           channel-header <channelId>     Channel header, About panel and subscription (use --youtube)
           action <endpoint> [body]       Explore a JSON action endpoint
@@ -4340,6 +4342,13 @@ func runMain() async {
             return
         }
         await exploreStreams(videoId: filteredArgs[1], client: filteredArgs.count == 3 ? filteredArgs[2] : "ios")
+
+    case "watch-report":
+        guard filteredArgs.count == 2 else {
+            print("❌ Usage: watch-report <videoId>")
+            return
+        }
+        await exploreWatchReport(videoId: filteredArgs[1])
 
     case "channel-header":
         guard filteredArgs.count == 2 else {

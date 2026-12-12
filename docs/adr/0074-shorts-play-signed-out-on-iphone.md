@@ -45,8 +45,9 @@ its shorts there at once, until the account changes. The Mac's rules are untouch
 ## Consequences
 
 - Shorts play for a signed-in viewer, in the feed and wherever else a short is opened as a video.
-- YouTube counts nothing the account watched in Shorts: no history, nothing for the feed to learn
-  from. A short YouTube shows only to a signed-in viewer does not start.
+- YouTube's page counts nothing the account watched in Shorts. The app reports it instead (see
+  "The account's history" below). A short YouTube shows only to a signed-in viewer does not
+  start.
 - Likes, comments, Subscribe and Watch Later stay the account's: they go through the API.
 - Going between a short and a song or a video that plays in the web player rebuilds the web view,
   since the two use different stores.
@@ -56,5 +57,30 @@ its shorts there at once, until the account changes. The Mac's rules are untouch
   is then left alone, as there is no third store to try.
 - The Mac app goes through the same rules with the same cookies. Whether its Shorts stand still
   for a signed-in viewer was not looked at.
-- Playing on the Shorts page itself, with the account, is what would bring the history back. It
-  is the first way above and is not built.
+- Playing on the Shorts page itself, with the account, stays the first way above and is not
+  built.
+
+## The account's history (added 2026-12-12)
+
+The decision above left a signed-in viewer's shorts out of the account's watch history, and
+the user asked for them back. The app now tells YouTube itself what the page cannot.
+
+The `player` answer for a signed-in account names two addresses on `s.youtube.com`
+(`playbackTracking`). Measured on an iPhone on 2026-12-11: asking for the playback address with
+the account's cookies answers `204` and the short is in the history four seconds later; the
+watch-time address answers `204` as well.
+
+- `YouTubeClient.beginWatchReport` and `finishWatchReport` ask for them; `YouTubeWatchReport`
+  holds what one report needs and decides where the cookies may go (that host, those two paths,
+  the video asked about).
+- `SignedOutWatchReporter` in the iPhone app watches the player: a video in the web player's
+  cookie-free store, with an account signed in, is reported once it has played for a second,
+  and how far it got is reported when it is left.
+- A brand account reports nothing: the cookies name the primary account.
+- The Mac app plays signed in and needs none of this; its client has the two calls and does not
+  use them.
+- The app's own player also plays without the account. What it plays is not reported: it was
+  not asked for.
+- This is a request that changes the account's data, made without a tap. The user asked for it
+  in those words; there is no setting for it. YouTube's own "pause watch history" still decides
+  whether anything is kept.

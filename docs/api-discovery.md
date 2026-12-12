@@ -949,6 +949,45 @@ A manifest's own segments are not cut off: that video played to its end.
 - YouTube has tightened other clients over time. If this one starts returning `UNPLAYABLE` or
   403s on segments, run the explorer command before changing the parser.
 
+### Watch reports (`playbackTracking`, 2026-12-11)
+
+A `player` answer names the addresses YouTube's own player asks to say that a video is being
+watched. Asking for them is how a video lands in an account's watch history when it does not
+play in a signed-in page: the iPhone app's signed-in shorts
+([ADR-0074](adr/0074-shorts-play-signed-out-on-iphone.md)).
+
+`swift run api-explorer --youtube watch-report <videoId>` prints their shape (host, path,
+parameter names; no values, which are session tokens) and reports nothing.
+
+Seen for a signed-in account with the app's `WEB` client (on an iPhone, through a temporary
+probe in the app: this Mac has no cookies for the explorer):
+
+| Key | Address | Parameters |
+|-----|---------|------------|
+| `videostatsPlaybackUrl.baseUrl` | `https://s.youtube.com/api/stats/playback` | `cl`, `docid`, `ei`, `fexp`, `ns`, `plid`, `el`, `len`, `of`, `uga`, `vm` |
+| `videostatsWatchtimeUrl.baseUrl` | `https://s.youtube.com/api/stats/watchtime` | the same |
+| `videostatsDelayplayUrl.baseUrl` | `https://s.youtube.com/api/stats/delayplay` | the same |
+| `qoeUrl.baseUrl` | `https://s.youtube.com/api/stats/qoe` | `cat`, `cl`, `docid`, `ei`, `el`, `event`, `fexp`, `ns`, `plid` |
+| `atrUrl.baseUrl` | `https://s.youtube.com/api/stats/atr` | `c`, `docid`, `ei`, `len`, `ns`, `plid`, `ver`, `vm` |
+| `ptrackingUrl.baseUrl` | `https://www.youtube.com/ptracking` | `ei`, `oid`, `plid`, `pltype`, `ptchn`, `ptk`, `video_id` |
+
+`el` was `detailpage` for a short, `len` its length in seconds, `docid` the video.
+
+- `GET` of the playback address plus `ver=2`, `cpn=<16 characters>`, `cmt=0`, with the
+  account's `Cookie` header and no `Authorization`: `204`, empty body. The video was not in
+  `FEhistory` before and was four seconds later.
+- `GET` of the watch-time address plus the same `ver` and `cpn`, `st=0`, `et=<seconds>`,
+  `cmt=<seconds>`: `204`. Its effect was not observed.
+- A signed-out `WEB` `player` request answers `UNPLAYABLE` ("The page needs to be reloaded")
+  and names no addresses.
+
+The signed-out `IOS` client's answer (from this Mac, 2026-12-12) names the same addresses on
+the same host and paths, without `uga`, with an `engageUrl` (`/api/stats/engage`) and with a
+`headers` list beside each `baseUrl`.
+
+Not measured: a brand account (the app reports nothing for one), and whether the signed-out
+`IOS` client's addresses count for an account when asked with its cookies.
+
 ### Additional action response details
 
 #### Player (`player`)

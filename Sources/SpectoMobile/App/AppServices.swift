@@ -14,6 +14,8 @@ final class AppServices {
     let player: YouTubePlayerService
     @ObservationIgnored let playbackSession: PlaybackSession
     let watchLink: WatchLink
+    /// Kept for as long as the app runs: it watches the player by itself.
+    @ObservationIgnored private let watchReporter: SignedOutWatchReporter
 
     /// Changes when the signed-in identity does, so screens drop what they loaded for the old one.
     private(set) var contentGeneration = 0
@@ -97,6 +99,7 @@ final class AppServices {
         self.player = player
         self.playbackSession = PlaybackSession(player: player)
         self.watchLink = WatchLink(webKit: webKit, auth: auth, account: account)
+        self.watchReporter = SignedOutWatchReporter(player: player, auth: auth, client: youtubeClient)
     }
 
     /// The signed-in identity changed: forget cursors and cached pages that belong to the old one.
