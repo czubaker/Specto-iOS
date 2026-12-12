@@ -182,6 +182,10 @@ struct YouTubeWatchReportClientTests {
             }
             let isPlayer = url.path.hasSuffix("/youtubei/v1/player")
             let status = isPlayer ? 200 : Self.reportStatus.withLock { $0 }
+            if (300 ..< 400).contains(status), url.host == YouTubeWatchReport.host {
+                self.redirect(from: url, status: status)
+                return
+            }
             guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil) else { return }
             self.client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
             if isPlayer {
@@ -189,6 +193,20 @@ struct YouTubeWatchReportClientTests {
             }
             self.client?.urlProtocolDidFinishLoading(self)
         }
+
+        /// A redirect to another host, offered the way a protocol offers one: the session decides
+        /// whether to go on, and this load ends either way. The request it would go on with
+        /// keeps the first one's headers, as the system's own would.
+        private func redirect(from url: URL, status: Int) {
+            let headers = ["Location": Self.elsewhere.absoluteString]
+            guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: headers) else { return }
+            var onward = self.request
+            onward.url = Self.elsewhere
+            self.client?.urlProtocol(self, wasRedirectedTo: onward, redirectResponse: response)
+            self.client?.urlProtocol(self, didFailWithError: CocoaError(.userCancelled))
+        }
+
+        static let elsewhere = URL(string: "https://example.com/elsewhere") ?? URL(fileURLWithPath: "/")
 
         override func stopLoading() {}
     }
@@ -288,6 +306,19 @@ struct YouTubeWatchReportClientTests {
                 #expect(!isAuthError)
             }
         }
+    }
+
+    @Test("A report answered with a redirect goes no further: the cookies stay where they were sent")
+    func redirectedReport() async throws {
+        try RecordingProtocol.reset(player: WatchReportFixture.player(), reportStatus: 302)
+        let client = try await self.makeClient()
+
+        await #expect(throws: (any Error).self) {
+            _ = try await client.beginWatchReport(videoId: WatchReportFixture.videoId)
+        }
+
+        let hosts = RecordingProtocol.asked.withLock { $0 }.map(\.url.host)
+        #expect(hosts == ["www.youtube.com", YouTubeWatchReport.host])
     }
 
     @Test("What was begun for one account is not finished for another")

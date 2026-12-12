@@ -647,7 +647,7 @@ final class YouTubeClient: YouTubeClientProtocol { // swiftlint:disable:this typ
         request.httpShouldHandleCookies = false
         request.setValue(headers["Cookie"], forHTTPHeaderField: "Cookie")
         request.setValue(Self.origin + "/", forHTTPHeaderField: "Referer")
-        let (_, response) = try await self.session.data(for: request)
+        let (_, response) = try await self.session.data(for: request, delegate: YouTubeWatchReportRedirectRefusal())
         let statusCode = (response as? HTTPURLResponse)?.statusCode
         // A report that is refused says nothing certain about the session, which is left alone.
         if statusCode == 401 || statusCode == 403 {

@@ -541,6 +541,9 @@ What the app does (`YouTubeClient.beginWatchReport`, `finishWatchReport`, `YouTu
   short that went round has played whole.
 - The account's cookies go only to `https://s.youtube.com`, to one of the two paths, for the
   video that was asked about (`docid`). Anything else in the answer makes no report.
+- A redirect in answer to a report is not followed: the cookies ride on the request by hand
+  and would go along with it (`YouTubeWatchReportRedirectRefusal`; a test without it saw the
+  request go on to the other host).
 - Nothing is reported for a brand account: the cookies name the primary account, and how
   YouTube tells a brand account's watching apart was not measured.
 - What was begun for one account is not finished for another.

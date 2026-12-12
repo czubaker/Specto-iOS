@@ -99,3 +99,19 @@ struct YouTubeWatchReport: Sendable, Equatable {
         return components.url
     }
 }
+
+// MARK: - YouTubeWatchReportRedirectRefusal
+
+/// Keeps a watch report's request where it was sent. The request carries the account's cookies
+/// by hand, and a redirect would take them along to an address nothing has checked: it is not
+/// followed, and its answer is what the request gets.
+final class YouTubeWatchReportRedirectRefusal: NSObject, URLSessionTaskDelegate, Sendable {
+    func urlSession(
+        _: URLSession,
+        task _: URLSessionTask,
+        willPerformHTTPRedirection _: HTTPURLResponse,
+        newRequest _: URLRequest
+    ) async -> URLRequest? {
+        nil
+    }
+}
