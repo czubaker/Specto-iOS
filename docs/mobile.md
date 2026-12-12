@@ -548,6 +548,12 @@ What the app does (`YouTubeClient.beginWatchReport`, `finishWatchReport`, `YouTu
   YouTube tells a brand account's watching apart was not measured.
 - What was begun for one account is not finished for another.
 
+Seen on the iPhone with the reporter built in (2026-12-12, the app's log over `devicectl`): the
+first short of the feed was sent to the Shorts page, played signed out, and the log said "Watch
+report: playback reported"; when it was left, "Watch report: 20 s watched reported". No report
+failed. The history itself was looked at only with the probe of the day before; what the watch
+time changes in YouTube was not looked at.
+
 Not done: the app's own player also plays without the account (a live stream, mostly), and what
 it plays is not reported. An app that is closed while a short plays has said that it began and
 not how far it got.
