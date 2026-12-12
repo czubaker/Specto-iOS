@@ -559,8 +559,10 @@ time changes in YouTube was not looked at.
 
 Seen on the iPhone with the own player included (2026-12-12): a public video YouTube's `IOS`
 client gives an HLS stream for played in the own player, and the log said "Watch report:
-playback reported". Not seen: its watch time (the video was not left), a live stream in the own
-player (four streams that were live that day had no HLS stream and play in the web player).
+playback reported". Another video took its place 169 seconds after it began (126 of them with
+the app in the background), and the log said "Watch report: 169 s watched reported": the clock
+kept count with the app put away. Not seen: a live stream in the own player (four streams that
+were live that day had no HLS stream and play in the web player).
 
 Not done: an app that is closed while a video plays has said that it began and not how long it
 played (YouTube's own player says it every few seconds; how YouTube counts repeated watch-time
