@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This repository has moved.** The iPhone, iPad and Apple Watch apps now live in
+> [czubaker/Specto](https://github.com/czubaker/Specto), next to the Mac app, with this
+> repository's full history. This one is archived; its 0.1.0 and 0.1.1 releases stay here.
+
 <p align="center">
   <img src="docs/images/icon.png" alt="Specto icon" width="128" height="128">
 </p>
